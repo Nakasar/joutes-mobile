@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { addCollectionProduct, lookupProductByCode, removeProductEntry } from "../api/products";
@@ -78,6 +78,8 @@ export function ProductScanner({
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
   const [lines, setLines] = useState<BurstLine[]>([]);
+  /** Une boucle de scan tourne : le bouton n'en lance pas une seconde. */
+  const [running, setRunning] = useState(false);
 
   const burstRef = useRef(false);
   /** Le scan a été quitté pour la saisie à la main. */
@@ -85,15 +87,34 @@ export function ProductScanner({
   const lastCodeRef = useRef<{ code: string; at: number } | null>(null);
   const keyRef = useRef(0);
   const addedRef = useRef(new Map<string, number>());
+  const runningRef = useRef(false);
+  /** L'écran est toujours là : une rafale ne rouvre pas la caméra après qu'on l'a quitté. */
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
+
+  /** Ferme la feuille ; une rafale qui a lu des codes montre son bilan. */
+  const dismiss = () => {
+    setSheet((current) =>
+      current?.kind !== "summary" && keyRef.current > 0 ? { kind: "summary" } : null,
+    );
+  };
 
   const open = (product: ProductByBarcode, code: string) => {
     setSheet(null);
     if (!isAuthenticated) {
-      if (product.game.slug === gameSlug) onSearch(product.name);
-      else
+      // Le QR code d'une fiche ne donne pas le nom : le catalogue du jeu, sans filtre.
+      if (product.game.slug === gameSlug) {
+        if (product.name) onSearch(product.name);
+      } else {
         navigate(`/games/${encodeURIComponent(product.game.slug)}/products`, {
-          state: { scannedSearch: product.name } satisfies ScanNavigationState,
+          state: (product.name ? { scannedSearch: product.name } : {}) satisfies ScanNavigationState,
         });
+      }
       return;
     }
     if (product.game.slug === gameSlug) {
@@ -108,7 +129,9 @@ export function ProductScanner({
 
   const add = async (product: ProductByBarcode, code: string) => {
     const key = keyRef.current++;
-    const rank = (product.owned ?? 0) + (addedRef.current.get(product.id) ?? 0) + 1;
+    // `owned` est relu à chaque recherche et compte déjà les ajouts de la
+    // rafale ; sans lui, on compte ceux de la rafale.
+    const rank = (product.owned ?? addedRef.current.get(product.id) ?? 0) + 1;
     try {
       const { entryId } = await addCollectionProduct(product.game.slug, {
         productId: product.id,
@@ -171,11 +194,12 @@ export function ProductScanner({
     try {
       lookup = await lookupProductByCode(barcode.code, gameSlug);
     } catch {
-      setSheet({ kind: "manual", error: t("products.scan.lookupError") });
+      if (aliveRef.current) setSheet({ kind: "manual", error: t("products.scan.lookupError") });
       return false;
     } finally {
       setBusy(false);
     }
+    if (!aliveRef.current) return false;
 
     if (burstRef.current && isAuthenticated) {
       if (lookup.products.length === 1) {
@@ -198,29 +222,41 @@ export function ProductScanner({
 
   /** Ouvre la caméra, et la rouvre après chaque lecture tant que la rafale continue. */
   const scan = async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    setRunning(true);
     setSheet(null);
     toManualRef.current = false;
-    for (;;) {
-      const result = await scanner.start("product");
-      if (result.status === "unavailable") {
-        setSheet({ kind: "manual" });
-        return;
+    try {
+      for (;;) {
+        // Entre deux lectures la page est utilisable : l'écran a pu être quitté.
+        if (!aliveRef.current) return;
+        const result = await scanner.start("product");
+        if (!aliveRef.current) return;
+        if (result.status === "unavailable") {
+          setSheet({ kind: "manual" });
+          return;
+        }
+        if (result.status === "cancelled") {
+          if (toManualRef.current) setSheet({ kind: "manual" });
+          else if (keyRef.current > 0) setSheet({ kind: "summary" });
+          return;
+        }
+        const resume = await handle(result.content, "camera");
+        if (!resume || !burstRef.current) return;
+        // Le scan précédent dépile son entrée d'historique (`history.back()`) :
+        // le `popstate` doit passer avant que le suivant empile la sienne, sans
+        // quoi il refermerait aussitôt la nouvelle caméra.
+        await new Promise((resolve) => setTimeout(resolve, 350));
       }
-      if (result.status === "cancelled") {
-        if (toManualRef.current) setSheet({ kind: "manual" });
-        else if (burstRef.current && keyRef.current > 0) setSheet({ kind: "summary" });
-        return;
-      }
-      const resume = await handle(result.content, "camera");
-      if (!resume || !burstRef.current) return;
-      // Le scan précédent dépile son entrée d'historique (`history.back()`) :
-      // le `popstate` doit passer avant que le suivant empile la sienne, sans
-      // quoi il refermerait aussitôt la nouvelle caméra.
-      await new Promise((resolve) => setTimeout(resolve, 350));
+    } finally {
+      runningRef.current = false;
+      if (aliveRef.current) setRunning(false);
     }
   };
 
   const startScan = () => {
+    if (runningRef.current) return;
     setLines([]);
     addedRef.current = new Map();
     lastCodeRef.current = null;
@@ -243,7 +279,7 @@ export function ProductScanner({
     event.preventDefault();
     if (!manual.trim()) return;
     const resume = await handle(manual, "manual");
-    if (resume) setSheet(burstRef.current ? { kind: "summary" } : null);
+    if (resume) setSheet(burstRef.current && keyRef.current > 0 ? { kind: "summary" } : null);
     setManual("");
   };
 
@@ -266,6 +302,7 @@ export function ProductScanner({
         type="button"
         className="search-row__scan"
         onClick={startScan}
+        disabled={running}
         aria-label={t("products.scan.trigger")}
         title={t("products.scan.trigger")}
       >
@@ -277,7 +314,7 @@ export function ProductScanner({
           title={t("products.scan.title")}
           onCancel={scanner.cancel}
           variant="barcode"
-          hint={busy ? t("products.scan.looking") : t("products.scan.hint")}
+          hint={t("products.scan.hint")}
           badge={burst && addedCount > 0 ? <span className="qr-scanner__badge">{addedCount}</span> : null}
           top={
             burst && last?.product ? (
@@ -314,8 +351,16 @@ export function ProductScanner({
         </QrScannerOverlay>
       )}
 
+      {/* La caméra est fermée pendant la recherche : le signe d'attente est sur la page. */}
+      {busy && !scanner.scanning && (
+        <div className="scan-looking" role="status">
+          <span className="scan-looking__spinner" aria-hidden />
+          {t("products.scan.looking")}
+        </div>
+      )}
+
       {sheet && (
-        <div className="sheet-overlay" onClick={() => setSheet(null)}>
+        <div className="sheet-overlay" onClick={dismiss}>
           <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="sheet__handle" />
             <div className="sheet__body form-sheet">

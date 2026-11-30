@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getGame } from "../api/games";
 import { getGameProducts, getProductCollection } from "../api/products";
@@ -96,17 +96,23 @@ export function GameProductsScreen() {
 
   // Le scanner, arrivé d'un autre jeu, passe la fiche à ouvrir (ou, sans
   // compte, la recherche à poser) par l'état de navigation.
+  // L'état est consommé une fois : effacé de l'entrée d'historique, il ne
+  // rouvre pas la fiche au scan suivant (qui recopie cet état le temps de la
+  // caméra) ni au retour sur cette page.
   const location = useLocation();
+  const navigateTo = useNavigate();
   const inCollection = location.pathname.startsWith("/collection/");
   useEffect(() => {
     const state = location.state as ScanNavigationState | null;
-    if (state?.scannedProduct) {
+    if (!state?.scannedProduct && !state?.scannedSearch) return;
+    if (state.scannedProduct) {
       setManaged(state.scannedProduct);
       setScannedCode(state.scannedCode);
-    } else if (state?.scannedSearch) {
+    } else if (state.scannedSearch) {
       setSearchInput(state.scannedSearch);
     }
-  }, [location.key, location.state]);
+    navigateTo({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+  }, [location.key, location.pathname, location.search, location.state, navigateTo]);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
