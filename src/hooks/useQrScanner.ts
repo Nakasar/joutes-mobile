@@ -33,12 +33,13 @@ export function useQrScanner() {
 
   const cancel = useCallback(() => void cancelQrScan(), []);
 
-  const start = useCallback(async (): Promise<QrScanResult> => {
+  const start = useCallback(async (formats?: "qr" | "product"): Promise<QrScanResult> => {
     // Sans ça le clavier logiciel du champ « code » resterait ouvert par-dessus
     // l'aperçu caméra.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     try {
       return await scanQrCode({
+        formats,
         // La surcouche et l'entrée d'historique n'ont de sens qu'une fois la
         // caméra réellement ouverte, donc après la demande de permission.
         onOpen: () => {
