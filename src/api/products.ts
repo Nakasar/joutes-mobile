@@ -2,6 +2,7 @@ import { api } from "./client";
 import { endpoints } from "./endpoints";
 import type {
   AddProductResult,
+  BarcodeLookup,
   CollectionProductInput,
   CollectionProductPatch,
   ProductCollectionResult,
@@ -119,4 +120,12 @@ export function removeProductEntry(
   return api.delete<{ success: true; removed: number }>(
     endpoints.collection.productEntry(entryId),
   );
+}
+
+/**
+ * Les produits qui portent ce code-barres, sur tous les jeux. `gameSlug` place
+ * d'abord ceux du jeu d'où l'on scanne. Un code mal formé répond 400.
+ */
+export function lookupProductByCode(code: string, gameSlug?: string): Promise<BarcodeLookup> {
+  return api.get<BarcodeLookup>(endpoints.products.byCode(code), { game: gameSlug });
 }

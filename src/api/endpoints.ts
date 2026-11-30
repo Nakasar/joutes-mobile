@@ -54,6 +54,10 @@ export const endpoints = {
     metaTournament: (idOrSlug: string, date: string, slug: string) =>
       `/games/${idOrSlug}/meta/tournaments/${date}/${encodeURIComponent(slug)}`,
   },
+  products: {
+    /** Produits qui portent un code-barres (ISBN, EAN), tous jeux confondus. */
+    byCode: (code: string) => `/products/by-code/${encodeURIComponent(code)}`,
+  },
   quizzes: {
     detail: (quizId: string) => `/quizzes/${quizId}`,
     scores: (quizId: string) => `/quizzes/${quizId}/scores`,

@@ -52,9 +52,12 @@ export function ProductSheet({
   product,
   onClose,
   onChanged,
+  scannedCode,
 }: {
   gameSlug: string;
   product: ProductCollectionItem;
+  /** Code-barres qui a ouvert la fiche : il s'affiche sous le titre. */
+  scannedCode?: string;
   onClose: () => void;
   /** Quantité possédée après la dernière opération, pour rafraîchir la tuile. */
   onChanged: (quantity: number) => void;
@@ -212,6 +215,13 @@ export function ProductSheet({
               </span>
             )}
           </div>
+          {scannedCode ? (
+            <p className="muted">
+              {t("products.scan.code")}{" "}
+              <span className="scan-code scan-code--mark">{scannedCode}</span>{" "}
+              {t("products.scan.scanned")}
+            </p>
+          ) : null}
 
           {loading && !detail && <p className="muted">{t("common.loading")}</p>}
 

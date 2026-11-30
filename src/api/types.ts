@@ -1795,6 +1795,8 @@ export interface ProductDetail {
  */
 export interface CollectionProductInput {
   productId: string;
+  /** Livre de jeu de rôle : papier (défaut), PDF ou les deux. Ignoré pour une figurine. */
+  format?: "print" | "pdf" | "printAndPdf";
   /** Verser aussi le contenu (défaut `true`). Sans effet sur un produit feuille. */
   addContents?: boolean;
   /** Sous-ensemble du contenu à verser : une boîte d'occasion arrive rarement complète. */
@@ -3023,4 +3025,28 @@ export interface DeckCardnexusOrder {
 export interface DeckExtras {
   results: DeckResultView[];
   cardnexusOrder: DeckCardnexusOrder | null;
+}
+
+/** Un produit trouvé par son code-barres, avec le jeu où il se range. */
+export interface ProductByBarcode {
+  id: string;
+  name: string;
+  kind: ProductKind;
+  image?: string;
+  setCode?: string;
+  language?: string;
+  category?: string;
+  game: { id: string; slug: string; name: string };
+  profile: "miniatures" | "books";
+  /** Exemplaires possédés, quand la recherche est faite connecté. */
+  owned?: number;
+}
+
+/** Réponse de `/products/by-code/:code`. */
+export interface BarcodeLookup {
+  /** Le code normalisé (UPC-A → EAN-13, ISBN-10 → ISBN-13). */
+  code: string;
+  attribute: "isbn" | "ean";
+  products: ProductByBarcode[];
+  canCreate: boolean;
 }

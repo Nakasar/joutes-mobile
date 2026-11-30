@@ -4894,6 +4894,185 @@ html.qr-scanning #root {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
+/* Scan d'un code-barres produit : cadre large, réglages et dernier ajout. */
+.qr-scanner__frame--barcode {
+  width: min(78vw, 320px);
+  aspect-ratio: 2.4;
+  border-radius: 16px;
+}
+
+.qr-scanner__badge {
+  margin-left: auto;
+  min-width: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent, #22c9ad);
+  color: #04121b;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.qr-scanner__added {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent, #22c9ad);
+  border-radius: 12px;
+  background: rgba(4, 18, 27, 0.88);
+}
+
+.qr-scanner__added img {
+  width: 28px;
+  height: 40px;
+  border-radius: 3px;
+  object-fit: cover;
+  flex: none;
+}
+
+.qr-scanner__added-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.qr-scanner__added-body b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qr-scanner__undo {
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 6px;
+}
+
+.qr-scanner__setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  text-align: left;
+  font: inherit;
+}
+
+.qr-scanner__switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  background: #3a4a55;
+  transition: background 0.15s;
+}
+
+.qr-scanner__switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+
+.qr-scanner__setting[aria-checked="true"] .qr-scanner__switch {
+  background: var(--accent, #22c9ad);
+}
+
+.qr-scanner__setting[aria-checked="true"] .qr-scanner__switch::after {
+  left: 16px;
+}
+
+.qr-scanner__manual {
+  margin-bottom: 10px;
+}
+
+/* Bouton caméra collé au champ de recherche du catalogue produits. */
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-row .search-field {
+  flex: 1;
+}
+
+.search-row__scan {
+  width: 44px;
+  flex: none;
+  border: none;
+  border-radius: var(--radius-sm, 12px);
+  background: var(--primary);
+  color: var(--primary-fg, #04121b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scan-code {
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.05em;
+}
+
+.scan-code--mark {
+  background: rgba(43, 183, 220, 0.18);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.scan-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.scan-result .scan-code {
+  font-size: 17px;
+}
+
+.scan-status {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.scan-status--added {
+  color: var(--accent, #22c9ad);
+}
+
+.scan-status--again {
+  color: var(--gold, #c9a45c);
+}
+
+.scan-status--unknown,
+.scan-status--failed {
+  color: var(--danger, #e5484d);
+}
+
 /* ---- Votes sur un contenu communautaire (errata, policy) ---- */
 
 .vote-buttons {

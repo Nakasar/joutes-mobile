@@ -43,6 +43,12 @@ function isCancellation(error: unknown): boolean {
 export async function scanQrCode(options?: {
   /** Appelé quand l'aperçu caméra s'ouvre réellement (après la permission). */
   onOpen?: () => void;
+  /**
+   * `qr` (défaut) : un QR code seulement. `product` : les codes-barres des
+   * boîtes et des livres (EAN-13, ISBN compris, EAN-8, UPC-A), et le QR code
+   * d'une fiche Joutes.
+   */
+  formats?: "qr" | "product";
 }): Promise<QrScanResult> {
   if (!isTauri()) return { status: "unavailable" };
 
@@ -60,7 +66,11 @@ export async function scanQrCode(options?: {
     document.documentElement.classList.add(SCANNING_CLASS);
     options?.onOpen?.();
 
-    scan({ windowed: true, formats: [Format.QRCode] }).then(
+    const formats =
+      options?.formats === "product"
+        ? [Format.EAN13, Format.EAN8, Format.UPC_A, Format.QRCode]
+        : [Format.QRCode];
+    scan({ windowed: true, formats }).then(
       (result) => finish({ status: "scanned", content: result.content }),
       (error: unknown) => {
         if (isCancellation(error)) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getGame } from "../api/games";
 import { getGameProducts, getProductCollection } from "../api/products";
@@ -10,6 +10,7 @@ import type {
 import { BackHeader } from "../components/BackHeader";
 import { BoxIcon, BrushIcon, MiniatureIcon, SearchIcon } from "../components/icons";
 import { ProductSheet } from "../components/ProductSheet";
+import { ProductScanner, type ScanNavigationState } from "../components/ProductScanner";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { useSearchParamState } from "../hooks/useSearchParamState";
@@ -90,6 +91,22 @@ export function GameProductsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
   const [managed, setManaged] = useState<ProductCollectionItem | null>(null);
+  /** Code-barres qui a ouvert la fiche, mis en évidence. */
+  const [scannedCode, setScannedCode] = useState<string | undefined>();
+
+  // Le scanner, arrivé d'un autre jeu, passe la fiche à ouvrir (ou, sans
+  // compte, la recherche à poser) par l'état de navigation.
+  const location = useLocation();
+  const inCollection = location.pathname.startsWith("/collection/");
+  useEffect(() => {
+    const state = location.state as ScanNavigationState | null;
+    if (state?.scannedProduct) {
+      setManaged(state.scannedProduct);
+      setScannedCode(state.scannedCode);
+    } else if (state?.scannedSearch) {
+      setSearchInput(state.scannedSearch);
+    }
+  }, [location.key, location.state]);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
@@ -235,6 +252,7 @@ export function GameProductsScreen() {
 
   const closeSheet = () => {
     setManaged(null);
+    setScannedCode(undefined);
     if (dirty.current) {
       dirty.current = false;
       reloadLoadedPages();
@@ -295,13 +313,29 @@ export function GameProductsScreen() {
       )}
 
       <div className="card-filters">
-        <div className="search-field">
-          <SearchIcon size={18} className="search-field__icon" />
-          <input
-            type="search"
-            placeholder={t("products.filters.searchPlaceholder")}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.currentTarget.value)}
+        <div className="search-row">
+          <div className="search-field">
+            <SearchIcon size={18} className="search-field__icon" />
+            <input
+              type="search"
+              placeholder={t("products.filters.searchPlaceholder")}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.currentTarget.value)}
+            />
+          </div>
+          <ProductScanner
+            gameSlug={gameSlug}
+            isAuthenticated={isAuthenticated}
+            inCollection={inCollection}
+            onOpenProduct={(product, code) => {
+              setManaged(product);
+              setScannedCode(code);
+            }}
+            onSearch={setSearchInput}
+            onAdded={() => {
+              dirty.current = true;
+              reloadLoadedPages();
+            }}
           />
         </div>
         <div className="card-filters__row">
@@ -476,6 +510,7 @@ export function GameProductsScreen() {
         <ProductSheet
           gameSlug={gameSlug}
           product={managed}
+          scannedCode={scannedCode}
           onClose={closeSheet}
           onChanged={(quantity) => {
             // La fiche annonce la quantité dès son ouverture : seule une
