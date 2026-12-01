@@ -11889,3 +11889,516 @@ html.qr-scanning #root {
   min-height: 36px;
   font-size: 0.82rem;
 }
+
+/* ---- Succès : médailles, tableau, annonces (refonte du 2026-12-01) ---- */
+
+.btn--sm {
+  padding: 0.45em 0.8em;
+  font-size: 0.82rem;
+}
+
+.medal {
+  display: block;
+  flex: none;
+}
+
+.ach-board {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ach-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+
+.ach-small {
+  font-size: 0.78rem;
+}
+
+/* Les métaux des rangs, lisibles sur fond clair comme sombre. */
+.ach-rank-text--bronze { color: #b06d36; }
+.ach-rank-text--silver { color: #6d7a88; }
+.ach-rank-text--gold { color: #a77a12; }
+.ach-rank-text--legendary { color: #2a9cc8; }
+.ach-rank-text--none { color: var(--muted); }
+
+@media (prefers-color-scheme: dark) {
+  .ach-rank-text--bronze { color: #d99a62; }
+  .ach-rank-text--silver { color: #b9c3ce; }
+  .ach-rank-text--gold { color: #e8c053; }
+  .ach-rank-text--legendary { color: #5fd6f5; }
+}
+
+.ach-renown {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ach-renown__value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-renown__hint {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.ach-ranks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .ach-ranks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ach-ranks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ach-ranks span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.ach-ranks b {
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-ranks small {
+  font-size: 0.66rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ach-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ach-heading {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ach-heading__count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ach-nearby {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+.ach-nearby__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-nearby__title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ach-nearby__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.ach-progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.ach-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.ach-family {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .ach-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ach-grid--chooser {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0;
+}
+
+.ach-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 10px 12px;
+  text-align: center;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+
+.ach-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.ach-card--locked .ach-card__name {
+  color: var(--muted);
+}
+
+.ach-card--selected {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.ach-card__name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ach-card__caption {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ach-card__times,
+.ach-card__order {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  background: var(--surface-2);
+}
+
+.ach-card__order {
+  min-width: 20px;
+  line-height: 20px;
+  background: var(--primary);
+  color: #fff;
+}
+
+.ach-showcase {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ach-showcase__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 6px;
+  text-align: center;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+
+.ach-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ach-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 40px;
+}
+
+.ach-sheet__title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.ach-sheet__description {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.ach-tiers,
+.ach-scopes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-tiers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.ach-tiers__todo {
+  opacity: 0.72;
+}
+
+.ach-tiers__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-tiers__title {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.ach-tiers__points {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.ach-tiers__won {
+  color: var(--primary);
+}
+
+.ach-sheet__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ach-scopes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-2);
+  font-size: 0.85rem;
+}
+
+.ach-sheet__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.ach-sheet__actions > :first-child {
+  margin-right: auto;
+}
+
+/* Le bandeau d'un succès bronze ou argent, au-dessus de la barre d'onglets. */
+.ach-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--safe-bottom) + 84px);
+  /* Sous les feuilles (50) : il ne couvre jamais leurs boutons. */
+  z-index: 45;
+  animation: jtSheetIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ach-banner__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
+
+.ach-banner__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ach-banner__text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La célébration d'un succès or ou légendaire. */
+.ach-celebrate {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 70;
+}
+
+.ach-celebrate__card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+}
+
+.ach-celebrate__card::before {
+  content: "";
+  position: absolute;
+  inset: -96px 0 auto;
+  height: 260px;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, #e8c053 30%, transparent), transparent 65%);
+}
+
+.ach-celebrate__card--legendary::before {
+  background: radial-gradient(circle, color-mix(in srgb, #5fd6f5 30%, transparent), transparent 65%);
+}
+
+.ach-celebrate__card > * {
+  position: relative;
+}
+
+.ach-celebrate__medal {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: achMedalIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ach-celebrate__medal,
+  .ach-banner {
+    animation: none;
+  }
+}
+
+@keyframes achMedalIn {
+  from {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ach-celebrate__renown {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.ach-celebrate__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ach-board .card,
+.ach-showcase .card,
+.ach-sheet .card {
+  margin-bottom: 0;
+}

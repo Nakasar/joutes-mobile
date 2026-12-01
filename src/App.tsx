@@ -63,6 +63,7 @@ import { useNetworkStatus } from "./hooks/useNetworkStatus";
 import { useOnline } from "./hooks/useOnline";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { usePushRegistration } from "./hooks/usePushRegistration";
+import { UnlockWatcher } from "./components/achievements/UnlockWatcher";
 import { AuthProvider, useAuth } from "./store/auth";
 import "./styles.css";
 
@@ -270,6 +271,10 @@ function Shell() {
               </Routes>
             </main>
             {!immersive && <TabBar />}
+            {/* Pas d'annonce de succès par-dessus une partie en cours : elle
+                attend le retour à un écran ordinaire. Le composant reste
+                monté, pour ne rien perdre de ce qu'il a déjà reçu. */}
+            <UnlockWatcher paused={immersive} />
           </div>
         }
       />

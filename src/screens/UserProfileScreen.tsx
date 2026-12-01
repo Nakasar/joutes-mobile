@@ -6,13 +6,27 @@ import { listLairs } from "../api/lairs";
 import { listSellListItems } from "../api/sell-lists";
 import {
   getUserAchievements,
+  saveAchievementShowcase,
   getUserContents,
   getUserProfile,
   getUserPublicWishlists,
   getUserSellList,
 } from "../api/users";
-import type { Deck, Lair, PublicUserLair, PublicUserProfile, Wishlist } from "../api/types";
+import type {
+  AchievementBoardEntry,
+  Deck,
+  Lair,
+  PublicUserLair,
+  PublicUserProfile,
+  Wishlist,
+} from "../api/types";
 import { AchievementRow } from "../components/AchievementRow";
+import {
+  AchievementBoard,
+  AchievementSheet,
+  AchievementShowcase,
+  useAchievementFormat,
+} from "../components/achievements/AchievementBoard";
 import { CachedImage } from "../components/CachedImage";
 import { DeckCard } from "../components/DeckCard";
 import { FollowButton } from "../components/FollowButton";
@@ -39,7 +53,9 @@ import {
   readUserProfileTab,
   readUserShowcaseSections,
   sectionsForTab,
+  USER_PROFILE_TABS,
   visibleProfileTabs,
+  type UserProfileTab,
   type UserShowcaseSectionKey,
 } from "../lib/user-showcase";
 import { userLabel } from "../lib/user-tag";
@@ -132,13 +148,28 @@ export function UserProfileScreen() {
     () => (user && isPublic ? getUserContents(userTag) : Promise.resolve([])),
     [user?.id, isPublic, userTag],
   );
+  // Le joueur lit ses propres succès même sur un profil privé : c'est là
+  // que l'app range son tableau, progression et succès secrets compris.
   const achievements = useApi(
     () =>
-      user && isPublic
+      user && (isPublic || isMe)
         ? getUserAchievements(userTag)
         : Promise.resolve({ achievements: [], unlocked: 0, total: 0, points: 0 }),
-    [user?.id, isPublic, userTag],
+    [user?.id, isPublic, isMe, userTag],
   );
+  /** Le tableau de la refonte ; absent d'un serveur plus ancien, qui garde la liste. */
+  const board = achievements.data?.board ?? null;
+  const [openAchievement, setOpenAchievement] = useState<AchievementBoardEntry | null>(null);
+  const achievementFormat = useAchievementFormat();
+  const showcaseSave = isMe
+    ? {
+        chosen: achievements.data?.showcaseChoice ?? [],
+        save: async (ids: string[]) => {
+          await saveAchievementShowcase(ids);
+          achievements.reload();
+        },
+      }
+    : undefined;
   /**
    * Le profil ne sert d'un lieu suivi que son id, son nom et son adresse — ni
    * bannière, ni logo, ni horaires. L'annuaire, lui, les porte : on le charge
@@ -224,22 +255,38 @@ export function UserProfileScreen() {
 
   // Ce que chaque bloc a réellement à montrer : c'est ce qui décide des onglets,
   // et cela ne se sait qu'une fois le contenu chargé.
-  const tabs = useMemo(
+  const publicTabs = useMemo(
     () =>
       visibleProfileTabs(sections, {
         live: Boolean(user?.live),
         about: Boolean(user?.description) || (user?.showcase?.playStyles?.length ?? 0) > 0,
         decks: (decks.data?.list.length ?? 0) > 0,
         publications: (contents.data?.length ?? 0) > 0,
-        achievements: unlocked.length > 0,
+        // Le joueur voit son tableau dès qu'il y a un succès à gagner ; un
+        // visiteur, seulement s'il y en a un de gagné.
+        achievements: board
+          ? isMe
+            ? board.total > 0
+            : board.unlocked > 0
+          : unlocked.length > 0,
         follows: true,
         trade: hasTrade,
       }),
-    [sections, user, decks.data, contents.data, unlocked.length, hasTrade],
+    [sections, user, decks.data, contents.data, unlocked.length, hasTrade, board, isMe],
   );
+  // Le joueur garde toujours l'accès à son tableau, même s'il a retiré les
+  // succès de son profil public : c'est là que mène « Voir mes succès ». Un
+  // profil privé n'a pas d'onglets, le tableau s'y affiche en dessous.
+  const ownerBoardTab = isMe && isPublic && board !== null && board.total > 0;
+  const tabs = useMemo((): UserProfileTab[] => {
+    if (!ownerBoardTab || publicTabs.includes("achievements")) return publicTabs;
+    const wanted = new Set<UserProfileTab>([...publicTabs, "showcase", "achievements"]);
+    return USER_PROFILE_TABS.filter((key) => wanted.has(key));
+  }, [publicTabs, ownerBoardTab]);
 
   const current = readUserProfileTab(tab, tabs);
-  const shown = sectionsForTab(sections, current);
+  const shown: UserShowcaseSectionKey[] =
+    current === "achievements" && ownerBoardTab ? ["achievements"] : sectionsForTab(sections, current);
 
   const label = user ? userLabel(user, t("profile.fallbackTitle")) : "";
   // `userLabel` rend « Pseudo#1234 » : le discriminant passe en retrait, il sert
@@ -313,6 +360,34 @@ export function UserProfileScreen() {
         ) : null;
 
       case "achievements":
+        if (board) {
+          if (current === "achievements") {
+            return (
+              <section key={key}>
+                <AchievementBoard
+                  board={board}
+                  viewer={isMe ? "owner" : "visitor"}
+                  showcase={showcaseSave}
+                />
+              </section>
+            );
+          }
+          // La vitrine : trois médailles choisies, sinon les plus rares. Sur
+          // un profil privé, le propriétaire a déjà son tableau en dessous.
+          const showcase = isPublic ? achievements.data?.showcase ?? [] : [];
+          return showcase.length > 0 ? (
+            <section key={key}>
+              <Movement
+                section
+                title={t("profile.achievements.title")}
+                aside={t("profile.achievements.renown", {
+                  points: achievementFormat.number(board.renown),
+                })}
+              />
+              <AchievementShowcase entries={showcase} onOpen={setOpenAchievement} />
+            </section>
+          ) : null;
+        }
         return unlocked.length > 0 ? (
           <section key={key}>
             <Movement
@@ -508,11 +583,22 @@ export function UserProfileScreen() {
                 <span className="profile-stats__label">{t("profile.stats.followers")}</span>
               </div>
               <div className="profile-stats__cell">
-                <span className="profile-stats__value">
-                  {achievements.data?.unlocked ?? 0}
-                  <span className="profile-stats__of"> / {achievements.data?.total ?? 0}</span>
-                </span>
-                <span className="profile-stats__label">{t("profile.stats.achievements")}</span>
+                {board ? (
+                  <>
+                    <span className="profile-stats__value">
+                      {achievementFormat.number(board.renown)}
+                    </span>
+                    <span className="profile-stats__label">{t("achievementBoard.renown")}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="profile-stats__value">
+                      {achievements.data?.unlocked ?? 0}
+                      <span className="profile-stats__of"> / {achievements.data?.total ?? 0}</span>
+                    </span>
+                    <span className="profile-stats__label">{t("profile.stats.achievements")}</span>
+                  </>
+                )}
               </div>
               <div className="profile-stats__cell">
                 <span className="profile-stats__value">{decks.data?.total ?? 0}</span>
@@ -560,6 +646,16 @@ export function UserProfileScreen() {
           {shown.map((key) => block(key))}
 
           {!isPublic && <p className="status muted">{t("profile.privateNote")}</p>}
+
+          {/* Un profil privé n'a pas d'onglets : son propriétaire y retrouve
+              quand même son tableau de succès. */}
+          {!isPublic && isMe && board && board.total > 0 && (
+            <AchievementBoard board={board} viewer="owner" showcase={showcaseSave} />
+          )}
+
+          {openAchievement && (
+            <AchievementSheet entry={openAchievement} onClose={() => setOpenAchievement(null)} />
+          )}
         </>
       )}
     </div>
