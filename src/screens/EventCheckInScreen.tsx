@@ -101,7 +101,7 @@ export function EventCheckInScreen() {
   }
 
   const participants = useMemo(
-    () => (board.data?.participants ?? []).filter((p) => p.registrationStatus !== "EXCLUDED"),
+    () => (board.data?.participants ?? []).filter((p) => p.registrationStatus !== "EXCLUDED" && p.registrationStatus !== "NOT_REGISTERED"),
     [board.data],
   );
   const present = participants.filter((p) => p.checkedInAt).length;
