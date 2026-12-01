@@ -11594,3 +11594,298 @@ html.qr-scanning #root {
 .meta-upsell p {
   margin: 0;
 }
+
+/* ── Billet d'une inscription et accueil (scan) ─────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.event-ticket-actions {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ticket-screen__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.ticket-screen__offline {
+  font-size: 0.82rem;
+  color: var(--gold-text);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin: 0 0 12px;
+}
+.ticket-screen__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ticket {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.ticket__head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 18px 14px;
+}
+.ticket__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+.ticket__date span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.ticket__date strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.ticket__event {
+  min-width: 0;
+}
+.ticket__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  margin: 0 0 2px;
+}
+.ticket__meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0;
+}
+.ticket__cut {
+  position: relative;
+  border-top: 2px dashed var(--border);
+  margin: 0 14px;
+}
+.ticket__qr-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 18px;
+}
+.ticket__qr {
+  width: min(72vw, 260px);
+  aspect-ratio: 1;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.ticket__qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ticket__code {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+.ticket__hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+.ticket__holder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 18px;
+}
+.ticket__holder-name {
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+
+.check-in__count {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.check-in__scan {
+  margin-bottom: 12px;
+}
+.check-in__result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+  margin-bottom: 12px;
+}
+.check-in__result--ok {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.check-in__result--warn {
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+.check-in__result--bad {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.check-in__result-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.check-in__result--ok .check-in__result-icon {
+  color: var(--accent);
+}
+.check-in__result--warn .check-in__result-icon {
+  color: var(--gold-text);
+}
+.check-in__result--bad .check-in__result-icon {
+  color: var(--danger);
+}
+.check-in__result-text {
+  flex: 1;
+  min-width: 0;
+}
+.check-in__result-title {
+  font-weight: 700;
+  margin: 0;
+}
+.check-in__result-detail {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+.check-in__result-action {
+  flex-shrink: 0;
+}
+.check-in__code {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.check-in__code input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.check-in__code input::placeholder {
+  font-family: var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.check-in__progress-label {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+.check-in__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.check-in__bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+.check-in__list input[type="search"] {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.check-in__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.check-in__filters .chip {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+}
+.check-in__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.check-in__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-2);
+}
+.check-in__row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.check-in__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.check-in__state {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.check-in__state--in {
+  color: var(--accent);
+}
+.check-in__action {
+  flex-shrink: 0;
+  padding-inline: 12px;
+  min-height: 36px;
+  font-size: 0.82rem;
+}
