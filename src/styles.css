@@ -11992,7 +11992,6 @@ html.qr-scanning #root {
 .ach-ranks small {
   font-size: 0.66rem;
   color: var(--muted);
-  text-transform: lowercase;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -12291,7 +12290,8 @@ html.qr-scanning #root {
   left: 12px;
   right: 12px;
   bottom: calc(var(--safe-bottom) + 84px);
-  z-index: 60;
+  /* Sous les feuilles (50) : il ne couvre jamais leurs boutons. */
+  z-index: 45;
   animation: jtSheetIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 

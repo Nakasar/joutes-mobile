@@ -53,7 +53,9 @@ import {
   readUserProfileTab,
   readUserShowcaseSections,
   sectionsForTab,
+  USER_PROFILE_TABS,
   visibleProfileTabs,
+  type UserProfileTab,
   type UserShowcaseSectionKey,
 } from "../lib/user-showcase";
 import { userLabel } from "../lib/user-tag";
@@ -253,7 +255,7 @@ export function UserProfileScreen() {
 
   // Ce que chaque bloc a réellement à montrer : c'est ce qui décide des onglets,
   // et cela ne se sait qu'une fois le contenu chargé.
-  const tabs = useMemo(
+  const publicTabs = useMemo(
     () =>
       visibleProfileTabs(sections, {
         live: Boolean(user?.live),
@@ -272,9 +274,19 @@ export function UserProfileScreen() {
       }),
     [sections, user, decks.data, contents.data, unlocked.length, hasTrade, board, isMe],
   );
+  // Le joueur garde toujours l'accès à son tableau, même s'il a retiré les
+  // succès de son profil public : c'est là que mène « Voir mes succès ». Un
+  // profil privé n'a pas d'onglets, le tableau s'y affiche en dessous.
+  const ownerBoardTab = isMe && isPublic && board !== null && board.total > 0;
+  const tabs = useMemo((): UserProfileTab[] => {
+    if (!ownerBoardTab || publicTabs.includes("achievements")) return publicTabs;
+    const wanted = new Set<UserProfileTab>([...publicTabs, "showcase", "achievements"]);
+    return USER_PROFILE_TABS.filter((key) => wanted.has(key));
+  }, [publicTabs, ownerBoardTab]);
 
   const current = readUserProfileTab(tab, tabs);
-  const shown = sectionsForTab(sections, current);
+  const shown: UserShowcaseSectionKey[] =
+    current === "achievements" && ownerBoardTab ? ["achievements"] : sectionsForTab(sections, current);
 
   const label = user ? userLabel(user, t("profile.fallbackTitle")) : "";
   // `userLabel` rend « Pseudo#1234 » : le discriminant passe en retrait, il sert
@@ -360,8 +372,9 @@ export function UserProfileScreen() {
               </section>
             );
           }
-          // La vitrine : trois médailles choisies, sinon les plus rares.
-          const showcase = achievements.data?.showcase ?? [];
+          // La vitrine : trois médailles choisies, sinon les plus rares. Sur
+          // un profil privé, le propriétaire a déjà son tableau en dessous.
+          const showcase = isPublic ? achievements.data?.showcase ?? [] : [];
           return showcase.length > 0 ? (
             <section key={key}>
               <Movement

@@ -272,8 +272,9 @@ function Shell() {
             </main>
             {!immersive && <TabBar />}
             {/* Pas d'annonce de succès par-dessus une partie en cours : elle
-                attend le retour à un écran ordinaire. */}
-            {!immersive && <UnlockWatcher />}
+                attend le retour à un écran ordinaire. Le composant reste
+                monté, pour ne rien perdre de ce qu'il a déjà reçu. */}
+            <UnlockWatcher paused={immersive} />
           </div>
         }
       />

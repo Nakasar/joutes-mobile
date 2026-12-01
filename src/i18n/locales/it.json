@@ -2625,6 +2625,12 @@
       "gold": "Oro",
       "legendary": "Leggendario"
     },
+    "rankWords": {
+      "bronze": "bronzo",
+      "silver": "argento",
+      "gold": "oro",
+      "legendary": "leggendario"
+    },
     "families": {
       "collection": "Collezione",
       "decks": "Mazzi",

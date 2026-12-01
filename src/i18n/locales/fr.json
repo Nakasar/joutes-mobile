@@ -2625,6 +2625,12 @@
       "gold": "Or",
       "legendary": "Légendaire"
     },
+    "rankWords": {
+      "bronze": "bronze",
+      "silver": "argent",
+      "gold": "or",
+      "legendary": "légendaire"
+    },
     "families": {
       "collection": "Collection",
       "decks": "Decks",

@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from "react";
+import { createElement, useId, type ReactNode } from "react";
 import type { AchievementRank } from "../../api/types";
 import { emblemIcon } from "./emblems";
 
@@ -11,6 +11,10 @@ import { emblemIcon } from "./emblems";
  * - `secret` : un succès caché pas encore gagné, un point d'interrogation ;
  * - une image importée (`iconImage`) remplace l'emblème, puis l'emoji d'avant
  *   la refonte (`icon`), puis le pictogramme (`emblem`).
+ *
+ * Dégradés et découpe portent des ids propres à chaque médaille (`useId`) :
+ * partagés, `url(#…)` viserait la première médaille du document, et WebKit
+ * perd le dessin quand celle-là est masquée ou démontée.
  */
 
 const METAL: Record<AchievementRank | "none", [string, string, string]> = {
@@ -49,7 +53,10 @@ export function Medal({
   const locked = rank === null;
   const metal = METAL[rank ?? "none"];
   const field = locked ? "#2b3138" : color;
-  const gradient = `medal-metal-${rank ?? "none"}`;
+  const uid = useId().replace(/:/g, "");
+  const gradient = `medal-metal-${uid}`;
+  const shine = `medal-shine-${uid}`;
+  const inner = `medal-inner-${uid}`;
   const ink = locked ? "#8a939d" : "#ffffff";
 
   let center: ReactNode;
@@ -76,7 +83,7 @@ export function Medal({
         width="40"
         height="50"
         preserveAspectRatio="xMidYMid slice"
-        clipPath="url(#medal-inner)"
+        clipPath={`url(#${inner})`}
         opacity={locked ? 0.45 : 1}
       />
     );
@@ -115,16 +122,16 @@ export function Medal({
           <stop offset=".5" stopColor={metal[1]} />
           <stop offset="1" stopColor={metal[2]} />
         </linearGradient>
-        <radialGradient id="medal-shine" cx=".5" cy=".3" r=".7">
+        <radialGradient id={shine} cx=".5" cy=".3" r=".7">
           <stop offset="0" stopColor="#ffffff" stopOpacity=".22" />
           <stop offset="1" stopColor="#000000" stopOpacity=".18" />
         </radialGradient>
-        <clipPath id="medal-inner">
+        <clipPath id={inner}>
           <path d={INNER} />
         </clipPath>
       </defs>
       <path d={SHIELD} fill={field} />
-      <path d={SHIELD} fill="url(#medal-shine)" />
+      <path d={SHIELD} fill={`url(#${shine})`} />
       <path
         d="M32 9 12 16v16c0 14 9 24 20 29"
         fill="none"

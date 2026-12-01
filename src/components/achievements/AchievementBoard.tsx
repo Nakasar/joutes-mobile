@@ -106,7 +106,7 @@ export function AchievementBoard({
               <Medal rank={rank} color="#3c4656" emblem="star" size={28} />
               <span>
                 <b>{format.number(board.rankCounts[rank] ?? 0)}</b>
-                <small>{t(`achievementBoard.ranks.${rank}`)}</small>
+                <small>{t(`achievementBoard.rankWords.${rank}`)}</small>
               </span>
             </li>
           ))}
@@ -138,7 +138,7 @@ export function AchievementBoard({
                       name: entry.name,
                       rank:
                         entry.progress.scopeLabel ??
-                        t(`achievementBoard.ranks.${entry.progress.rank}`).toLowerCase(),
+                        t(`achievementBoard.rankWords.${entry.progress.rank}`),
                     })}
                   </span>
                   <ProgressBar value={entry.progress.value ?? 0} target={entry.progress.target} />
@@ -516,7 +516,11 @@ function ShowcaseChooser({
   save: (ids: string[]) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<string[]>(chosen);
+  // Un succès de la vitrine qui n'est plus proposé (retiré, effacé) ne compte
+  // pas : il prendrait une des trois places sans bouton pour la libérer.
+  const [picked, setPicked] = useState<string[]>(() =>
+    chosen.filter((id) => entries.some((entry) => entry.id === id)),
+  );
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 

@@ -13,23 +13,52 @@ import { Medal } from "./Medal";
  *
  * Interroge `/achievements/unseen` à chaque écran ouvert et au retour de l'app
  * au premier plan, au plus une fois par minute, puis marque vu ce qu'il a
- * montré. Hors connexion ou sans compte, il ne fait rien.
+ * reçu. Hors connexion ou sans compte, il ne fait rien.
+ *
+ * Les annonces font la queue : une célébration à la fois, et le bandeau
+ * cumule ce qui arrive pendant qu'il est affiché. Pendant une partie
+ * (`paused`), le composant reste monté mais se tait ; ce qu'il a déjà reçu
+ * attend le retour à un écran ordinaire.
  */
 
 const EVERY_MS = 60_000;
 const BANNER_MS = 5_000;
 
-type Banner = { unlock?: AchievementUnlockNotice; count: number; points: number };
-
-export function UnlockWatcher() {
+export function UnlockWatcher({ paused = false }: { paused?: boolean }) {
   const { user } = useAuth();
   const userId = user?.id;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const [celebrating, setCelebrating] = useState<AchievementUnlockNotice | null>(null);
-  const [banner, setBanner] = useState<Banner | null>(null);
+  // Les ors et légendaires à célébrer, un par un, et les autres pour le bandeau.
+  const [majors, setMajors] = useState<AchievementUnlockNotice[]>([]);
+  const [minors, setMinors] = useState<AchievementUnlockNotice[]>([]);
   const lastCheck = useRef(0);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  // Le compte au moment de la question : une réponse arrivée après une
+  // déconnexion ou un changement de compte est jetée.
+  const userRef = useRef(userId);
+  userRef.current = userId;
+
+  // Changer de compte efface ce qui restait à annoncer à l'ancien, et la
+  // question suivante part tout de suite pour le nouveau.
+  useEffect(() => {
+    setMajors([]);
+    setMinors([]);
+    lastCheck.current = 0;
+  }, [userId]);
+
+  const celebrating = paused ? null : majors[0] ?? null;
+  const banner =
+    paused || celebrating || minors.length === 0
+      ? null
+      : {
+          unlock: minors.length === 1 ? minors[0] : undefined,
+          count: minors.length,
+          points: minors.reduce((sum, unlock) => sum + unlock.points, 0),
+        };
+  const dismissCelebration = () => setMajors((current) => current.slice(1));
 
   // Le tableau du joueur est son propre profil, onglet Succès.
   const myAchievements = useCallback(() => {
@@ -38,25 +67,23 @@ export function UnlockWatcher() {
   }, [navigate, user]);
 
   const check = useCallback(async () => {
+    if (pausedRef.current) return;
     if (Date.now() - lastCheck.current < EVERY_MS) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     lastCheck.current = Date.now();
+    const askedFor = userRef.current;
     try {
       const unlocks = await getUnseenAchievements();
-      if (unlocks.length === 0) return;
+      // Rien n'est marqué vu tant que ce composant ne l'a pas en file pour
+      // le bon compte : une annonce perdue reviendra à la question suivante.
+      if (unlocks.length === 0 || userRef.current !== askedFor) return;
 
-      const major = unlocks.filter((unlock) => unlock.major);
-      const minor = unlocks.filter((unlock) => !unlock.major);
-      if (major[0]) setCelebrating(major[0]);
-      // Au-delà de la célébration, un seul bandeau résume le reste.
-      const rest = [...major.slice(1), ...minor];
-      if (rest.length > 0) {
-        setBanner({
-          unlock: rest.length === 1 ? rest[0] : undefined,
-          count: rest.length,
-          points: rest.reduce((sum, unlock) => sum + unlock.points, 0),
-        });
-      }
+      const fresh = (list: AchievementUnlockNotice[], add: AchievementUnlockNotice[]) => [
+        ...list,
+        ...add.filter((unlock) => !list.some((known) => known.id === unlock.id)),
+      ];
+      setMajors((current) => fresh(current, unlocks.filter((unlock) => unlock.major)));
+      setMinors((current) => fresh(current, unlocks.filter((unlock) => !unlock.major)));
 
       await markAchievementsSeen(unlocks.map((unlock) => unlock.id));
     } catch {
@@ -79,23 +106,32 @@ export function UnlockWatcher() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [userId, check]);
 
-  // Le bandeau attend la fin de la célébration : les deux à la fois se
-  // marchent dessus, et le bandeau s'effacerait avant d'être lu.
+  // Le bandeau attend la fin des célébrations : les deux à la fois se
+  // marchent dessus, et le bandeau s'effacerait avant d'être lu. Une annonce
+  // de plus pendant qu'il est affiché relance son délai.
+  const showBanner = banner !== null;
   useEffect(() => {
-    if (!banner || celebrating) return;
-    const timer = window.setTimeout(() => setBanner(null), BANNER_MS);
+    if (!showBanner) return;
+    const timer = window.setTimeout(() => setMinors([]), BANNER_MS);
     return () => window.clearTimeout(timer);
-  }, [banner, celebrating]);
+  }, [showBanner, minors.length]);
+
+  // Revenir d'une partie relance la question, au plus une fois par minute.
+  useEffect(() => {
+    if (!userId || paused) return;
+    const timer = window.setTimeout(() => void check(), 0);
+    return () => window.clearTimeout(timer);
+  }, [userId, paused, check]);
 
   return (
     <>
-      {banner && !celebrating && (
+      {banner && (
         <div className="ach-banner" role="status">
           <button
             type="button"
             className="ach-banner__body"
             onClick={() => {
-              setBanner(null);
+              setMinors([]);
               myAchievements();
             }}
           >
@@ -112,7 +148,7 @@ export function UnlockWatcher() {
                 <span className="ach-banner__text">
                   <span className={`ach-eyebrow ach-rank-text--${banner.unlock.rank}`}>
                     {t("achievementBoard.unlock.eyebrow", {
-                      rank: t(`achievementBoard.ranks.${banner.unlock.rank}`).toLowerCase(),
+                      rank: t(`achievementBoard.rankWords.${banner.unlock.rank}`),
                     })}
                   </span>
                   <b>{banner.unlock.name}</b>
@@ -135,7 +171,7 @@ export function UnlockWatcher() {
       )}
 
       {celebrating && (
-        <div className="sheet-overlay ach-celebrate" onClick={() => setCelebrating(null)}>
+        <div className="sheet-overlay ach-celebrate" onClick={dismissCelebration}>
           <div
             className={`ach-celebrate__card ach-celebrate__card--${celebrating.rank}`}
             role="dialog"
@@ -169,13 +205,13 @@ export function UnlockWatcher() {
                 type="button"
                 className="btn btn--outline"
                 onClick={() => {
-                  setCelebrating(null);
+                  dismissCelebration();
                   myAchievements();
                 }}
               >
                 {t("achievementBoard.unlock.see")}
               </button>
-              <button type="button" className="btn btn--grad" onClick={() => setCelebrating(null)}>
+              <button type="button" className="btn btn--grad" onClick={dismissCelebration}>
                 {t("achievementBoard.unlock.continue")}
               </button>
             </div>
