@@ -698,6 +698,8 @@ export interface JoutesEvent {
   waitlistResponseHours?: number;
   /** Place de la personne connectée dans la file, `null` si elle n'y est pas. */
   viewerWaitlist?: EventWaitlistStatus | null;
+  /** La personne connectée peut-elle pointer à l'accueil (organisation, juge, lieu) ? */
+  viewerCanCheckIn?: boolean;
   /** Mis en avant par le lieu (« Choix du lieu »). */
   featured?: boolean;
   /** Ses marques, calculées par le serveur pour la personne connectée. */

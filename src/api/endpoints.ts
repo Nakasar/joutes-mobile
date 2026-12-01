@@ -85,6 +85,13 @@ export const endpoints = {
     waitlist: (eventId: string) => `/events/${eventId}/waitlist`,
     waitlistAccept: (eventId: string) => `/events/${eventId}/waitlist/accept`,
     waitlistDecline: (eventId: string) => `/events/${eventId}/waitlist/decline`,
+    /** Billet de la personne connectée : `GET` le lit (créé au premier appel), `POST` le régénère. */
+    ticket: (eventId: string) => `/events/${eventId}/ticket`,
+    /**
+     * Accueil (organisation) : `GET` la liste de pointage, `POST { code }` ou
+     * `POST { participantId, approve? }` pointe, `DELETE ?participantId=` annule.
+     */
+    checkIn: (eventId: string) => `/events/${eventId}/check-in`,
   },
   lairs: {
     list: "/lairs",

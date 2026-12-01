@@ -13,6 +13,8 @@ import { DeckEditScreen } from "./screens/DeckEditScreen";
 import { DeckLibraryScreen } from "./screens/DeckLibraryScreen";
 import { DecksScreen } from "./screens/DecksScreen";
 import { EventDetailScreen } from "./screens/EventDetailScreen";
+import { EventCheckInScreen } from "./screens/EventCheckInScreen";
+import { EventTicketScreen } from "./screens/EventTicketScreen";
 import { EventsScreen } from "./screens/EventsScreen";
 import { GameCardsScreen } from "./screens/GameCardsScreen";
 import { GameProductsScreen } from "./screens/GameProductsScreen";
@@ -163,6 +165,8 @@ function Shell() {
                 />
                 <Route path="/events" element={<EventsScreen />} />
                 <Route path="/events/:eventId" element={<EventDetailScreen />} />
+                <Route path="/events/:eventId/ticket" element={<EventTicketScreen />} />
+                <Route path="/events/:eventId/check-in" element={<EventCheckInScreen />} />
                 <Route path="/collection" element={<CollectionScreen />} />
                 <Route
                   path="/collection/:gameSlug"

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getEvent, toggleEventFavorite } from "../api/events";
 import { BackHeader } from "../components/BackHeader";
 import { EventRegistrationCard } from "../components/EventRegistrationCard";
 import { EventWaitlistCard } from "../components/EventWaitlistCard";
-import { ExternalLinkIcon, PinIcon, StarIcon } from "../components/icons";
+import { ExternalLinkIcon, PinIcon, ScanIcon, StarIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { currentLocale } from "../i18n";
@@ -38,6 +38,8 @@ export function EventDetailScreen() {
   const isRegistered = !!myUserId && (data?.participants ?? []).includes(myUserId);
   const isPreRegistered =
     isRegistered && data?.participantRegistrations?.[myUserId ?? ""] === "PRE_REGISTERED";
+  const isExcluded =
+    isRegistered && data?.participantRegistrations?.[myUserId ?? ""] === "EXCLUDED";
   const isFavorited = !!myUserId && (data?.favoritedBy ?? []).includes(myUserId);
   const waitlist = data?.viewerWaitlist ?? null;
 
@@ -108,6 +110,22 @@ export function EventDetailScreen() {
           </p>
 
           <EventRegistrationCard event={data} userId={myUserId} onChange={reload} />
+
+          {((isRegistered && !isExcluded) || data.viewerCanCheckIn) && (
+            <div className="event-ticket-actions">
+              {isRegistered && !isExcluded && (
+                <Link to={`/events/${eventId}/ticket`} className="btn btn--grad btn--block">
+                  {t("events.ticket.show")}
+                </Link>
+              )}
+              {data.viewerCanCheckIn && (
+                <Link to={`/events/${eventId}/check-in`} className="btn btn--outline btn--block">
+                  <ScanIcon size={18} />
+                  {t("events.checkIn.open")}
+                </Link>
+              )}
+            </div>
+          )}
 
           {myUserId && (
             <EventWaitlistCard event={data} isParticipant={isRegistered} onChange={reload} />

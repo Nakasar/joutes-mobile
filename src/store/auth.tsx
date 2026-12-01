@@ -12,6 +12,7 @@ import * as authApi from "../api/auth";
 import type { SessionUser } from "../api/types";
 import { cacheClear } from "../lib/response-cache";
 import { revokeThisDevice } from "../lib/push-device";
+import { forgetAllTickets } from "../lib/ticket-cache";
 
 interface AuthContextValue {
   /** false tant que la vérification de session au démarrage n'est pas finie. */
@@ -37,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const session = await authApi.getSession();
       setUser(session?.user ?? null);
+      // Plus de session (déconnecté ailleurs) : ses billets ne restent pas.
+      if (!session?.user) forgetAllTickets();
     } catch {
       // API injoignable : on conserve l'état courant, l'app reste utilisable
       // sur les contenus publics.
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api.setUnauthorizedHandler(() => {
       setUser(null);
       void cacheClear();
+      forgetAllTickets();
     });
     return () => api.setUnauthorizedHandler(null);
   }, []);
@@ -87,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Purge le cache de secours : les données privées (collection, amis,
     // groupes…) ne doivent pas rester disponibles après déconnexion.
     void cacheClear();
+    forgetAllTickets();
   }, []);
 
   const value = useMemo(
