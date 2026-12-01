@@ -9,6 +9,7 @@ import type {
   RegistryResponse,
   RegistrySort,
   SellList,
+  AchievementUnlockNotice,
   UserAchievementsResponse,
   UserContent,
   Wishlist,
@@ -169,6 +170,34 @@ export function getUserAchievements(
   return withCache(`users:achievements:${userTagOrId}`, () =>
     api.get<UserAchievementsResponse>(endpoints.users.achievements(userTagOrId)),
   );
+}
+
+/**
+ * Les succès gagnés que le joueur n'a pas encore vus annoncer. Jamais servis
+ * depuis le cache : une annonce rejouée hors ligne serait une annonce en trop.
+ */
+export async function getUnseenAchievements(): Promise<AchievementUnlockNotice[]> {
+  const result = await api.get<{ unlocks?: AchievementUnlockNotice[] }>(
+    endpoints.achievements.unseen,
+  );
+  return result.unlocks ?? [];
+}
+
+/** Marque des annonces comme vues, et oublie le tableau en cache qui les ignorait. */
+export async function markAchievementsSeen(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await api.post(endpoints.achievements.unseen, { ids });
+  await cacheDeleteByPrefix("users:achievements:");
+}
+
+/** Enregistre la vitrine du joueur connecté : trois succès gagnés au plus. */
+export async function saveAchievementShowcase(ids: string[]): Promise<string[]> {
+  const result = await api.put<{ ok: boolean; showcaseChoice?: string[] }>(
+    endpoints.achievements.showcase,
+    { ids },
+  );
+  await cacheDeleteByPrefix("users:achievements:");
+  return result.showcaseChoice ?? ids;
 }
 
 /** Ce qu'un joueur publie : articles, vidéos, replays. */

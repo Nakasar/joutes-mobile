@@ -302,6 +302,12 @@ export const endpoints = {
     contents: (userTagOrId: string) =>
       `/users/${encodeURIComponent(userTagOrId)}/contents`,
   },
+  achievements: {
+    /** Les succès gagnés pas encore annoncés (GET), à marquer vus (POST `{ ids }`). */
+    unseen: "/achievements/unseen",
+    /** La vitrine du joueur connecté (PUT `{ ids }`). */
+    showcase: "/achievements/showcase",
+  },
   notifications: {
     list: "/notifications",
     unreadCount: "/notifications/unread-count",

@@ -818,8 +818,108 @@ export interface UserAchievementsResponse {
   achievements: AchievementWithUnlockInfo[];
   unlocked: number;
   total: number;
-  /** Points des succès décrochés. Un succès-statut en vaut zéro. */
+  /** Renommée : la somme des points de chaque rang gagné. */
   points: number;
+  /** Le tableau de la refonte ; absent d'un serveur plus ancien. */
+  board?: AchievementBoard | null;
+  /** Les trois succès mis en avant sur le profil. */
+  showcase?: AchievementBoardEntry[];
+  /** Le choix de vitrine du joueur lui-même (vide : les plus rares). */
+  showcaseChoice?: string[];
+}
+
+/** Les rangs d'un succès, du plus modeste au plus rare. */
+export type AchievementRank = "bronze" | "silver" | "gold" | "legendary";
+
+export type AchievementFamily =
+  | "collection"
+  | "decks"
+  | "play"
+  | "events"
+  | "community"
+  | "hobby"
+  | "contribution"
+  | "joutes"
+  | "season";
+
+export interface AchievementBoardTier {
+  rank: AchievementRank;
+  /** Seuil d'un palier automatique ; absent pour un succès accordé par l'équipe. */
+  threshold?: number;
+  points: number;
+  won: boolean;
+  unlockedAt?: string;
+  /** Part des comptes qui ont ce rang, entre 0 et 1. */
+  rarity: number | null;
+}
+
+/**
+ * Un succès tel que le site le calcule (`lib/achievements/board.ts` de
+ * joutes-app) : le joueur lui-même y voit tout le catalogue, un visiteur
+ * seulement ce qui est gagné.
+ */
+export interface AchievementBoardEntry {
+  id: string;
+  key?: string;
+  /** Succès caché pas encore gagné : ni nom ni description. */
+  secret: boolean;
+  name: string;
+  description: string;
+  emblem?: string;
+  icon?: string;
+  iconImage?: string;
+  family: AchievementFamily;
+  color: string;
+  mode: "auto" | "manual";
+  metric?: string;
+  unit?: string;
+  repeatable: boolean;
+  tiers: AchievementBoardTier[];
+  topRank: AchievementRank | null;
+  points: number;
+  scopes: { scope: string; label: string; rank: AchievementRank; unlockedAt: string }[];
+  progress: {
+    value?: number;
+    target: number;
+    rank: AchievementRank;
+    points: number;
+    scopeLabel?: string;
+  } | null;
+  rarity: number | null;
+  season?: { month: number; fromDay: number; toDay: number; endsAt?: string };
+  retired: boolean;
+  isStatus: boolean;
+  firstUnlockedAt?: string;
+  lastUnlockedAt?: string;
+}
+
+export interface AchievementBoard {
+  entries: AchievementBoardEntry[];
+  renown: number;
+  unlocked: number;
+  total: number;
+  rankCounts: Record<AchievementRank, number>;
+  /** Les succès les plus proches de leur prochain rang (joueur lui-même). */
+  nearby: AchievementBoardEntry[];
+}
+
+/** Un succès gagné que le joueur n'a pas encore vu annoncer. */
+export interface AchievementUnlockNotice {
+  id: string;
+  achievementId: string;
+  name: string;
+  description?: string;
+  emblem?: string;
+  icon?: string;
+  iconImage?: string;
+  family: AchievementFamily;
+  color: string;
+  rank: AchievementRank;
+  /** Or ou légendaire : une célébration plutôt qu'un bandeau. */
+  major: boolean;
+  points: number;
+  scopeLabel?: string;
+  unlockedAt: string;
 }
 
 export type UserContentKind = "video" | "article" | "replay";
