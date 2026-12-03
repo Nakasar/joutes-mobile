@@ -62,6 +62,7 @@ import { WishlistsScreen } from "./screens/WishlistsScreen";
 import { useNetworkStatus } from "./hooks/useNetworkStatus";
 import { useOnline } from "./hooks/useOnline";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
+import { MyContributionsScreen } from "./screens/MyContributionsScreen";
 import { usePushRegistration } from "./hooks/usePushRegistration";
 import { UnlockWatcher } from "./components/achievements/UnlockWatcher";
 import { AuthProvider, useAuth } from "./store/auth";
@@ -264,6 +265,7 @@ function Shell() {
                   element={<UserContentScreen />}
                 />
                 <Route path="/search" element={<SearchScreen />} />
+                <Route path="/contributions" element={<MyContributionsScreen />} />
                 <Route path="/notifications" element={<NotificationsScreen />} />
                 <Route path="/settings" element={<SettingsScreen />} />
                 <Route path="/settings/profile" element={<ProfileEditScreen />} />

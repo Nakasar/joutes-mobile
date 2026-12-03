@@ -58,6 +58,12 @@ export const endpoints = {
     /** Produits qui portent un code-barres (ISBN, EAN), tous jeux confondus. */
     byCode: (code: string) => `/products/by-code/${encodeURIComponent(code)}`,
   },
+  /** Contributions au catalogue : proposer et suivre (la relecture reste sur le site). */
+  contributions: {
+    list: "/contributions",
+    detail: (proposalId: string) => `/contributions/${proposalId}`,
+    upload: "/contributions/upload",
+  },
   quizzes: {
     detail: (quizId: string) => `/quizzes/${quizId}`,
     scores: (quizId: string) => `/quizzes/${quizId}/scores`,

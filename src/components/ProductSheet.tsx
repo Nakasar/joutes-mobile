@@ -13,6 +13,8 @@ import type {
 } from "../api/types";
 import { currentLocale } from "../i18n";
 import { PAINT_STATE_KEYS } from "../lib/products";
+import { useAuth } from "../store/auth";
+import { ProposeProductSheet } from "./ProposeProductSheet";
 import {
   BoxIcon,
   CheckIcon,
@@ -71,6 +73,8 @@ export function ProductSheet({
   const [showAdd, setShowAdd] = useState(false);
   /** Exemplaire dont le retrait emporterait du contenu : on demande confirmation. */
   const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(null);
+  const { isAuthenticated } = useAuth();
+  const [proposing, setProposing] = useState(false);
 
   // Formulaire d'ajout
   const [paintState, setPaintState] = useState<PaintState | "">("");
@@ -598,8 +602,23 @@ export function ProductSheet({
           )}
 
           {error && <p className="form-error">{error}</p>}
+          {isAuthenticated && detail && (
+            <button type="button" className="btn btn--outline btn--block" onClick={() => setProposing(true)}>
+              {t("contributions.product.suggestEdit")}
+            </button>
+          )}
         </div>
       </div>
+      {proposing && (
+        <ProposeProductSheet
+          gameSlug={gameSlug}
+          productId={product.id}
+          onClose={() => setProposing(false)}
+          onDone={(outcome) => {
+            if (outcome.status === "published") void load(true);
+          }}
+        />
+      )}
     </div>
   );
 }

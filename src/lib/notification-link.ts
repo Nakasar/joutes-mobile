@@ -42,6 +42,9 @@ export function toMobileRoute(link: string | null | undefined): string | null {
   // en suivre une ferait sortir de l'application.
   if (!link.startsWith("/") || link.startsWith("//")) return null;
 
+  // Mes contributions est un onglet du compte sur le site, un écran ici.
+  if (link.startsWith("/account?tab=contributions")) return "/contributions";
+
   const path = link.split(/[?#]/)[0];
 
   if (SUPPORTED_EXACT.includes(path)) return path;
