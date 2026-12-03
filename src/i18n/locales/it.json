@@ -2749,7 +2749,8 @@
       "mineOpen": "Hai già una proposta in revisione su questa scheda.",
       "pending": "Grazie! La tua proposta è in revisione. Seguila in I miei contributi.",
       "published_one": "Pubblicata subito: +{{count}} Reputazione.",
-      "published_other": "Pubblicata subito: +{{count}} Reputazione."
+      "published_other": "Pubblicata subito: +{{count}} Reputazione.",
+      "invalidNumber": "Numero illeggibile: {{fields}}."
     },
     "mine": {
       "title": "I miei contributi",
@@ -2768,7 +2769,8 @@
       "score": "{{for}} a favore, {{against}} contro",
       "fixOnWeb": "Correggi questa proposta dal sito.",
       "withdraw": "Ritira",
-      "withdrawFailed": "Ritiro non riuscito."
+      "withdrawFailed": "Ritiro non riuscito.",
+      "withdrawConfirm": "Il ritiro è definitivo: le revisioni già date andranno perse. Ritirare questa proposta?"
     },
     "kinds": {
       "product_create": "Nuovo prodotto",

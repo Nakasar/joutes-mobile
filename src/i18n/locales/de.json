@@ -2749,7 +2749,8 @@
       "mineOpen": "Du hast für diesen Eintrag bereits einen Vorschlag in Prüfung.",
       "pending": "Danke! Dein Vorschlag wird nun geprüft. Verfolge ihn unter Meine Beiträge.",
       "published_one": "Sofort veröffentlicht: +{{count}} Ansehen.",
-      "published_other": "Sofort veröffentlicht: +{{count}} Ansehen."
+      "published_other": "Sofort veröffentlicht: +{{count}} Ansehen.",
+      "invalidNumber": "Unlesbare Zahl: {{fields}}."
     },
     "mine": {
       "title": "Meine Beiträge",
@@ -2768,7 +2769,8 @@
       "score": "{{for}} dafür, {{against}} dagegen",
       "fixOnWeb": "Korrigiere diesen Vorschlag auf der Website.",
       "withdraw": "Zurückziehen",
-      "withdrawFailed": "Zurückziehen fehlgeschlagen."
+      "withdrawFailed": "Zurückziehen fehlgeschlagen.",
+      "withdrawConfirm": "Das Zurückziehen ist endgültig: Bereits abgegebene Bewertungen gehen verloren. Diesen Vorschlag zurückziehen?"
     },
     "kinds": {
       "product_create": "Neues Produkt",

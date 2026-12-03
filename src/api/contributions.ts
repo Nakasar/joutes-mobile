@@ -110,7 +110,8 @@ export function getProposalContext(gameSlug: string, productId?: string): Promis
 export function proposeProduct(input: {
   gameId: string;
   productId?: string;
-  snapshot: ProductSnapshot;
+  /** Appliquée sur la fiche en place : un attribut absent reste tel quel, `null` le vide. */
+  snapshot: Omit<ProductSnapshot, "attributes"> & { attributes: Record<string, FieldValue | null> };
   source: string;
   message?: string;
   addToCollection?: boolean;

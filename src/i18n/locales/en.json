@@ -2749,7 +2749,8 @@
       "mineOpen": "You already have a proposal under review for this item.",
       "pending": "Thanks! Your proposal is now under review. Follow it in My contributions.",
       "published_one": "Published right away: +{{count}} Reputation.",
-      "published_other": "Published right away: +{{count}} Reputation."
+      "published_other": "Published right away: +{{count}} Reputation.",
+      "invalidNumber": "Unreadable number: {{fields}}."
     },
     "mine": {
       "title": "My contributions",
@@ -2768,7 +2769,8 @@
       "score": "{{for}} for, {{against}} against",
       "fixOnWeb": "Fix this proposal from the website.",
       "withdraw": "Withdraw",
-      "withdrawFailed": "Withdrawing failed."
+      "withdrawFailed": "Withdrawing failed.",
+      "withdrawConfirm": "Withdrawing is final: the reviews already given will be lost. Withdraw this proposal?"
     },
     "kinds": {
       "product_create": "New product",

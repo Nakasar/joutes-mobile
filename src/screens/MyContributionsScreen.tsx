@@ -16,16 +16,6 @@ import { config } from "../config";
 import { currentLocale } from "../i18n";
 import { useAuth } from "../store/auth";
 
-/** Paliers de Réputation, les mêmes que sur le site. */
-const RANK_FLOORS: Record<ContributorStanding["rank"], number> = {
-  page: 0,
-  squire: 50,
-  knight: 200,
-  banneret: 600,
-  herald: 1500,
-  constable: 4000,
-};
-
 const OPEN: ProposalStatus[] = ["pending", "changesRequested"];
 
 function formatValue(value: FieldValue | null): string {
@@ -54,6 +44,9 @@ export function MyContributionsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [withdrawing, setWithdrawing] = useState<string | null>(null);
+  /** La proposition dont on demande de confirmer le retrait, définitif. */
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [withdrawError, setWithdrawError] = useState<{ id: string; message: string } | null>(null);
   const sentinel = useRef<HTMLDivElement | null>(null);
   const loadingRef = useRef(false);
 
@@ -98,13 +91,23 @@ export function MyContributionsScreen() {
 
   const withdraw = async (proposal: Proposal) => {
     setWithdrawing(proposal.id);
+    setWithdrawError(null);
     try {
       await withdrawContribution(proposal.id);
       setItems((current) =>
         current.map((item) => (item.id === proposal.id ? { ...item, status: "withdrawn" } : item)),
       );
+      setCounts((current) => ({
+        ...current,
+        [proposal.status]: Math.max(0, (current?.[proposal.status] ?? 0) - 1),
+        withdrawn: (current?.withdrawn ?? 0) + 1,
+      }));
+      setConfirming(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("contributions.mine.withdrawFailed"));
+      setWithdrawError({
+        id: proposal.id,
+        message: err instanceof Error ? err.message : t("contributions.mine.withdrawFailed"),
+      });
     } finally {
       setWithdrawing(null);
     }
@@ -121,10 +124,7 @@ export function MyContributionsScreen() {
     );
   }
 
-  const floor = standing ? RANK_FLOORS[standing.rank] : 0;
-  const ceiling = standing?.next ? RANK_FLOORS[standing.next] : null;
-  const progress =
-    standing && ceiling !== null ? Math.min(1, Math.max(0, (standing.reputation - floor) / (ceiling - floor))) : 1;
+  const progress = standing ? (standing.next ? Math.min(1, Math.max(0, standing.ratio)) : 1) : 0;
 
   return (
     <div className="screen">
@@ -210,16 +210,28 @@ export function MyContributionsScreen() {
           {proposal.status === "changesRequested" && (
             <p className="muted">{t("contributions.mine.fixOnWeb")}</p>
           )}
-          {OPEN.includes(proposal.status) && (
-            <button
-              type="button"
-              className="btn btn--outline btn--block"
-              disabled={withdrawing === proposal.id}
-              onClick={() => void withdraw(proposal)}
-            >
-              {t("contributions.mine.withdraw")}
-            </button>
-          )}
+          {withdrawError?.id === proposal.id && <p className="form-error">{withdrawError.message}</p>}
+          {OPEN.includes(proposal.status) &&
+            (confirming === proposal.id ? (
+              <>
+                <p className="muted">{t("contributions.mine.withdrawConfirm")}</p>
+                <button
+                  type="button"
+                  className="btn btn--grad btn--block"
+                  disabled={withdrawing === proposal.id}
+                  onClick={() => void withdraw(proposal)}
+                >
+                  {t("contributions.mine.withdraw")}
+                </button>
+                <button type="button" className="btn btn--outline btn--block" onClick={() => setConfirming(null)}>
+                  {t("contributions.form.cancel")}
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn btn--outline btn--block" onClick={() => setConfirming(proposal.id)}>
+                {t("contributions.mine.withdraw")}
+              </button>
+            ))}
         </section>
       ))}
 

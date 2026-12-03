@@ -123,11 +123,20 @@ export function ProposeProductSheet({
   const base = context?.product?.snapshot ?? null;
   const isCreate = !productId;
 
+  /** Les nombres saisis qu'on ne sait pas lire : la proposition attend qu'on les corrige. */
+  const invalid = (context?.fields ?? []).filter(
+    (field) => field.type === "number" && String(values[field.key] ?? "").trim() !== "" && fromInput(field, values[field.key] ?? "") === null,
+  );
+
   const snapshot = useMemo<ProductSnapshot>(() => {
     const attributes: Record<string, FieldValue> = { ...(base?.attributes ?? {}) };
     if (!base && barcode) attributes[barcode.attribute] = barcode.code;
     for (const field of context?.fields ?? []) {
-      const value = fromInput(field, values[field.key] ?? "");
+      const raw = values[field.key] ?? "";
+      // Un champ qu'on n'a pas touché garde sa valeur telle quelle (une liste dont un
+      // élément contient une virgule, un `false` enregistré…).
+      if (base && raw === toInput(base.attributes[field.key])) continue;
+      const value = fromInput(field, raw);
       if (value === null) delete attributes[field.key];
       else attributes[field.key] = value;
     }
@@ -166,7 +175,14 @@ export function ProposeProductSheet({
       const result = await proposeProduct({
         gameId: context.game.id,
         productId,
-        snapshot,
+        // Le serveur applique la proposition sur la fiche en place : un attribut vidé s'envoie à `null`.
+        snapshot: {
+          ...snapshot,
+          attributes: {
+            ...Object.fromEntries(Object.keys(base?.attributes ?? {}).map((key) => [key, null])),
+            ...snapshot.attributes,
+          },
+        },
         source: source.trim(),
         message: message.trim() || undefined,
         ...(isCreate && addToCollection ? { addToCollection: true } : {}),
@@ -185,6 +201,7 @@ export function ProposeProductSheet({
     !busy &&
     !uploading &&
     !blocked &&
+    invalid.length === 0 &&
     snapshot.name.length > 0 &&
     source.trim().length > 0 &&
     changes.length > 0 &&
@@ -206,7 +223,14 @@ export function ProposeProductSheet({
             {isCreate ? t("contributions.form.createTitle") : t("contributions.form.editTitle")}
           </h2>
 
-          {loadError && <p className="form-error">{loadError}</p>}
+          {loadError && (
+            <>
+              <p className="form-error">{loadError}</p>
+              <button type="button" className="btn btn--outline btn--block" onClick={onClose}>
+                {t("contributions.form.close")}
+              </button>
+            </>
+          )}
           {!context && !loadError && <p className="muted">{t("contributions.loading")}</p>}
 
           {outcome && (
@@ -306,7 +330,7 @@ export function ProposeProductSheet({
                     ) : (
                       <input
                         type="text"
-                        inputMode={field.type === "number" || field.barcode ? "numeric" : undefined}
+                        inputMode={field.barcode ? "numeric" : field.type === "number" ? "decimal" : undefined}
                         list={field.suggestions?.length ? `suggest-${field.key}` : undefined}
                         className={field.barcode ? "scan-code" : undefined}
                         value={String(values[field.key] ?? "")}
@@ -353,6 +377,11 @@ export function ProposeProductSheet({
               {locked.length > 0 && (
                 <p className="form-error">
                   {t("contributions.form.locked", { fields: locked.map((p) => fieldLabel(p.replace(/^attributes\./, ""))).join(", ") })}
+                </p>
+              )}
+              {invalid.length > 0 && (
+                <p className="form-error">
+                  {t("contributions.form.invalidNumber", { fields: invalid.map((field) => fieldLabel(field.key)).join(", ") })}
                 </p>
               )}
               {!isCreate && changes.length === 0 && <p className="muted">{t("contributions.form.noChange")}</p>}
