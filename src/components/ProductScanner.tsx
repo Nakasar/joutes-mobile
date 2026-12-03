@@ -6,6 +6,7 @@ import type { BarcodeLookup, ProductByBarcode, ProductCollectionItem } from "../
 import { config } from "../config";
 import { useQrScanner } from "../hooks/useQrScanner";
 import { JOUTES_HOSTS, normalizeBarcode, parseProductLink } from "../lib/barcode";
+import { ProposeProductSheet } from "./ProposeProductSheet";
 import { QrScannerOverlay } from "./QrScannerOverlay";
 import { ChevronIcon, ScanIcon } from "./icons";
 
@@ -31,7 +32,7 @@ interface BurstLine {
 
 type Sheet =
   | { kind: "manual"; error?: string }
-  | { kind: "unknown"; code: string }
+  | { kind: "unknown"; code: string; attribute: "isbn" | "ean" }
   | { kind: "choice"; lookup: BarcodeLookup }
   | { kind: "summary" };
 
@@ -78,6 +79,8 @@ export function ProductScanner({
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
   const [lines, setLines] = useState<BurstLine[]>([]);
+  /** Code inconnu que l'utilisateur propose d'ajouter au catalogue. */
+  const [proposing, setProposing] = useState<{ code: string; attribute: "isbn" | "ean" } | null>(null);
   /** Une boucle de scan tourne : le bouton n'en lance pas une seconde. */
   const [running, setRunning] = useState(false);
 
@@ -215,7 +218,7 @@ export function ProductScanner({
     }
 
     if (lookup.products.length === 1) open(lookup.products[0], lookup.code);
-    else if (lookup.products.length === 0) setSheet({ kind: "unknown", code: lookup.code });
+    else if (lookup.products.length === 0) setSheet({ kind: "unknown", code: lookup.code, attribute: lookup.attribute });
     else setSheet({ kind: "choice", lookup });
     return false;
   };
@@ -395,6 +398,18 @@ export function ProductScanner({
                     <span className="scan-code">{sheet.code}</span>
                     <span className="muted">{t("products.scan.unknownHint")}</span>
                   </div>
+                  {isAuthenticated && (
+                    <button
+                      type="button"
+                      className="btn btn--grad btn--block"
+                      onClick={() => {
+                        setProposing({ code: sheet.code, attribute: sheet.attribute });
+                        setSheet(null);
+                      }}
+                    >
+                      {t("contributions.scan.propose")}
+                    </button>
+                  )}
                   <button type="button" className="btn btn--outline btn--block" onClick={() => setSheet(null)}>
                     {t("products.scan.searchByTitle")}
                   </button>
@@ -481,6 +496,14 @@ export function ProductScanner({
             </div>
           </div>
         </div>
+      )}
+      {proposing && (
+        <ProposeProductSheet
+          gameSlug={gameSlug}
+          barcode={proposing}
+          onClose={() => setProposing(null)}
+          onDone={() => onAdded()}
+        />
       )}
     </>
   );

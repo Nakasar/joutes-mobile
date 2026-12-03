@@ -118,6 +118,15 @@ export function SettingsScreen() {
           {t("settings.socialAction")}
         </Link>
       </section>
+      {isAuthenticated && (
+        <section className="card">
+          <h2 className="card__title">{t("contributions.mine.title")}</h2>
+          <p className="muted" style={{ marginBottom: 12 }}>{t("contributions.settingsText")}</p>
+          <Link to="/contributions" className="btn btn--outline btn--block">
+            {t("contributions.settingsAction")}
+          </Link>
+        </section>
+      )}
       <section className="card">
         <h2 className="card__title">{t("notifications.title")}</h2>
         <p className="muted" style={{ marginBottom: 12 }}>{t("notifications.settingsText")}</p>
