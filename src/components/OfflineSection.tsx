@@ -7,7 +7,7 @@ import { deleteExport, listMeta } from "../lib/offline-store";
 import { currentLocale } from "../i18n";
 import { DeckCheckIcon } from "./icons";
 
-function formatSize(bytes: number): string {
+export function formatSize(bytes: number): string {
   if (!bytes) return "—";
   const mb = bytes / 1_048_576;
   if (mb >= 1) return `${mb.toFixed(1)} Mo`;
@@ -157,7 +157,6 @@ export function OfflineSection() {
 
   return (
     <section className="card">
-      <h2 className="card__title">{t("offline.title")}</h2>
       <p className="muted" style={{ marginTop: 0, fontSize: "0.9rem" }}>
         {t("offline.description")}
       </p>

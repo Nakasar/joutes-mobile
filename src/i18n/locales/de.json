@@ -715,28 +715,45 @@
     "dismiss": "Ausblenden",
     "loadMore": "Mehr laden",
     "signedOut": "Melde dich an, um deine Benachrichtigungen zu sehen.",
-    "settingsText": "Die auf diesem Gerät empfangenen Joutes-Benachrichtigungen.",
-    "settingsAction": "Meine Benachrichtigungen ansehen",
     "channelName": "Joutes-Benachrichtigungen",
     "channelDescription": "Rundenpaarungen, zu bestätigende Ergebnisse, Ankündigungen und Freundschaftsanfragen."
   },
   "settings": {
     "title": "Einstellungen",
-    "account": "Konto",
     "connected": "Angemeldet",
-    "notConnected": "Du bist nicht angemeldet.",
+    "notConnected": "Melde dich an, um dein Profil, deine Benachrichtigungen und Beiträge zu sehen.",
     "language": "Sprache",
-    "about": "Über",
-    "aboutText": "Mobiler Client für <link>joutes.app</link>, entwickelt mit Tauri 2 und React.",
-    "apiLabel": "API: {{url}}",
-    "socialTitle": "Community",
-    "socialText": "Finde deine Freunde, Spielgruppen und verfolgten Läden.",
-    "socialAction": "Zum Bereich Social",
+    "about": "Über Joutes",
+    "aboutText": "Der mobile Client von joutes.app: deine Spiele, Events, Sammlung und Partien.",
     "plan": {
       "supporter": "Supporter",
       "expert": "Joutes Expert",
       "pro": "Joutes Pro"
-    }
+    },
+    "languageHint": "Die Sprache der App auf diesem Gerät. Karten bleiben in der Sprache, in der sie importiert wurden.",
+    "groups": {
+      "activity": "Meine Aktivität",
+      "app": "Diese App",
+      "help": "Hilfe"
+    },
+    "receivedNotifications": "Erhaltene Benachrichtigungen",
+    "social": "Freunde und Gruppen",
+    "theme": {
+      "title": "Design",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "systemHint": "Folgt der Einstellung des Telefons",
+      "hint": "Die Wahl gilt nur für dieses Gerät."
+    },
+    "offlineSummary_one": "{{count}} Spiel · {{size}}",
+    "offlineSummary_other": "{{count}} Spiele · {{size}}",
+    "offlineNone": "Regeln und Karten ohne Verbindung",
+    "openSite": "joutes.app öffnen",
+    "version": "Joutes {{version}}",
+    "versionLabel": "Version",
+    "apiServer": "Server",
+    "apiDocs": "API-Dokumentation"
   },
   "network": {
     "offlineBanner": "Offline",
@@ -2485,11 +2502,8 @@
     }
   },
   "profileEdit": {
-    "open": "Profil bearbeiten",
-    "title": "Mein Profil",
-    "identity": "Name und Avatar",
+    "title": "Mein Konto",
     "displayName": "Name",
-    "tag": "Dein Tag: {{tag}}",
     "changeAvatar": "Avatar ändern",
     "removeAvatar": "Entfernen",
     "uploading": "Wird hochgeladen…",
@@ -2498,8 +2512,7 @@
     "locationHint": "Damit schlagen wir Orte und Events in deiner Nähe vor.",
     "locationPlaceholder": "Stadt oder Postleitzahl",
     "removeLocation": "Entfernen",
-    "notifications": "Benachrichtigungen",
-    "moreOnWeb": "Vitrine, Preisquelle, Integrationen und Abo stellst du auf der Website ein.",
+    "notifications": "Was Joutes dir schickt",
     "notif": {
       "discordNotLinked": "Verknüpfe zuerst ein Discord-Konto auf der Website.",
       "emails": {
@@ -2528,6 +2541,21 @@
           "hint": "Benachrichtigungen auch vom Joutes-Bot erhalten."
         }
       }
+    },
+    "profile": "Profil",
+    "tagLabel": "Tag",
+    "copied": "Kopiert",
+    "email": "E-Mail",
+    "noLocation": "Nicht angegeben",
+    "onWeb": "Auf joutes.app",
+    "onWebHint": "Diese Einstellungen öffnen sich auf der Website.",
+    "web": {
+      "subscription": "Abonnement",
+      "noPlan": "Kein Abonnement",
+      "showcase": "Profil-Schaufenster",
+      "security": "Verbindungen und Sicherheit",
+      "securityHint": "Discord, Streaming-Kanäle, Passkeys",
+      "price": "Preispräferenz"
     }
   },
   "playHub": {
@@ -2718,8 +2746,6 @@
   "contributions": {
     "loading": "Wird geladen…",
     "loadError": "Laden fehlgeschlagen.",
-    "settingsText": "Deine Vorschläge für den Katalog, dein Rang und dein Ansehen.",
-    "settingsAction": "Meine Beiträge ansehen",
     "scan": {
       "propose": "Dieses Produkt vorschlagen"
     },

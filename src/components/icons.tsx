@@ -701,3 +701,30 @@ export function FlashlightIcon({ filled, ...p }: IconProps & { filled?: boolean 
     </Icon>
   );
 }
+
+export function MoonIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+    </Icon>
+  );
+}
+
+export function InfoIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v6" />
+      <path d="M12 7.5v.01" />
+    </Icon>
+  );
+}
+
+export function UserIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+    </Icon>
+  );
+}

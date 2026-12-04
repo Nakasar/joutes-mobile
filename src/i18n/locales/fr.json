@@ -715,28 +715,45 @@
     "dismiss": "Masquer",
     "loadMore": "Charger plus",
     "signedOut": "Connectez-vous pour voir vos notifications.",
-    "settingsText": "Retrouvez les notifications Joutes reçues sur cet appareil.",
-    "settingsAction": "Voir mes notifications",
     "channelName": "Alertes Joutes",
     "channelDescription": "Appariements de ronde, résultats à confirmer, annonces et demandes d'amis."
   },
   "settings": {
     "title": "Réglages",
-    "account": "Compte",
     "connected": "Connecté",
-    "notConnected": "Vous n'êtes pas connecté.",
+    "notConnected": "Connectez-vous pour retrouver votre profil, vos notifications et vos contributions.",
     "language": "Langue",
-    "about": "À propos",
-    "aboutText": "Client mobile de <link>joutes.app</link>, construit avec Tauri 2 et React.",
-    "apiLabel": "API : {{url}}",
-    "socialTitle": "Communauté",
-    "socialText": "Retrouvez vos amis, vos groupes de jeu et les repaires suivis.",
-    "socialAction": "Voir la section Social",
+    "about": "À propos de Joutes",
+    "aboutText": "Le client mobile de joutes.app : vos jeux, vos évènements, votre collection et vos parties.",
     "plan": {
       "supporter": "Supporter",
       "expert": "Joutes Expert",
       "pro": "Joutes Pro"
-    }
+    },
+    "languageHint": "La langue de l'app sur cet appareil. Les cartes restent dans la langue où elles ont été importées.",
+    "groups": {
+      "activity": "Mon activité",
+      "app": "Cette app",
+      "help": "Aide"
+    },
+    "receivedNotifications": "Notifications reçues",
+    "social": "Amis et groupes",
+    "theme": {
+      "title": "Thème",
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "systemHint": "Suit le réglage du téléphone",
+      "hint": "Le choix ne vaut que pour cet appareil."
+    },
+    "offlineSummary_one": "{{count}} jeu · {{size}}",
+    "offlineSummary_other": "{{count}} jeux · {{size}}",
+    "offlineNone": "Règles et cartes sans connexion",
+    "openSite": "Ouvrir joutes.app",
+    "version": "Joutes {{version}}",
+    "versionLabel": "Version",
+    "apiServer": "Serveur",
+    "apiDocs": "Documentation de l'API"
   },
   "network": {
     "offlineBanner": "Hors connexion",
@@ -2485,11 +2502,8 @@
     }
   },
   "profileEdit": {
-    "open": "Modifier mon profil",
-    "title": "Mon profil",
-    "identity": "Pseudo et avatar",
+    "title": "Mon compte",
     "displayName": "Pseudo",
-    "tag": "Votre tag : {{tag}}",
     "changeAvatar": "Changer d'avatar",
     "removeAvatar": "Retirer",
     "uploading": "Envoi…",
@@ -2498,8 +2512,7 @@
     "locationHint": "Elle sert à proposer les lieux et les évènements près de chez vous.",
     "locationPlaceholder": "Ville ou code postal",
     "removeLocation": "Retirer",
-    "notifications": "Notifications",
-    "moreOnWeb": "La vitrine, la préférence de prix, les intégrations et l'abonnement se règlent sur le site.",
+    "notifications": "Ce que Joutes vous envoie",
     "notif": {
       "discordNotLinked": "Liez d'abord un compte Discord depuis le site.",
       "emails": {
@@ -2528,6 +2541,21 @@
           "hint": "Recevoir aussi vos notifications par le bot Joutes."
         }
       }
+    },
+    "profile": "Profil",
+    "tagLabel": "Tag",
+    "copied": "Copié",
+    "email": "E-mail",
+    "noLocation": "Non renseignée",
+    "onWeb": "Sur joutes.app",
+    "onWebHint": "Ces réglages s'ouvrent sur le site.",
+    "web": {
+      "subscription": "Abonnement",
+      "noPlan": "Aucun abonnement",
+      "showcase": "Vitrine du profil",
+      "security": "Connexions et sécurité",
+      "securityHint": "Discord, chaînes de stream, clés d'accès",
+      "price": "Préférence de prix"
     }
   },
   "playHub": {
@@ -2718,8 +2746,6 @@
   "contributions": {
     "loading": "Chargement…",
     "loadError": "Le chargement a échoué.",
-    "settingsText": "Vos propositions au catalogue, votre rang et votre Réputation.",
-    "settingsAction": "Voir mes contributions",
     "scan": {
       "propose": "Proposer ce produit"
     },

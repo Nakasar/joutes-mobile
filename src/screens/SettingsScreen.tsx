@@ -1,151 +1,200 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { config } from "../config";
+import { listMyContributions, type ContributorStanding } from "../api/contributions";
+import { getUnreadCount } from "../api/notifications";
+import { getMyProfile, type MyProfile } from "../api/profile";
 import { BackHeader } from "../components/BackHeader";
 import { CachedImage } from "../components/CachedImage";
-import { OfflineSection } from "../components/OfflineSection";
+import { formatSize } from "../components/OfflineSection";
+import { SettingsGroup, SettingsRow } from "../components/SettingsList";
 import {
-  LANGUAGE_LABELS,
-  SUPPORTED_LANGUAGES,
-  type Language,
-} from "../i18n";
+  BellIcon,
+  ChevronIcon,
+  DownloadIcon,
+  GlobeIcon,
+  InfoIcon,
+  MoonIcon,
+  StarIcon,
+  UserIcon,
+  UsersIcon,
+} from "../components/icons";
+import { LANGUAGE_LABELS, type Language } from "../i18n";
 import { colorFor, tintStyle } from "../lib/game-visuals";
-import { userLabel, userProfilePath } from "../lib/user-tag";
+import { listMeta } from "../lib/offline-store";
+import { useThemePreference } from "../lib/theme";
+import { userProfilePath } from "../lib/user-tag";
 import { useAuth } from "../store/auth";
 
-function LanguageSection() {
-  const { t, i18n } = useTranslation();
-  const active = (i18n.resolvedLanguage ?? i18n.language) as Language;
-
-  return (
-    <section className="card">
-      <h2 className="card__title">{t("settings.language")}</h2>
-      <div className="lang-options">
-        {SUPPORTED_LANGUAGES.map((lang) => (
-          <button
-            key={lang}
-            className={`lang-option${lang === active ? " lang-option--active" : ""}`}
-            onClick={() => void i18n.changeLanguage(lang)}
-            aria-pressed={lang === active}
-          >
-            {LANGUAGE_LABELS[lang]}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
+/**
+ * Réglages : l'identité du compte en tête (elle ouvre Mon compte), puis des
+ * groupes de lignes — ce que fait le joueur, ce qui ne vaut que pour cette
+ * app, l'aide — et la déconnexion tout en bas.
+ *
+ * Les chiffres des lignes (non lues, rang, données hors ligne) se chargent
+ * sans retenir l'écran : une ligne sans son chiffre reste utilisable.
+ */
 export function SettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, isAuthenticated, signOut } = useAuth();
+  const [theme] = useThemePreference();
+  const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [unread, setUnread] = useState<number | null>(null);
+  const [standing, setStanding] = useState<ContributorStanding | null>(null);
+  const [offline, setOffline] = useState<{ count: number; size: number } | null>(null);
+
+  useEffect(() => {
+    listMeta()
+      .then((all) => setOffline({ count: all.length, size: all.reduce((sum, m) => sum + m.size, 0) }))
+      .catch(() => setOffline(null));
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let alive = true;
+    getMyProfile()
+      .then((p) => alive && setProfile(p))
+      .catch(() => undefined);
+    getUnreadCount()
+      .then((n) => alive && setUnread(n))
+      .catch(() => undefined);
+    listMyContributions()
+      .then((page) => alive && page.standing && setStanding(page.standing))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [isAuthenticated]);
+
+  const language = (i18n.resolvedLanguage ?? i18n.language) as Language;
+  const name =
+    profile?.displayName || user?.displayName || user?.name || user?.username || t("settings.connected");
+  const discriminator = profile?.discriminator ?? user?.discriminator;
+  const avatar = profile?.avatar ?? user?.avatar;
+  const plan = user?.badges?.plan;
+  const statuses = user?.badges?.statuses ?? [];
 
   return (
-    <div className="screen">
+    <div className="screen settings-screen">
       <BackHeader title={t("settings.title")} />
-      <section className="card">
-        <h2 className="card__title">{t("settings.account")}</h2>
-        {isAuthenticated ? (
-          <>
-            <div className="settings-head">
-              <CachedImage
-                src={user?.avatar}
-                alt=""
-                className="avatar avatar--lg"
-                fallback={
-                  <span className="avatar avatar--lg" style={tintStyle(colorFor(user?.id ?? ""))}>
-                    {(user?.displayName ?? user?.name ?? user?.username ?? "?").slice(0, 1).toUpperCase()}
-                  </span>
-                }
-              />
-              <div className="settings-head__body">
-                <p className="settings-head__name">
-                  {user ? userLabel(user) : t("settings.connected")}
-                </p>
-                {user?.email && <p className="muted">{user.email}</p>}
-                {(user?.badges?.plan || (user?.badges?.statuses?.length ?? 0) > 0) && (
-                  <div className="chip-set settings-head__badges">
-                    {user?.badges?.plan && (
-                      <span className="chip chip--grad">
-                        {t(`settings.plan.${user.badges.plan}`, user.badges.plan)}
-                      </span>
-                    )}
-                    {user?.badges?.statuses?.map((status) => (
-                      <span key={status.id} className="chip">
-                        {status.icon ? `${status.icon} ` : ""}
-                        {status.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-            {user && (
-              <Link
-                to={userProfilePath(user)}
-                className="btn btn--outline btn--block"
-                style={{ marginTop: 12 }}
-              >
-                {t("profile.viewMineAction")}
-              </Link>
-            )}
-            <Link to="/settings/profile" className="btn btn--outline btn--block" style={{ marginTop: 8 }}>
-              {t("profileEdit.open")}
-            </Link>
-            <button
-              className="btn btn--danger"
-              style={{ marginTop: 12 }}
-              onClick={() => void signOut()}
-            >
-              {t("common.signOut")}
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="muted" style={{ marginBottom: 12 }}>
-              {t("settings.notConnected")}
-            </p>
-            <Link to="/login" className="btn btn--grad btn--block">
-              {t("common.signIn")}
-            </Link>
-          </>
-        )}
-      </section>
-      <section className="card">
-        <h2 className="card__title">{t("settings.socialTitle")}</h2>
-        <p className="muted" style={{ marginBottom: 12 }}>{t("settings.socialText")}</p>
-        <Link to="/social" className="btn btn--outline btn--block">
-          {t("settings.socialAction")}
-        </Link>
-      </section>
-      {isAuthenticated && (
-        <section className="card">
-          <h2 className="card__title">{t("contributions.mine.title")}</h2>
-          <p className="muted" style={{ marginBottom: 12 }}>{t("contributions.settingsText")}</p>
-          <Link to="/contributions" className="btn btn--outline btn--block">
-            {t("contributions.settingsAction")}
+
+      {isAuthenticated && user ? (
+        <SettingsGroup>
+          <Link to="/settings/profile" className="settings-identity">
+            <CachedImage
+              src={avatar}
+              alt=""
+              className="avatar settings-identity__avatar"
+              fallback={
+                <span className="avatar settings-identity__avatar" style={tintStyle(colorFor(user.id))}>
+                  {name.slice(0, 1).toUpperCase()}
+                </span>
+              }
+            />
+            <span className="settings-identity__body">
+              <span className="settings-identity__name">{name}</span>
+              {discriminator && (
+                <span className="settings-identity__tag">
+                  {name}#{discriminator}
+                </span>
+              )}
+              {(plan || statuses.length > 0) && (
+                <span className="chip-set settings-identity__badges">
+                  {plan && <span className="chip chip--grad">{t(`settings.plan.${plan}`, plan)}</span>}
+                  {statuses.map((status) => (
+                    <span key={status.id} className="chip">
+                      {status.icon ? `${status.icon} ` : ""}
+                      {status.name}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </span>
+            <ChevronIcon size={16} className="settings-row__end" />
           </Link>
-        </section>
-      )}
-      <section className="card">
-        <h2 className="card__title">{t("notifications.title")}</h2>
-        <p className="muted" style={{ marginBottom: 12 }}>{t("notifications.settingsText")}</p>
-        <Link to="/notifications" className="btn btn--outline btn--block">
-          {t("notifications.settingsAction")}
-        </Link>
-      </section>
-      <LanguageSection />
-      <OfflineSection />
-      <section className="card">
-        <h2 className="card__title">{t("settings.about")}</h2>
-        <p>
-          <Trans
-            i18nKey="settings.aboutText"
-            components={{ link: <a href={config.webUrl} /> }}
+          <SettingsRow
+            to={userProfilePath({ ...user, displayName: profile?.displayName ?? user.displayName, discriminator })}
+            icon={<UserIcon size={16} />}
+            title={t("profile.viewMineAction")}
           />
-        </p>
-        <p className="muted">{t("settings.apiLabel", { url: config.apiBaseUrl })}</p>
-      </section>
+        </SettingsGroup>
+      ) : (
+        <SettingsGroup footer={t("settings.notConnected")}>
+          <SettingsRow to="/login" icon={<UserIcon size={16} />} title={t("common.signIn")} />
+        </SettingsGroup>
+      )}
+
+      <SettingsGroup title={t("settings.groups.activity")}>
+        <SettingsRow
+          to="/notifications"
+          icon={<BellIcon size={16} />}
+          tone="red"
+          title={t("settings.receivedNotifications")}
+          trailing={
+            unread ? (
+              <span className="settings-row__trail">
+                <span className="settings-badge">{unread > 99 ? "99+" : unread}</span>
+                <ChevronIcon size={16} className="settings-row__end" />
+              </span>
+            ) : undefined
+          }
+        />
+        <SettingsRow to="/social" icon={<UsersIcon size={16} />} tone="violet" title={t("settings.social")} />
+        {isAuthenticated && (
+          <SettingsRow
+            to="/contributions"
+            icon={<StarIcon size={16} />}
+            tone="gold"
+            title={t("contributions.mine.title")}
+            subtitle={
+              standing
+                ? `${t(`contributions.ranks.${standing.rank}`)} · ${t("contributions.mine.reputation", { count: standing.reputation })}`
+                : undefined
+            }
+          />
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.groups.app")}>
+        <SettingsRow
+          to="/settings/language"
+          icon={<GlobeIcon size={16} />}
+          title={t("settings.language")}
+          value={LANGUAGE_LABELS[language] ?? language}
+        />
+        <SettingsRow
+          to="/settings/theme"
+          icon={<MoonIcon size={16} />}
+          tone="slate"
+          title={t("settings.theme.title")}
+          value={t(`settings.theme.${theme}`)}
+        />
+        <SettingsRow
+          to="/settings/offline"
+          icon={<DownloadIcon size={16} />}
+          tone="teal"
+          title={t("offline.title")}
+          subtitle={
+            offline && offline.count > 0
+              ? t("settings.offlineSummary", { count: offline.count, size: formatSize(offline.size) })
+              : t("settings.offlineNone")
+          }
+        />
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.groups.help")}>
+        <SettingsRow to="/settings/about" icon={<InfoIcon size={16} />} tone="slate" title={t("settings.about")} />
+        <SettingsRow href={config.webUrl} icon={<GlobeIcon size={16} />} title={t("settings.openSite")} />
+      </SettingsGroup>
+
+      {isAuthenticated && (
+        <SettingsGroup>
+          <SettingsRow onClick={() => void signOut()} danger trailing={null} title={t("common.signOut")} />
+        </SettingsGroup>
+      )}
+
+      <p className="settings-version">{t("settings.version", { version: __APP_VERSION__ })}</p>
     </div>
   );
 }
