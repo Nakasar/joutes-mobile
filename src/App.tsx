@@ -50,6 +50,12 @@ import { QuizScreen } from "./screens/QuizScreen";
 import { RulesScreen } from "./screens/RulesScreen";
 import { SearchScreen } from "./screens/SearchScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
+import {
+  SettingsAboutScreen,
+  SettingsLanguageScreen,
+  SettingsOfflineScreen,
+  SettingsThemeScreen,
+} from "./screens/SettingsSubScreens";
 import { SocialScreen } from "./screens/SocialScreen";
 import { TournamentDetailScreen } from "./screens/TournamentDetailScreen";
 import { TournamentFormScreen } from "./screens/TournamentFormScreen";
@@ -269,6 +275,10 @@ function Shell() {
                 <Route path="/notifications" element={<NotificationsScreen />} />
                 <Route path="/settings" element={<SettingsScreen />} />
                 <Route path="/settings/profile" element={<ProfileEditScreen />} />
+                <Route path="/settings/language" element={<SettingsLanguageScreen />} />
+                <Route path="/settings/theme" element={<SettingsThemeScreen />} />
+                <Route path="/settings/offline" element={<SettingsOfflineScreen />} />
+                <Route path="/settings/about" element={<SettingsAboutScreen />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>

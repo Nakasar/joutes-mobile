@@ -715,28 +715,45 @@
     "dismiss": "Dismiss",
     "loadMore": "Load more",
     "signedOut": "Sign in to see your notifications.",
-    "settingsText": "Find the Joutes notifications received on this device.",
-    "settingsAction": "View my notifications",
     "channelName": "Joutes alerts",
     "channelDescription": "Round pairings, results to confirm, announcements and friend requests."
   },
   "settings": {
     "title": "Settings",
-    "account": "Account",
     "connected": "Signed in",
-    "notConnected": "You're not signed in.",
+    "notConnected": "Sign in to find your profile, notifications and contributions.",
     "language": "Language",
-    "about": "About",
-    "aboutText": "Mobile client for <link>joutes.app</link>, built with Tauri 2 and React.",
-    "apiLabel": "API: {{url}}",
-    "socialTitle": "Community",
-    "socialText": "Find your friends, play groups and followed game stores.",
-    "socialAction": "View the Social section",
+    "about": "About Joutes",
+    "aboutText": "The mobile client of joutes.app: your games, events, collection and matches.",
     "plan": {
       "supporter": "Supporter",
       "expert": "Joutes Expert",
       "pro": "Joutes Pro"
-    }
+    },
+    "languageHint": "The app language on this device. Cards stay in the language they were imported in.",
+    "groups": {
+      "activity": "My activity",
+      "app": "This app",
+      "help": "Help"
+    },
+    "receivedNotifications": "Received notifications",
+    "social": "Friends and groups",
+    "theme": {
+      "title": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "systemHint": "Follows the phone setting",
+      "hint": "This choice only applies to this device."
+    },
+    "offlineSummary_one": "{{count}} game · {{size}}",
+    "offlineSummary_other": "{{count}} games · {{size}}",
+    "offlineNone": "Rules and cards without a connection",
+    "openSite": "Open joutes.app",
+    "version": "Joutes {{version}}",
+    "versionLabel": "Version",
+    "apiServer": "Server",
+    "apiDocs": "API documentation"
   },
   "network": {
     "offlineBanner": "Offline",
@@ -2485,11 +2502,8 @@
     }
   },
   "profileEdit": {
-    "open": "Edit my profile",
-    "title": "My profile",
-    "identity": "Name and avatar",
+    "title": "My account",
     "displayName": "Name",
-    "tag": "Your tag: {{tag}}",
     "changeAvatar": "Change avatar",
     "removeAvatar": "Remove",
     "uploading": "Uploading…",
@@ -2498,8 +2512,7 @@
     "locationHint": "Used to suggest venues and events near you.",
     "locationPlaceholder": "City or postcode",
     "removeLocation": "Remove",
-    "notifications": "Notifications",
-    "moreOnWeb": "Showcase, price preference, integrations and subscription are set on the website.",
+    "notifications": "What Joutes sends you",
     "notif": {
       "discordNotLinked": "Link a Discord account from the website first.",
       "emails": {
@@ -2528,6 +2541,21 @@
           "hint": "Also get your notifications from the Joutes bot."
         }
       }
+    },
+    "profile": "Profile",
+    "tagLabel": "Tag",
+    "copied": "Copied",
+    "email": "Email",
+    "noLocation": "Not set",
+    "onWeb": "On joutes.app",
+    "onWebHint": "These settings open on the website.",
+    "web": {
+      "subscription": "Subscription",
+      "noPlan": "No subscription",
+      "showcase": "Profile showcase",
+      "security": "Connections and security",
+      "securityHint": "Discord, streaming channels, passkeys",
+      "price": "Price preference"
     }
   },
   "playHub": {
@@ -2718,8 +2746,6 @@
   "contributions": {
     "loading": "Loading…",
     "loadError": "Loading failed.",
-    "settingsText": "Your catalogue proposals, your rank and your Reputation.",
-    "settingsAction": "See my contributions",
     "scan": {
       "propose": "Suggest this product"
     },

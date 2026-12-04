@@ -715,28 +715,45 @@
     "dismiss": "Nascondi",
     "loadMore": "Carica altro",
     "signedOut": "Accedi per vedere le tue notifiche.",
-    "settingsText": "Ritrova le notifiche Joutes ricevute su questo dispositivo.",
-    "settingsAction": "Vedi le mie notifiche",
     "channelName": "Avvisi Joutes",
     "channelDescription": "Abbinamenti di turno, risultati da confermare, annunci e richieste di amicizia."
   },
   "settings": {
     "title": "Impostazioni",
-    "account": "Account",
     "connected": "Connesso",
-    "notConnected": "Non hai effettuato l'accesso.",
+    "notConnected": "Accedi per ritrovare il tuo profilo, le notifiche e i contributi.",
     "language": "Lingua",
-    "about": "Informazioni",
-    "aboutText": "Client mobile di <link>joutes.app</link>, sviluppato con Tauri 2 e React.",
-    "apiLabel": "API: {{url}}",
-    "socialTitle": "Community",
-    "socialText": "Trova i tuoi amici, i gruppi di gioco e i negozi seguiti.",
-    "socialAction": "Vai alla sezione Social",
+    "about": "Informazioni su Joutes",
+    "aboutText": "Il client mobile di joutes.app: i tuoi giochi, eventi, collezione e partite.",
     "plan": {
       "supporter": "Supporter",
       "expert": "Joutes Expert",
       "pro": "Joutes Pro"
-    }
+    },
+    "languageHint": "La lingua dell'app su questo dispositivo. Le carte restano nella lingua in cui sono state importate.",
+    "groups": {
+      "activity": "La mia attività",
+      "app": "Questa app",
+      "help": "Aiuto"
+    },
+    "receivedNotifications": "Notifiche ricevute",
+    "social": "Amici e gruppi",
+    "theme": {
+      "title": "Tema",
+      "system": "Sistema",
+      "light": "Chiaro",
+      "dark": "Scuro",
+      "systemHint": "Segue l'impostazione del telefono",
+      "hint": "La scelta vale solo per questo dispositivo."
+    },
+    "offlineSummary_one": "{{count}} gioco · {{size}}",
+    "offlineSummary_other": "{{count}} giochi · {{size}}",
+    "offlineNone": "Regole e carte senza connessione",
+    "openSite": "Apri joutes.app",
+    "version": "Joutes {{version}}",
+    "versionLabel": "Versione",
+    "apiServer": "Server",
+    "apiDocs": "Documentazione dell'API"
   },
   "network": {
     "offlineBanner": "Offline",
@@ -2485,11 +2502,8 @@
     }
   },
   "profileEdit": {
-    "open": "Modifica il mio profilo",
-    "title": "Il mio profilo",
-    "identity": "Nome e avatar",
+    "title": "Il mio account",
     "displayName": "Nome",
-    "tag": "Il tuo tag: {{tag}}",
     "changeAvatar": "Cambia avatar",
     "removeAvatar": "Rimuovi",
     "uploading": "Invio…",
@@ -2498,8 +2512,7 @@
     "locationHint": "Serve a proporti luoghi ed eventi vicino a te.",
     "locationPlaceholder": "Città o CAP",
     "removeLocation": "Rimuovi",
-    "notifications": "Notifiche",
-    "moreOnWeb": "Vetrina, preferenza di prezzo, integrazioni e abbonamento si impostano sul sito.",
+    "notifications": "Cosa ti invia Joutes",
     "notif": {
       "discordNotLinked": "Collega prima un account Discord dal sito.",
       "emails": {
@@ -2528,6 +2541,21 @@
           "hint": "Ricevi le notifiche anche dal bot Joutes."
         }
       }
+    },
+    "profile": "Profilo",
+    "tagLabel": "Tag",
+    "copied": "Copiato",
+    "email": "E-mail",
+    "noLocation": "Non indicata",
+    "onWeb": "Su joutes.app",
+    "onWebHint": "Queste impostazioni si aprono sul sito.",
+    "web": {
+      "subscription": "Abbonamento",
+      "noPlan": "Nessun abbonamento",
+      "showcase": "Vetrina del profilo",
+      "security": "Connessioni e sicurezza",
+      "securityHint": "Discord, canali di streaming, passkey",
+      "price": "Preferenza di prezzo"
     }
   },
   "playHub": {
@@ -2718,8 +2746,6 @@
   "contributions": {
     "loading": "Caricamento…",
     "loadError": "Caricamento non riuscito.",
-    "settingsText": "Le tue proposte al catalogo, il tuo rango e la tua Reputazione.",
-    "settingsAction": "Vedi i miei contributi",
     "scan": {
       "propose": "Proponi questo prodotto"
     },
