@@ -1,4 +1,9 @@
-import type { PaintState, ProductKind } from "../api/types";
+import type {
+  BookCondition,
+  BookFormat,
+  PaintState,
+  ProductKind,
+} from "../api/types";
 
 /**
  * Tables et règles d'affichage des produits, copie de `lib/constants/*` et
@@ -51,4 +56,23 @@ export function suggestsRedundantPurchase(product: {
   content?: { complete: boolean };
 }): boolean {
   return (product.quantity ?? 0) === 0 && product.content?.complete === true;
+}
+
+/** Formats d'un livre de jeu de rôle. */
+export const BOOK_FORMAT_KEYS: BookFormat[] = ["print", "pdf", "printAndPdf"];
+
+/** Format d'un exemplaire qui vient d'être ajouté : un livre posé sur l'étagère. */
+export const DEFAULT_BOOK_FORMAT: BookFormat = "print";
+
+/** États d'un livre papier, du meilleur au moins bon. */
+export const BOOK_CONDITION_KEYS: BookCondition[] = [
+  "new",
+  "veryGood",
+  "good",
+  "worn",
+];
+
+/** Vrai si l'exemplaire a une version papier, la seule qui ait un état. */
+export function hasPrint(format: BookFormat | undefined): boolean {
+  return format === undefined || format === "print" || format === "printAndPdf";
 }

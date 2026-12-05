@@ -398,12 +398,26 @@
       "painted": "Peinte",
       "based": "Socle terminé"
     },
+    "formats": {
+      "print": "Papier",
+      "pdf": "PDF",
+      "printAndPdf": "Papier + PDF"
+    },
+    "conditions": {
+      "new": "Neuf",
+      "veryGood": "Très bon",
+      "good": "Bon",
+      "worn": "Abîmé"
+    },
     "stats": {
       "catalog": "Catalogue",
       "units": "Figurines",
       "paint": "Peinture",
       "scopedTo": "Complétion de l'édition {{edition}}",
-      "allEditions": "Complétion de tout le catalogue"
+      "allEditions": "Complétion de tout le catalogue",
+      "titles": "Titres",
+      "core": "Livres de base",
+      "prints": "Impressions"
     },
     "filters": {
       "searchPlaceholder": "Rechercher un produit…",
@@ -434,7 +448,10 @@
       "price": "Prix payé",
       "submit": "Ajouter",
       "submitWithContents_one": "Ajouter avec {{count}} figurine",
-      "submitWithContents_other": "Ajouter avec {{count}} figurines"
+      "submitWithContents_other": "Ajouter avec {{count}} figurines",
+      "format": "Format",
+      "condition": "État",
+      "sealedBook": "Encore sous film"
     },
     "contents": {
       "title": "Contenu",
@@ -453,7 +470,9 @@
       "removeConfirm_one": "Retirer aussi {{count}} exemplaire",
       "removeConfirm_other": "Retirer aussi {{count}} exemplaires",
       "removeBoxWarning_one": "Retirer cette boîte retirera aussi l'exemplaire qu'elle a apporté et qui y est encore rattaché.",
-      "removeBoxWarning_other": "Retirer cette boîte retirera aussi les {{count}} exemplaires qu'elle a apportés et qui y sont encore rattachés."
+      "removeBoxWarning_other": "Retirer cette boîte retirera aussi les {{count}} exemplaires qu'elle a apportés et qui y sont encore rattachés.",
+      "sealedBook": "Sous film",
+      "lentTo": "Prêté à {{name}}"
     },
     "empty": {
       "noCatalog": "Aucun produit n'est encore répertorié pour ce jeu.",

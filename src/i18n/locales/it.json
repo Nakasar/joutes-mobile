@@ -398,12 +398,26 @@
       "painted": "Dipinta",
       "based": "Base finita"
     },
+    "formats": {
+      "print": "Cartaceo",
+      "pdf": "PDF",
+      "printAndPdf": "Cartaceo + PDF"
+    },
+    "conditions": {
+      "new": "Nuovo",
+      "veryGood": "Ottimo",
+      "good": "Buono",
+      "worn": "Rovinato"
+    },
     "stats": {
       "catalog": "Catalogo",
       "units": "Miniature",
       "paint": "Pittura",
       "scopedTo": "Completamento dell'edizione {{edition}}",
-      "allEditions": "Completamento di tutto il catalogo"
+      "allEditions": "Completamento di tutto il catalogo",
+      "titles": "Titoli",
+      "core": "Manuali base",
+      "prints": "Edizioni"
     },
     "filters": {
       "searchPlaceholder": "Cerca un prodotto…",
@@ -434,7 +448,10 @@
       "price": "Prezzo pagato",
       "submit": "Aggiungi",
       "submitWithContents_one": "Aggiungi con {{count}} miniatura",
-      "submitWithContents_other": "Aggiungi con {{count}} miniature"
+      "submitWithContents_other": "Aggiungi con {{count}} miniature",
+      "format": "Formato",
+      "condition": "Condizione",
+      "sealedBook": "Ancora incellofanato"
     },
     "contents": {
       "title": "Contenuto",
@@ -453,7 +470,9 @@
       "removeConfirm_one": "Rimuovi anche {{count}} copia",
       "removeConfirm_other": "Rimuovi anche {{count}} copie",
       "removeBoxWarning_one": "Rimuovendo questa scatola sparirà anche la copia che ha portato e che è ancora collegata.",
-      "removeBoxWarning_other": "Rimuovendo questa scatola spariranno anche le {{count}} copie che ha portato e che sono ancora collegate."
+      "removeBoxWarning_other": "Rimuovendo questa scatola spariranno anche le {{count}} copie che ha portato e che sono ancora collegate.",
+      "sealedBook": "Incellofanato",
+      "lentTo": "Prestato a {{name}}"
     },
     "empty": {
       "noCatalog": "Nessun prodotto è ancora elencato per questo gioco.",

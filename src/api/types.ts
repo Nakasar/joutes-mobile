@@ -1822,6 +1822,15 @@ export interface ProductCollectionStats {
   /** Exemplaires de produits feuilles : le dénominateur de la peinture. */
   paintableCopies: number;
   sets?: ProductSetCompletion[];
+  /** Figurines ou livres, selon le type du jeu. */
+  profile?: ProductProfile;
+  /** Complétion en titres d'une gamme de jeu de rôle : VF et VO comptent une fois. */
+  books?: {
+    titlesOwned: number;
+    titlesTotal: number;
+    coreOwned: number;
+    coreTotal: number;
+  };
 }
 
 /** Réponse paginée du catalogue de produits d'un jeu (route publique ou de collection). */
@@ -1841,6 +1850,8 @@ export interface ProductCollectionResult {
   /** Absent sur la route publique. */
   stats?: ProductCollectionStats | null;
   game?: { id: string; name: string; slug?: string };
+  /** Figurines ou livres, selon le type du jeu : décide des tuiles et des filtres. */
+  profile?: ProductProfile;
 }
 
 /** Une ligne du contenu, résolue contre le catalogue et annotée de la possession. */
@@ -1853,9 +1864,23 @@ export interface ProductContentLine extends ProductContent {
 }
 
 /** Un exemplaire physique possédé. Deux boîtes identiques sont deux exemplaires. */
+/** Format d'un livre de jeu de rôle. */
+export type BookFormat = "print" | "pdf" | "printAndPdf";
+/** État d'un livre papier, du meilleur au moins bon. */
+export type BookCondition = "new" | "veryGood" | "good" | "worn";
+
+/** Ce qu'on collectionne dans un jeu : figurines, ou livres pour un jeu de rôle. */
+export type ProductProfile = "miniatures" | "books";
+
 export interface ProductEntry {
   id: string;
   paintState?: PaintState;
+  /** Livre : papier (défaut), PDF ou les deux. */
+  format?: BookFormat;
+  /** Livre papier : son état. */
+  condition?: BookCondition;
+  /** Livre prêté : à qui. */
+  borrowedBy?: string;
   sealed?: boolean;
   obtainedAt?: string;
   acquisitionPrice?: number;
@@ -1870,6 +1895,8 @@ export interface ProductEntry {
 }
 
 export interface ProductDetail {
+  /** Figurines ou livres, selon le type du jeu : décide des champs d'un exemplaire. */
+  profile?: ProductProfile;
   id: string;
   name: string;
   kind: ProductKind;
@@ -1898,7 +1925,9 @@ export interface ProductDetail {
 export interface CollectionProductInput {
   productId: string;
   /** Livre de jeu de rôle : papier (défaut), PDF ou les deux. Ignoré pour une figurine. */
-  format?: "print" | "pdf" | "printAndPdf";
+  format?: BookFormat;
+  /** Livre papier : son état. */
+  condition?: BookCondition;
   /** Verser aussi le contenu (défaut `true`). Sans effet sur un produit feuille. */
   addContents?: boolean;
   /** Sous-ensemble du contenu à verser : une boîte d'occasion arrive rarement complète. */
@@ -1921,6 +1950,8 @@ export interface AddProductResult {
 /** Modification d'un exemplaire. `null` efface le champ ; `detach` est à sens unique. */
 export interface CollectionProductPatch {
   paintState?: PaintState | null;
+  format?: BookFormat | null;
+  condition?: BookCondition | null;
   sealed?: boolean;
   obtainedAt?: string | null;
   acquisitionPrice?: number | null;
@@ -3139,7 +3170,7 @@ export interface ProductByBarcode {
   language?: string;
   category?: string;
   game: { id: string; slug: string; name: string };
-  profile: "miniatures" | "books";
+  profile: ProductProfile;
   /** Exemplaires possédés, quand la recherche est faite connecté. */
   owned?: number;
 }
