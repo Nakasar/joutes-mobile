@@ -398,12 +398,26 @@
       "painted": "Bemalt",
       "based": "Base fertig"
     },
+    "formats": {
+      "print": "Gedruckt",
+      "pdf": "PDF",
+      "printAndPdf": "Gedruckt + PDF"
+    },
+    "conditions": {
+      "new": "Neu",
+      "veryGood": "Sehr gut",
+      "good": "Gut",
+      "worn": "Abgenutzt"
+    },
     "stats": {
       "catalog": "Katalog",
       "units": "Miniaturen",
       "paint": "Bemalung",
       "scopedTo": "Vervollständigung der Edition {{edition}}",
-      "allEditions": "Vervollständigung des gesamten Katalogs"
+      "allEditions": "Vervollständigung des gesamten Katalogs",
+      "titles": "Titel",
+      "core": "Grundregelwerke",
+      "prints": "Ausgaben"
     },
     "filters": {
       "searchPlaceholder": "Produkt suchen…",
@@ -434,7 +448,10 @@
       "price": "Gezahlter Preis",
       "submit": "Hinzufügen",
       "submitWithContents_one": "Mit {{count}} Miniatur hinzufügen",
-      "submitWithContents_other": "Mit {{count}} Miniaturen hinzufügen"
+      "submitWithContents_other": "Mit {{count}} Miniaturen hinzufügen",
+      "format": "Format",
+      "condition": "Zustand",
+      "sealedBook": "Noch eingeschweißt"
     },
     "contents": {
       "title": "Inhalt",
@@ -453,7 +470,9 @@
       "removeConfirm_one": "Auch {{count}} Exemplar entfernen",
       "removeConfirm_other": "Auch {{count}} Exemplare entfernen",
       "removeBoxWarning_one": "Mit dieser Box wird auch das Exemplar entfernt, das sie mitgebracht hat und das noch an ihr hängt.",
-      "removeBoxWarning_other": "Mit dieser Box werden auch die {{count}} Exemplare entfernt, die sie mitgebracht hat und die noch an ihr hängen."
+      "removeBoxWarning_other": "Mit dieser Box werden auch die {{count}} Exemplare entfernt, die sie mitgebracht hat und die noch an ihr hängen.",
+      "sealedBook": "Eingeschweißt",
+      "lentTo": "Verliehen an {{name}}"
     },
     "empty": {
       "noCatalog": "Für dieses Spiel ist noch kein Produkt erfasst.",

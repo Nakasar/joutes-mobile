@@ -398,12 +398,26 @@
       "painted": "Painted",
       "based": "Based"
     },
+    "formats": {
+      "print": "Print",
+      "pdf": "PDF",
+      "printAndPdf": "Print + PDF"
+    },
+    "conditions": {
+      "new": "New",
+      "veryGood": "Very good",
+      "good": "Good",
+      "worn": "Worn"
+    },
     "stats": {
       "catalog": "Catalogue",
       "units": "Miniatures",
       "paint": "Painting",
       "scopedTo": "Completion of the {{edition}} edition",
-      "allEditions": "Completion of the whole catalogue"
+      "allEditions": "Completion of the whole catalogue",
+      "titles": "Titles",
+      "core": "Core rulebooks",
+      "prints": "Printings"
     },
     "filters": {
       "searchPlaceholder": "Search a product…",
@@ -434,7 +448,10 @@
       "price": "Price paid",
       "submit": "Add",
       "submitWithContents_one": "Add with {{count}} miniature",
-      "submitWithContents_other": "Add with {{count}} miniatures"
+      "submitWithContents_other": "Add with {{count}} miniatures",
+      "format": "Format",
+      "condition": "Condition",
+      "sealedBook": "Still shrink-wrapped"
     },
     "contents": {
       "title": "Contents",
@@ -453,7 +470,9 @@
       "removeConfirm_one": "Also remove {{count}} copy",
       "removeConfirm_other": "Also remove {{count}} copies",
       "removeBoxWarning_one": "Removing this box will also remove the copy it brought and that is still attached to it.",
-      "removeBoxWarning_other": "Removing this box will also remove the {{count}} copies it brought and that are still attached to it."
+      "removeBoxWarning_other": "Removing this box will also remove the {{count}} copies it brought and that are still attached to it.",
+      "sealedBook": "Shrink-wrapped",
+      "lentTo": "Lent to {{name}}"
     },
     "empty": {
       "noCatalog": "No product is listed for this game yet.",

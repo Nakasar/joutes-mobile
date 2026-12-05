@@ -7,15 +7,24 @@ import {
   updateProductEntry,
 } from "../api/products";
 import type {
+  BookCondition,
+  BookFormat,
   PaintState,
   ProductCollectionItem,
   ProductDetail,
 } from "../api/types";
 import { currentLocale } from "../i18n";
-import { PAINT_STATE_KEYS } from "../lib/products";
+import {
+  BOOK_CONDITION_KEYS,
+  BOOK_FORMAT_KEYS,
+  DEFAULT_BOOK_FORMAT,
+  hasPrint,
+  PAINT_STATE_KEYS,
+} from "../lib/products";
 import { useAuth } from "../store/auth";
 import { ProposeProductSheet } from "./ProposeProductSheet";
 import {
+  BookIcon,
   BoxIcon,
   CheckIcon,
   MiniatureIcon,
@@ -48,6 +57,9 @@ function formatDate(iso: string): string {
  * question : il se joue à l'endroit de la touche. Ajouter depuis l'en-tête
  * ajoute le produit, contenu compris (coché d'avance et chiffré) ; ajouter
  * depuis une ligne du contenu n'ajoute que cette figurine.
+ *
+ * Un livre de jeu de rôle (profil `books`, dicté par le type du jeu) ne se
+ * peint pas : son exemplaire a un format (papier, PDF) et un état.
  */
 export function ProductSheet({
   gameSlug,
@@ -72,12 +84,16 @@ export function ProductSheet({
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   /** Exemplaire dont le retrait emporterait du contenu : on demande confirmation. */
-  const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(null);
+  const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(
+    null,
+  );
   const { isAuthenticated } = useAuth();
   const [proposing, setProposing] = useState(false);
 
   // Formulaire d'ajout
   const [paintState, setPaintState] = useState<PaintState | "">("");
+  const [format, setFormat] = useState<BookFormat>(DEFAULT_BOOK_FORMAT);
+  const [condition, setCondition] = useState<BookCondition | "">("");
   const [sealed, setSealed] = useState(false);
   const [addContents, setAddContents] = useState(true);
   const [excluded, setExcluded] = useState<string[]>([]);
@@ -95,7 +111,9 @@ export function ProductSheet({
           onChanged(data.quantity);
         })
         .catch((err: unknown) => {
-          setError(err instanceof Error ? err.message : t("products.loadError"));
+          setError(
+            err instanceof Error ? err.message : t("products.loadError"),
+          );
         })
         .finally(() => setLoading(false));
     },
@@ -110,6 +128,8 @@ export function ProductSheet({
   }, [load]);
 
   const isContainer = (detail?.contents.length ?? 0) > 0;
+  // C'est le type du jeu, lu par le serveur, qui dit ce qu'on collectionne.
+  const books = detail?.profile === "books";
   const keptLines = (detail?.contents ?? []).filter(
     (line) => !excluded.includes(line.productId),
   );
@@ -134,7 +154,14 @@ export function ProductSheet({
             ? { contents: keptLines.map((line) => line.productId) }
             : {}
           : { addContents: false }),
-        ...(paintState ? { paintState } : {}),
+        ...(books
+          ? {
+              format,
+              ...(condition && hasPrint(format) ? { condition } : {}),
+            }
+          : paintState
+            ? { paintState }
+            : {}),
         ...(sealed ? { sealed: true } : {}),
         ...(obtainedAt ? { obtainedAt } : {}),
         ...(acquisitionPrice !== undefined
@@ -200,6 +227,8 @@ export function ProductSheet({
               <span className="product-thumb product-thumb--empty">
                 {(detail?.contents.length ?? 0) > 0 ? (
                   <BoxIcon size={20} />
+                ) : books ? (
+                  <BookIcon size={20} />
                 ) : (
                   <MiniatureIcon size={20} />
                 )}
@@ -242,27 +271,74 @@ export function ProductSheet({
 
               {showAdd && (
                 <div className="product-form">
-                  <div className="field">
-                    <span className="field__label">
-                      {t("products.add.paintState")}
-                    </span>
-                    <div className="chip-set">
-                      {PAINT_STATE_KEYS.map((state) => (
-                        <button
-                          key={state}
-                          type="button"
-                          className={`chip-filter${paintState === state ? " chip-filter--active" : ""}`}
-                          onClick={() =>
-                            setPaintState((current) =>
-                              current === state ? "" : state,
-                            )
-                          }
-                        >
-                          {t(`products.paintStates.${state}`)}
-                        </button>
-                      ))}
+                  {books ? (
+                    <>
+                      <div className="field">
+                        <span className="field__label">
+                          {t("products.add.format")}
+                        </span>
+                        <div className="chip-set">
+                          {BOOK_FORMAT_KEYS.map((value) => (
+                            <button
+                              key={value}
+                              type="button"
+                              className={`chip-filter${format === value ? " chip-filter--active" : ""}`}
+                              aria-pressed={format === value}
+                              onClick={() => setFormat(value)}
+                            >
+                              {t(`products.formats.${value}`)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {hasPrint(format) && (
+                        <div className="field">
+                          <span className="field__label">
+                            {t("products.add.condition")}
+                          </span>
+                          <div className="chip-set">
+                            {BOOK_CONDITION_KEYS.map((value) => (
+                              <button
+                                key={value}
+                                type="button"
+                                className={`chip-filter${condition === value ? " chip-filter--active" : ""}`}
+                                aria-pressed={condition === value}
+                                onClick={() =>
+                                  setCondition((current) =>
+                                    current === value ? "" : value,
+                                  )
+                                }
+                              >
+                                {t(`products.conditions.${value}`)}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="field">
+                      <span className="field__label">
+                        {t("products.add.paintState")}
+                      </span>
+                      <div className="chip-set">
+                        {PAINT_STATE_KEYS.map((state) => (
+                          <button
+                            key={state}
+                            type="button"
+                            className={`chip-filter${paintState === state ? " chip-filter--active" : ""}`}
+                            onClick={() =>
+                              setPaintState((current) =>
+                                current === state ? "" : state,
+                              )
+                            }
+                          >
+                            {t(`products.paintStates.${state}`)}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <button
                     type="button"
@@ -281,7 +357,11 @@ export function ProductSheet({
                       {sealed && <CheckIcon size={14} />}
                     </span>
                     <span className="toggle-row__label">
-                      {t("products.add.sealed")}
+                      {t(
+                        books
+                          ? "products.add.sealedBook"
+                          : "products.add.sealed",
+                      )}
                     </span>
                   </button>
 
@@ -389,7 +469,9 @@ export function ProductSheet({
                     }
                   >
                     {isContainer && addContents
-                      ? t("products.add.submitWithContents", { count: keptCount })
+                      ? t("products.add.submitWithContents", {
+                          count: keptCount,
+                        })
                       : t("products.add.submit")}
                   </button>
                 </div>
@@ -403,14 +485,40 @@ export function ProductSheet({
                   {detail.entries.map((entry) => (
                     <div key={entry.id} className="product-entry">
                       <div className="copy-badges">
-                        {entry.paintState && (
+                        {books ? (
+                          <>
+                            <span className="chip">
+                              {t(
+                                `products.formats.${entry.format ?? DEFAULT_BOOK_FORMAT}`,
+                              )}
+                            </span>
+                            {entry.condition && hasPrint(entry.format) && (
+                              <span className="chip">
+                                {t(`products.conditions.${entry.condition}`)}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          entry.paintState && (
+                            <span className="chip">
+                              {t(`products.paintStates.${entry.paintState}`)}
+                            </span>
+                          )
+                        )}
+                        {entry.borrowedBy && (
                           <span className="chip">
-                            {t(`products.paintStates.${entry.paintState}`)}
+                            {t("products.copies.lentTo", {
+                              name: entry.borrowedBy,
+                            })}
                           </span>
                         )}
                         {entry.sealed && (
                           <span className="chip chip--accent">
-                            {t("products.copies.sealed")}
+                            {t(
+                              books
+                                ? "products.copies.sealedBook"
+                                : "products.copies.sealed",
+                            )}
                           </span>
                         )}
                         {entry.box && (
@@ -433,26 +541,68 @@ export function ProductSheet({
                         )}
                       </div>
 
-                      <div className="chip-set">
-                        {PAINT_STATE_KEYS.map((state) => (
-                          <button
-                            key={state}
-                            type="button"
-                            className={`chip-filter${entry.paintState === state ? " chip-filter--active" : ""}`}
-                            disabled={busy || entry.sealed}
-                            title={
-                              entry.sealed
-                                ? t("products.copies.sealedLocked")
-                                : undefined
-                            }
-                            onClick={() =>
-                              void patchEntry(entry.id, { paintState: state })
-                            }
-                          >
-                            {t(`products.paintStates.${state}`)}
-                          </button>
-                        ))}
-                      </div>
+                      {books ? (
+                        <>
+                          <div className="chip-set">
+                            {BOOK_FORMAT_KEYS.map((value) => (
+                              <button
+                                key={value}
+                                type="button"
+                                className={`chip-filter${(entry.format ?? DEFAULT_BOOK_FORMAT) === value ? " chip-filter--active" : ""}`}
+                                disabled={busy}
+                                onClick={() =>
+                                  void patchEntry(entry.id, { format: value })
+                                }
+                              >
+                                {t(`products.formats.${value}`)}
+                              </button>
+                            ))}
+                          </div>
+                          {hasPrint(entry.format) && (
+                            <div className="chip-set">
+                              {BOOK_CONDITION_KEYS.map((value) => (
+                                <button
+                                  key={value}
+                                  type="button"
+                                  className={`chip-filter${entry.condition === value ? " chip-filter--active" : ""}`}
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void patchEntry(entry.id, {
+                                      condition:
+                                        entry.condition === value
+                                          ? null
+                                          : value,
+                                    })
+                                  }
+                                >
+                                  {t(`products.conditions.${value}`)}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="chip-set">
+                          {PAINT_STATE_KEYS.map((state) => (
+                            <button
+                              key={state}
+                              type="button"
+                              className={`chip-filter${entry.paintState === state ? " chip-filter--active" : ""}`}
+                              disabled={busy || entry.sealed}
+                              title={
+                                entry.sealed
+                                  ? t("products.copies.sealedLocked")
+                                  : undefined
+                              }
+                              onClick={() =>
+                                void patchEntry(entry.id, { paintState: state })
+                              }
+                            >
+                              {t(`products.paintStates.${state}`)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
 
                       <div className="product-entry__actions">
                         {entry.sealed && (
@@ -533,7 +683,11 @@ export function ProductSheet({
                   {detail.contents.map((line) => (
                     <div key={line.productId} className="list-row">
                       {line.image ? (
-                        <img src={line.image} alt="" className="product-thumb" />
+                        <img
+                          src={line.image}
+                          alt=""
+                          className="product-thumb"
+                        />
                       ) : (
                         <span className="product-thumb product-thumb--empty">
                           <MiniatureIcon size={18} />
@@ -603,7 +757,11 @@ export function ProductSheet({
 
           {error && <p className="form-error">{error}</p>}
           {isAuthenticated && detail && (
-            <button type="button" className="btn btn--outline btn--block" onClick={() => setProposing(true)}>
+            <button
+              type="button"
+              className="btn btn--outline btn--block"
+              onClick={() => setProposing(true)}
+            >
               {t("contributions.product.suggestEdit")}
             </button>
           )}

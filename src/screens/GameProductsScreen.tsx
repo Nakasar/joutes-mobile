@@ -8,7 +8,13 @@ import type {
   ProductCollectionStats,
 } from "../api/types";
 import { BackHeader } from "../components/BackHeader";
-import { BoxIcon, BrushIcon, MiniatureIcon, SearchIcon } from "../components/icons";
+import {
+  BookIcon,
+  BoxIcon,
+  BrushIcon,
+  MiniatureIcon,
+  SearchIcon,
+} from "../components/icons";
 import { ProductSheet } from "../components/ProductSheet";
 import { ProductScanner, type ScanNavigationState } from "../components/ProductScanner";
 import { StatusView } from "../components/StatusView";
@@ -79,6 +85,9 @@ export function GameProductsScreen() {
   const [kind, setKind] = useState("");
   const [ownership, setOwnership] = useSearchParamState<Ownership>("ownership", OWNERSHIPS, "all");
   const [shape, setShape] = useSearchParamState<Shape>("shape", SHAPES, "all");
+  // Une gamme de jeu de rôle se collectionne en livres : ni figurines, ni
+  // peinture, ni filtre « boîtes / figurines ».
+  const [books, setBooks] = useState(false);
 
   const [items, setItems] = useState<ProductCollectionItem[]>([]);
   const [stats, setStats] = useState<ProductCollectionStats | null>(null);
@@ -188,6 +197,7 @@ export function GameProductsScreen() {
         setSetCodes(response.setCodes ?? []);
         setEditions(response.editions ?? []);
         if (response.stats !== undefined) setStats(response.stats);
+        setBooks(response.profile === "books");
       })
       .catch((err: unknown) => {
         if (id !== requestId.current) return;
@@ -297,24 +307,51 @@ export function GameProductsScreen() {
               ? t("products.stats.scopedTo", { edition: stats.edition })
               : t("products.stats.allEditions")}
           </p>
-          <CompletionBar
-            label={t("products.stats.catalog")}
-            owned={productsOwned}
-            total={productsTotal}
-            icon={<BoxIcon size={16} />}
-          />
-          <CompletionBar
-            label={t("products.stats.units")}
-            owned={unitsOwned}
-            total={unitsTotal}
-            icon={<MiniatureIcon size={16} />}
-          />
-          <CompletionBar
-            label={t("products.stats.paint")}
-            owned={stats.paintedCopies}
-            total={stats.paintableCopies}
-            icon={<BrushIcon size={16} />}
-          />
+          {stats.books ? (
+            // Une gamme de jeu de rôle se complète en titres : la VF et la VO
+            // d'un livre comptent une fois. Ni figurines ni peinture.
+            <>
+              <CompletionBar
+                label={t("products.stats.titles")}
+                owned={stats.books.titlesOwned}
+                total={stats.books.titlesTotal}
+                icon={<BookIcon size={16} />}
+              />
+              <CompletionBar
+                label={t("products.stats.core")}
+                owned={stats.books.coreOwned}
+                total={stats.books.coreTotal}
+                icon={<BookIcon size={16} />}
+              />
+              <CompletionBar
+                label={t("products.stats.prints")}
+                owned={productsOwned}
+                total={productsTotal}
+                icon={<BoxIcon size={16} />}
+              />
+            </>
+          ) : (
+            <>
+              <CompletionBar
+                label={t("products.stats.catalog")}
+                owned={productsOwned}
+                total={productsTotal}
+                icon={<BoxIcon size={16} />}
+              />
+              <CompletionBar
+                label={t("products.stats.units")}
+                owned={unitsOwned}
+                total={unitsTotal}
+                icon={<MiniatureIcon size={16} />}
+              />
+              <CompletionBar
+                label={t("products.stats.paint")}
+                owned={stats.paintedCopies}
+                total={stats.paintableCopies}
+                icon={<BrushIcon size={16} />}
+              />
+            </>
+          )}
         </div>
       )}
 
@@ -386,6 +423,7 @@ export function GameProductsScreen() {
 
         {isAuthenticated && (
           <>
+            {!books && (
             <div className="segmented">
               {(["all", "containers", "units"] as const).map((value) => (
                 <button
@@ -398,6 +436,7 @@ export function GameProductsScreen() {
                 </button>
               ))}
             </div>
+            )}
             <div className="segmented">
               {(["all", "owned", "unowned"] as const).map((value) => (
                 <button
@@ -463,6 +502,8 @@ export function GameProductsScreen() {
                   <span className="product-tile__image product-tile__placeholder">
                     {isContainer ? (
                       <BoxIcon size={26} />
+                    ) : books ? (
+                      <BookIcon size={26} />
                     ) : (
                       <MiniatureIcon size={26} />
                     )}
