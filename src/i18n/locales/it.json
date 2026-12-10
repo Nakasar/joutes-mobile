@@ -2980,6 +2980,7 @@
     "cancelRequest": "Annulla richiesta",
     "period": "Dal {{from}} al {{to}}",
     "myCopies": "Le mie copie",
-    "pdfLocked": "Un PDF non si presta né si vende."
+    "pdfLocked": "Un PDF non si presta né si vende.",
+    "removeLocked": "Fattelo restituire o toglilo dalla vendita prima di rimuoverlo dalla collezione."
   }
 }

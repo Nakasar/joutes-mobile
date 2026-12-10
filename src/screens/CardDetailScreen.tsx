@@ -8,7 +8,7 @@ import { CardImage } from "../components/CardImage";
 import { CardPriceDetails } from "../components/CardPriceDetails";
 import { ErrataCard } from "../components/ErrataCard";
 import { GameMarkdown } from "../components/GameMarkdown";
-import { HandIcon, HeartIcon, PlusIcon, TagIcon } from "../components/icons";
+import { HandIcon, HeartIcon, PlusIcon } from "../components/icons";
 import { ListForSaleSheet } from "../components/ListForSaleSheet";
 import { SocialOwnersSection } from "../components/SocialOwnersSection";
 import { StatusView } from "../components/StatusView";
@@ -130,15 +130,8 @@ export function CardDetailScreen() {
                 className="btn btn--outline"
                 onClick={() => setListingForSale(true)}
               >
-                <TagIcon size={16} />
-                {t("sellLists.listForSaleAction")}
-              </button>
-              <button
-                className="btn btn--outline"
-                onClick={() => setListingForSale(true)}
-              >
                 <HandIcon size={16} />
-                {t("loans.lend")}
+                {t("loans.myCopies")}
               </button>
             </div>
           )}

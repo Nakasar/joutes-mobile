@@ -18,8 +18,12 @@ export interface LoanSaleEntry {
   forSale?: { itemId: string; sellListId: string; price?: number; currency?: string };
 }
 
+/**
+ * Les dates d'un prêt (`lentAt`, `dueAt`, `wantedUntil`) sont des jours
+ * `YYYY-MM-DD`, lus en date locale ; `returnedAt` est un horodatage, lu tel quel.
+ */
 function shortDate(value: string): string {
-  return new Date(value.length === 10 ? `${value}T12:00:00` : value).toLocaleDateString(
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value).toLocaleDateString(
     currentLocale(),
     { day: "numeric", month: "short", year: "numeric" },
   );
@@ -70,6 +74,7 @@ export function CopyLoanSaleActions({
   pdf = false,
   onChanged,
   sellable = true,
+  locked = false,
 }: {
   itemType: LoanItemType;
   entry: LoanSaleEntry;
@@ -80,6 +85,8 @@ export function CopyLoanSaleActions({
   onChanged: () => void;
   /** Faux pour les écrans où la vente se fait ailleurs. */
   sellable?: boolean;
+  /** Une autre action de l'écran est en cours sur cet exemplaire. */
+  locked?: boolean;
 }) {
   const { t } = useTranslation();
   const [lending, setLending] = useState(false);
@@ -87,14 +94,15 @@ export function CopyLoanSaleActions({
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState("EUR");
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [working, setWorking] = useState(false);
+  const busy = working || locked;
   const [error, setError] = useState<string | null>(null);
   const [reminded, setReminded] = useState(false);
 
   const lent = Boolean(entry.loan || entry.borrowedBy);
 
   function run(action: () => Promise<unknown>, after?: () => void) {
-    setBusy(true);
+    setWorking(true);
     setError(null);
     action()
       .then(() => {
@@ -104,7 +112,7 @@ export function CopyLoanSaleActions({
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : t("common.error"));
       })
-      .finally(() => setBusy(false));
+      .finally(() => setWorking(false));
   }
 
   function giveBack() {
@@ -147,7 +155,9 @@ export function CopyLoanSaleActions({
     run(() => removeSellListItem(sale.sellListId, sale.itemId));
   }
 
-  if (pdf) {
+  // Un PDF ne se prête ni ne se vend, mais un exemplaire passé en PDF alors
+  // qu'il était prêté ou en vente doit encore pouvoir être rendu ou retiré.
+  if (pdf && !lent && !entry.forSale) {
     return <p className="muted product-form__hint">{t("loans.pdfLocked")}</p>;
   }
 
@@ -173,7 +183,8 @@ export function CopyLoanSaleActions({
             )}
           </>
         ) : (
-          !entry.forSale && (
+          !entry.forSale &&
+          !pdf && (
             <button
               type="button"
               className="btn btn--outline"
@@ -192,6 +203,7 @@ export function CopyLoanSaleActions({
               {t("sellLists.unlistAction")}
             </button>
           ) : (
+            !pdf && (
             <button
               type="button"
               className="btn btn--outline"
@@ -202,6 +214,7 @@ export function CopyLoanSaleActions({
               <TagIcon size={16} />
               {t("sellLists.listForSaleAction")}
             </button>
+            )
           ))}
       </div>
 

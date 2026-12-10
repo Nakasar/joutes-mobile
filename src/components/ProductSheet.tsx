@@ -637,6 +637,7 @@ export function ProductSheet({
                         detail={entryDetail(entry)}
                         gameSlug={gameSlug}
                         pdf={books && !hasPrint(entry.format)}
+                        locked={busy}
                         onChanged={() => void load(true)}
                       />
 
@@ -681,7 +682,17 @@ export function ProductSheet({
                           <button
                             type="button"
                             className="btn btn--ghost product-entry__remove"
-                            disabled={busy}
+                            // Un exemplaire prêté ou en vente se rend ou se
+                            // retire de la vente avant de quitter la collection.
+                            disabled={
+                              busy ||
+                              Boolean(entry.loan || entry.borrowedBy || entry.forSale)
+                            }
+                            title={
+                              entry.loan || entry.borrowedBy || entry.forSale
+                                ? t("loans.removeLocked")
+                                : undefined
+                            }
                             onClick={() =>
                               // Retirer un conteneur emporte ce qu'il a
                               // apporté : on annonce le nombre avant d'agir.

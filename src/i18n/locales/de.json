@@ -2980,6 +2980,7 @@
     "cancelRequest": "Anfrage zurückziehen",
     "period": "Vom {{from}} bis {{to}}",
     "myCopies": "Meine Exemplare",
-    "pdfLocked": "Ein PDF kann weder verliehen noch verkauft werden."
+    "pdfLocked": "Ein PDF kann weder verliehen noch verkauft werden.",
+    "removeLocked": "Hol es zurück oder nimm es aus dem Verkauf, bevor du es aus der Sammlung entfernst."
   }
 }

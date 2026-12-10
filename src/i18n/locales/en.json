@@ -2980,6 +2980,7 @@
     "cancelRequest": "Cancel request",
     "period": "From {{from}} to {{to}}",
     "myCopies": "My copies",
-    "pdfLocked": "A PDF can't be lent or sold."
+    "pdfLocked": "A PDF can't be lent or sold.",
+    "removeLocked": "Get it back or take it off sale before removing it from your collection."
   }
 }

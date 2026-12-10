@@ -18,8 +18,12 @@ import { useAuth } from "../store/auth";
 
 type Tab = "incoming" | "lent" | "borrowed" | "history";
 
+/**
+ * Les dates d'un prêt (`lentAt`, `dueAt`, `wantedUntil`) sont des jours
+ * `YYYY-MM-DD`, lus en date locale ; `returnedAt` est un horodatage, lu tel quel.
+ */
 function shortDate(value: string): string {
-  return new Date(value.length === 10 ? `${value}T12:00:00` : value).toLocaleDateString(
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value).toLocaleDateString(
     currentLocale(),
     { day: "numeric", month: "short", year: "numeric" },
   );

@@ -12,10 +12,16 @@ function todayForInput(): string {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
+/**
+ * `isoDate` + `days`, en date locale. Relire en UTC (`toISOString`) ferait
+ * reculer d'un jour à l'est d'UTC+12 ; une date vide ou invalide rend "".
+ */
 function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
   date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** Durées proposées en un geste pour le retour prévu. */
@@ -106,7 +112,8 @@ export function LendSheet({
       ...(mode === "user" && picked
         ? { borrowerUserId: picked.id }
         : { borrowerName: freeName.trim() }),
-      lentAt,
+      // Date effacée : le serveur prend le jour même.
+      ...(lentAt ? { lentAt } : {}),
       ...(dueAt ? { dueAt, remind } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     })
@@ -207,6 +214,7 @@ export function LendSheet({
               <input
                 type="date"
                 value={lentAt}
+                max={todayForInput()}
                 onChange={(e) => setLentAt(e.currentTarget.value)}
               />
             </label>
@@ -215,7 +223,7 @@ export function LendSheet({
               <input
                 type="date"
                 value={dueAt}
-                min={lentAt}
+                min={lentAt || undefined}
                 onChange={(e) => setDueAt(e.currentTarget.value)}
               />
             </label>
@@ -225,8 +233,8 @@ export function LendSheet({
               <button
                 key={key}
                 type="button"
-                className={`chip-filter${dueAt === addDays(lentAt, days) ? " chip-filter--active" : ""}`}
-                onClick={() => setDueAt(addDays(lentAt, days))}
+                className={`chip-filter${dueAt === addDays(lentAt || todayForInput(), days) ? " chip-filter--active" : ""}`}
+                onClick={() => setDueAt(addDays(lentAt || todayForInput(), days))}
               >
                 {t(`loans.durations.${key}`)}
               </button>

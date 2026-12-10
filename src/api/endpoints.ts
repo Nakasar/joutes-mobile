@@ -243,7 +243,7 @@ export const endpoints = {
     /** Amis et membres de groupes à qui prêter (`?q=`, `?playGroupId=`). */
     borrowers: "/loans/borrowers",
     requests: "/loan-requests",
-    request: (requestId: string) => `/loan-requests/${requestId}`,
+    request: (requestId: string) => `/loan-requests/${encodeURIComponent(requestId)}`,
   },
   /** Qui possède une carte ou un produit parmi ses amis et groupes. */
   socialOwnership: "/social-ownership",

@@ -184,10 +184,14 @@ export function WishlistDetailScreen() {
 
   const wishlist = detail.data?.wishlist;
   const canEdit = detail.data?.canEdit ?? false;
+  // Les cartes déjà là se lisent hors filtre : sous « Produits », la liste
+  // affichée n'en contient aucune.
+  const listedCards = useApi(
+    () => (picking ? listWishlistItems(wishlistId, 1, "card") : Promise.resolve(null)),
+    [wishlistId, picking],
+  );
   const addedCardIds = new Set(
-    (items.data?.items ?? [])
-      .filter((item) => item.itemType !== "product")
-      .map((item) => item.cardId),
+    (listedCards.data?.items ?? []).map((item) => item.cardId),
   );
 
   function handleDelete() {
@@ -218,7 +222,10 @@ export function WishlistDetailScreen() {
       type: card.type,
       quantity: 1,
     })
-      .then(() => items.reload())
+      .then(() => {
+        items.reload();
+        listedCards.reload();
+      })
       .catch((err: unknown) => {
         setAddError(err instanceof Error ? err.message : t("common.error"));
       })

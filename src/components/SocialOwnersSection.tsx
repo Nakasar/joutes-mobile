@@ -21,7 +21,13 @@ function formatPrice(owner: SocialOwner): string | null {
  * qu'on peut faire — demander à emprunter, voir une annonce. Rien ne
  * s'affiche quand personne n'en a.
  */
-export function SocialOwnersSection({
+export function SocialOwnersSection(props: { target: OwnershipTarget; gameSlug: string }) {
+  // Une autre carte ou un autre produit repart d'un état vierge : ni les
+  // propriétaires ni le « Demande envoyée » du précédent ne restent affichés.
+  return <SocialOwners key={JSON.stringify(props.target)} {...props} />;
+}
+
+function SocialOwners({
   target,
   gameSlug,
 }: {
@@ -39,17 +45,23 @@ export function SocialOwnersSection({
 
   const key = JSON.stringify(target);
   const load = useCallback(() => {
+    let cancelled = false;
     getSocialOwnership(target)
-      .then((data) => setOwners(data.owners))
-      .catch(() => setOwners([]));
+      .then((data) => {
+        if (!cancelled) setOwners(data.owners);
+      })
+      .catch(() => {
+        if (!cancelled) setOwners([]);
+      });
+    return () => {
+      cancelled = true;
+    };
     // `target` est relu par sa forme sérialisée : un objet recréé à chaque
     // rendu du parent ne relance pas la requête.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => load(), [load]);
 
   if (!owners || owners.length === 0) return null;
 
@@ -150,7 +162,13 @@ export function SocialOwnersSection({
                   <button
                     type="button"
                     className="btn btn--outline"
-                    onClick={() => setAsking((current) => (current === owner.id ? null : owner.id))}
+                    onClick={() => {
+                      // Chaque formulaire de demande part vide, sans l'erreur d'un autre.
+                      setAsking((current) => (current === owner.id ? null : owner.id));
+                      setError(null);
+                      setUntil("");
+                      setMessage("");
+                    }}
                   >
                     {t("loans.askToBorrow")}
                   </button>
