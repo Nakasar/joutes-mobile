@@ -1711,6 +1711,8 @@ export interface CollectionCardEntry {
   acquisitionPrice?: number;
   acquisitionCurrency?: string;
   borrowedBy?: string;
+  /** Prêt suivi en cours ; absent pour un ancien « prêté à » en texte libre. */
+  loan?: Pick<Loan, "id" | "borrowerName" | "borrowerUserId" | "lentAt" | "dueAt" | "note">;
   /** Présent si cette copie est déjà en vente. */
   forSale?: {
     itemId: string;
@@ -1881,6 +1883,10 @@ export interface ProductEntry {
   condition?: BookCondition;
   /** Livre prêté : à qui. */
   borrowedBy?: string;
+  /** Prêt suivi en cours ; absent pour un ancien « prêté à » en texte libre. */
+  loan?: Pick<Loan, "id" | "borrowerName" | "borrowerUserId" | "lentAt" | "dueAt" | "note">;
+  /** Présent si cet exemplaire est en vente. */
+  forSale?: { itemId: string; sellListId: string; price?: number; currency?: string; note?: string };
   sealed?: boolean;
   obtainedAt?: string;
   acquisitionPrice?: number;
@@ -1897,6 +1903,8 @@ export interface ProductEntry {
 export interface ProductDetail {
   /** Figurines ou livres, selon le type du jeu : décide des champs d'un exemplaire. */
   profile?: ProductProfile;
+  /** Attributs du catalogue (`language`, `work` : le titre commun à la VF et à la VO…). */
+  attributes?: Record<string, unknown>;
   id: string;
   name: string;
   kind: ProductKind;
@@ -1982,7 +1990,18 @@ export interface Wishlist {
 export interface WishlistItem {
   id: string;
   wishlistId: string;
+  /** Absent sur les souhaits d'avant les produits : ce sont des cartes. */
+  itemType?: "card" | "product";
+  /** Vide pour un produit. */
   cardId: string;
+  /** Produit souhaité (identifiant au catalogue du jeu). */
+  productId?: string;
+  /** Langue du produit choisi (`FR`, `EN`). */
+  language?: string;
+  /** Le titre suffit : VF ou VO, peu importe. */
+  anyLanguage?: boolean;
+  /** Chez les amis et groupes du lecteur : propriétaires, et combien pourraient prêter. */
+  circle?: { owners: number; available: number };
   gameId?: string;
   gameName?: string;
   gameSlug?: string;
@@ -2036,6 +2055,14 @@ export interface SellListItem {
   id: string;
   sellListId: string;
   collectionEntryId: string;
+  /** Absent sur les annonces d'avant les produits : ce sont des cartes. */
+  itemType?: "card" | "product";
+  productId?: string;
+  /** Livre : format et état de l'exemplaire en vente. */
+  format?: string;
+  bookCondition?: string;
+  sealed?: boolean;
+  /** Vide pour un produit. */
   cardId: string;
   gameId?: string;
   gameName?: string;
@@ -3182,4 +3209,90 @@ export interface BarcodeLookup {
   attribute: "isbn" | "ean";
   products: ProductByBarcode[];
   canCreate: boolean;
+}
+
+// ---- Prêts et « chez mes amis » ----
+
+export type LoanItemType = "card" | "product";
+
+/** Un prêt suivi (`GET /loans`). */
+export interface Loan {
+  id: string;
+  ownerType: "user" | "playGroup";
+  ownerId: string;
+  ownerName?: string;
+  itemType: LoanItemType;
+  entryId: string;
+  /** `cardId` d'une carte, `productId` d'un produit. */
+  itemId: string;
+  gameId: string;
+  gameSlug?: string;
+  name: string;
+  image?: string;
+  /** « Papier · Très bon », « OGN-202 · Foil »… */
+  detail?: string;
+  borrowerUserId?: string;
+  borrowerName: string;
+  lentAt: string;
+  /** `YYYY-MM-DD` ; absent = sans date. */
+  dueAt?: string;
+  returnedAt?: string;
+  note?: string;
+  remind: boolean;
+  /** Ancien « prêté à » en texte libre : ni date ni historique. */
+  legacy?: boolean;
+  createdAt: string;
+}
+
+export interface LoanRequest {
+  id: string;
+  requesterId: string;
+  requesterName?: string;
+  ownerId: string;
+  ownerName?: string;
+  itemType: LoanItemType;
+  itemId: string;
+  gameId: string;
+  gameSlug?: string;
+  name: string;
+  image?: string;
+  wantedUntil?: string;
+  message?: string;
+  status: "pending" | "accepted" | "declined" | "cancelled";
+  createdAt: string;
+}
+
+export interface LoansOverview {
+  lent: Loan[];
+  borrowed: Loan[];
+  incoming: LoanRequest[];
+  outgoing: LoanRequest[];
+  history: Loan[];
+}
+
+/** Quelqu'un à qui prêter : un ami, ou un membre d'un de ses groupes. */
+export interface LoanBorrower {
+  id: string;
+  name: string;
+  avatar?: string;
+  relation: "friend" | "member";
+  groups: string[];
+}
+
+/** Qui possède une carte ou un produit dans le cercle du joueur (`GET /social-ownership`). */
+export interface SocialOwner {
+  kind: "user" | "playGroup";
+  id: string;
+  name: string;
+  avatar?: string;
+  relation?: "friend" | "member";
+  groups?: string[];
+  copies: number;
+  available: number;
+  lentTo?: string;
+  forSale?: { sellListId: string; price?: number; currency?: string };
+  /** Ce qu'on lui demanderait : son produit, peut-être dans une autre langue du titre. */
+  itemId?: string;
+  languages?: string[];
+  requested?: boolean;
 }

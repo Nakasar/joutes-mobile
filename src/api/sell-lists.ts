@@ -4,6 +4,8 @@ import type { SellList, SellListItem, SellListItemsResponse } from "./types";
 
 export interface SellListItemInput {
   collectionEntryId: string;
+  /** Exemplaire de carte (défaut) ou de produit. */
+  itemType?: "card" | "product";
   gameSlug: string;
   price?: number;
   currency?: string;

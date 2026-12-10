@@ -335,7 +335,8 @@
       "hint": "Touchez une extension pour n'afficher que ses cartes.",
       "master": "Master set",
       "game": "Game set"
-    }
+    },
+    "loansAction": "Mes prêts"
   },
   "products": {
     "scan": {
@@ -1320,7 +1321,18 @@
       "previous": "Précédent",
       "next": "Suivant",
       "pageOf": "Page {{page}} / {{totalPages}}"
-    }
+    },
+    "product": "Produit",
+    "anyLanguage": "VF ou VO",
+    "kind": {
+      "label": "Sorte",
+      "all": "Tout",
+      "card": "Cartes",
+      "product": "Produits"
+    },
+    "circleOwners_one": "Chez {{count}} ami ou groupe",
+    "circleOwners_other": "Chez {{count}} amis ou groupes",
+    "circleAvailable": "{{count}} dispo"
   },
   "sellLists": {
     "title": "Liste de vente",
@@ -2876,5 +2888,98 @@
       "reverted": "Annulée",
       "withdrawn": "Retirée"
     }
+  },
+  "loans": {
+    "socialTitle": "Chez mes amis et groupes",
+    "copies_one": "{{count}} exemplaire",
+    "copies_other": "{{count}} exemplaires",
+    "anyLanguage": "VF ou VO",
+    "groupCollection": "Collection de groupe",
+    "friend": "Ami",
+    "memberOf": "Membre de {{groups}}",
+    "available": "Disponible",
+    "lentToShort": "Prêté à {{name}}",
+    "forSalePrice": "En vente · {{price}}",
+    "forSale": "En vente",
+    "seeListing": "Voir l'annonce",
+    "requested": "Demande envoyée",
+    "askToBorrow": "Demander à emprunter",
+    "requestSent": "Demande envoyée à {{name}}",
+    "askTitle": "Demander à {{name}}",
+    "wantedUntil": "Jusqu'au (facultatif)",
+    "message": "Message",
+    "messagePlaceholder": "Pour quelle occasion, quand le récupérer…",
+    "cancel": "Annuler",
+    "sendRequest": "Envoyer la demande",
+    "lendTitle": "Prêter un exemplaire",
+    "toWhom": "À qui ?",
+    "modeUser": "Un joueur Joutes",
+    "modeFree": "Quelqu'un d'autre",
+    "search": "Rechercher",
+    "searchPlaceholder": "Nom d'un ami ou d'un membre de vos groupes",
+    "loading": "Chargement…",
+    "noPeople": "Personne parmi vos amis et vos groupes",
+    "freeName": "Nom",
+    "freeNamePlaceholder": "Ex. Julien du club",
+    "freeNameHint": "Cette personne ne verra pas le prêt : il n'est suivi que chez vous.",
+    "lentAt": "Prêté le",
+    "dueAt": "Retour prévu le",
+    "durations": {
+      "twoWeeks": "2 semaines",
+      "oneMonth": "1 mois",
+      "threeMonths": "3 mois",
+      "none": "Sans date"
+    },
+    "noteShared": "Note (visible par l'emprunteur)",
+    "note": "Note",
+    "remindBoth": "Rappel la veille du retour, à vous deux",
+    "remindMe": "Me rappeler la veille du retour",
+    "lendTo": "Prêter à {{name}}",
+    "lend": "Prêter",
+    "lent": "Prêté à {{name}}",
+    "lentSince": "Prêté à {{name}} depuis le {{date}}",
+    "dueOn": "Retour le {{date}}",
+    "remind": "Relancer",
+    "reminded": "Rappel envoyé",
+    "returned": "Rendu",
+    "pdfNoLend": "Un PDF ne se prête pas",
+    "forSaleNoLend": "Retirez-le de la vente pour le prêter",
+    "lentNoSale": "Un exemplaire prêté ne se vend pas",
+    "pdfNoSale": "Un PDF ne se vend pas",
+    "errors": {
+      "generic": "Une erreur est survenue",
+      "lend": "Le prêt n'a pas pu être enregistré",
+      "request": "La demande n'a pas pu être envoyée"
+    },
+    "title": "Prêts",
+    "subtitle": "Ce que vous prêtez, ce qu'on vous prête et les demandes d'emprunt, cartes et produits.",
+    "tabs": {
+      "incoming": "Demandes reçues",
+      "lent": "Je prête",
+      "borrowed": "J'emprunte",
+      "history": "Historique"
+    },
+    "empty": {
+      "incoming": "Aucune demande en attente.",
+      "lent": "Vous ne prêtez rien en ce moment.",
+      "borrowed": "On ne vous prête rien en ce moment.",
+      "history": "Aucun prêt rendu pour l'instant."
+    },
+    "requestFrom": "{{name}} demande à l'emprunter",
+    "until": "jusqu'au {{date}}",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "noDates": "Sans date",
+    "since": "Depuis le {{date}}",
+    "late_one": "En retard d'un jour",
+    "late_other": "En retard de {{count}} jours",
+    "offJoutes": "Hors Joutes",
+    "lentBy": "Prêté par {{name}}",
+    "myRequests": "Mes demandes",
+    "askedTo": "Demandé à {{name}}",
+    "cancelRequest": "Annuler la demande",
+    "period": "Du {{from}} au {{to}}",
+    "myCopies": "Mes exemplaires",
+    "pdfLocked": "Un PDF ne se prête ni ne se vend."
   }
 }

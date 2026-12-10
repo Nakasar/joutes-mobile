@@ -335,7 +335,8 @@
       "hint": "Tap a set to show only its cards.",
       "master": "Master set",
       "game": "Game set"
-    }
+    },
+    "loansAction": "My loans"
   },
   "products": {
     "scan": {
@@ -1320,7 +1321,18 @@
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {{page}} / {{totalPages}}"
-    }
+    },
+    "product": "Product",
+    "anyLanguage": "Any language",
+    "kind": {
+      "label": "Kind",
+      "all": "All",
+      "card": "Cards",
+      "product": "Products"
+    },
+    "circleOwners_one": "{{count}} friend or group has it",
+    "circleOwners_other": "{{count}} friends or groups have it",
+    "circleAvailable": "{{count}} available"
   },
   "sellLists": {
     "title": "Sale list",
@@ -2876,5 +2888,98 @@
       "reverted": "Reverted",
       "withdrawn": "Withdrawn"
     }
+  },
+  "loans": {
+    "socialTitle": "With my friends and groups",
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "anyLanguage": "Any language",
+    "groupCollection": "Group collection",
+    "friend": "Friend",
+    "memberOf": "Member of {{groups}}",
+    "available": "Available",
+    "lentToShort": "Lent to {{name}}",
+    "forSalePrice": "For sale · {{price}}",
+    "forSale": "For sale",
+    "seeListing": "See listing",
+    "requested": "Request sent",
+    "askToBorrow": "Ask to borrow",
+    "requestSent": "Request sent to {{name}}",
+    "askTitle": "Ask {{name}}",
+    "wantedUntil": "Until (optional)",
+    "message": "Message",
+    "messagePlaceholder": "What for, when to pick it up…",
+    "cancel": "Cancel",
+    "sendRequest": "Send request",
+    "lendTitle": "Lend a copy",
+    "toWhom": "To whom?",
+    "modeUser": "A Joutes player",
+    "modeFree": "Someone else",
+    "search": "Search",
+    "searchPlaceholder": "Name of a friend or group member",
+    "loading": "Loading…",
+    "noPeople": "No one among your friends and groups",
+    "freeName": "Name",
+    "freeNamePlaceholder": "E.g. Julien from the club",
+    "freeNameHint": "This person won't see the loan: it is only tracked on your side.",
+    "lentAt": "Lent on",
+    "dueAt": "Due back on",
+    "durations": {
+      "twoWeeks": "2 weeks",
+      "oneMonth": "1 month",
+      "threeMonths": "3 months",
+      "none": "No date"
+    },
+    "noteShared": "Note (visible to the borrower)",
+    "note": "Note",
+    "remindBoth": "Remind both of us the day before",
+    "remindMe": "Remind me the day before",
+    "lendTo": "Lend to {{name}}",
+    "lend": "Lend",
+    "lent": "Lent to {{name}}",
+    "lentSince": "Lent to {{name}} since {{date}}",
+    "dueOn": "Due {{date}}",
+    "remind": "Remind",
+    "reminded": "Reminder sent",
+    "returned": "Returned",
+    "pdfNoLend": "A PDF can't be lent",
+    "forSaleNoLend": "Take it off sale to lend it",
+    "lentNoSale": "A lent copy can't be sold",
+    "pdfNoSale": "A PDF can't be sold",
+    "errors": {
+      "generic": "Something went wrong",
+      "lend": "The loan couldn't be saved",
+      "request": "The request couldn't be sent"
+    },
+    "title": "Loans",
+    "subtitle": "What you lend, what you borrow and borrow requests, cards and products.",
+    "tabs": {
+      "incoming": "Requests",
+      "lent": "Lent",
+      "borrowed": "Borrowed",
+      "history": "History"
+    },
+    "empty": {
+      "incoming": "No pending request.",
+      "lent": "You aren't lending anything right now.",
+      "borrowed": "You aren't borrowing anything right now.",
+      "history": "No returned loan yet."
+    },
+    "requestFrom": "{{name}} asks to borrow it",
+    "until": "until {{date}}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "noDates": "No dates",
+    "since": "Since {{date}}",
+    "late_one": "One day late",
+    "late_other": "{{count}} days late",
+    "offJoutes": "Not on Joutes",
+    "lentBy": "Lent by {{name}}",
+    "myRequests": "My requests",
+    "askedTo": "Asked {{name}}",
+    "cancelRequest": "Cancel request",
+    "period": "From {{from}} to {{to}}",
+    "myCopies": "My copies",
+    "pdfLocked": "A PDF can't be lent or sold."
   }
 }

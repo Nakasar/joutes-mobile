@@ -32,6 +32,7 @@ import { MetaTournamentScreen } from "./screens/MetaTournamentScreen";
 import { CompanionScreen } from "./screens/CompanionScreen";
 import { ProfileEditScreen } from "./screens/ProfileEditScreen";
 import { MySellListScreen } from "./screens/MySellListScreen";
+import { LoansScreen } from "./screens/LoansScreen";
 import { NewsDetailScreen } from "./screens/NewsDetailScreen";
 import { NewsScreen } from "./screens/NewsScreen";
 import { PlayGroupDetailScreen } from "./screens/PlayGroupDetailScreen";
@@ -176,6 +177,7 @@ function Shell() {
                 <Route path="/events/:eventId/ticket" element={<EventTicketScreen />} />
                 <Route path="/events/:eventId/check-in" element={<EventCheckInScreen />} />
                 <Route path="/collection" element={<CollectionScreen />} />
+                <Route path="/collection/loans" element={<LoansScreen />} />
                 <Route
                   path="/collection/:gameSlug"
                   element={<CollectionGameScreen />}

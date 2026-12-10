@@ -12,6 +12,7 @@ import type {
   PaintState,
   ProductCollectionItem,
   ProductDetail,
+  ProductEntry,
 } from "../api/types";
 import { currentLocale } from "../i18n";
 import {
@@ -22,11 +23,15 @@ import {
   PAINT_STATE_KEYS,
 } from "../lib/products";
 import { useAuth } from "../store/auth";
+import { AddToWishlistSheet } from "./AddToWishlistSheet";
+import { CopyLoanSaleActions, LoanSaleBadges } from "./CopyLoanSale";
 import { ProposeProductSheet } from "./ProposeProductSheet";
+import { SocialOwnersSection } from "./SocialOwnersSection";
 import {
   BookIcon,
   BoxIcon,
   CheckIcon,
+  HeartIcon,
   MiniatureIcon,
   PlusIcon,
   TrashIcon,
@@ -89,6 +94,7 @@ export function ProductSheet({
   );
   const { isAuthenticated } = useAuth();
   const [proposing, setProposing] = useState(false);
+  const [wishing, setWishing] = useState(false);
 
   // Formulaire d'ajout
   const [paintState, setPaintState] = useState<PaintState | "">("");
@@ -130,6 +136,22 @@ export function ProductSheet({
   const isContainer = (detail?.contents.length ?? 0) > 0;
   // C'est le type du jeu, lu par le serveur, qui dit ce qu'on collectionne.
   const books = detail?.profile === "books";
+  // Un livre qui a un titre commun à la VF et à la VO se souhaite, se cherche
+  // chez les amis et s'emprunte dans l'une ou l'autre langue.
+  const anyLanguageOption = books && typeof detail?.attributes?.work === "string";
+  const entryDetail = (entry: ProductEntry) =>
+    books
+      ? [
+          t(`products.formats.${entry.format ?? DEFAULT_BOOK_FORMAT}`),
+          entry.condition && hasPrint(entry.format)
+            ? t(`products.conditions.${entry.condition}`)
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : entry.paintState
+        ? t(`products.paintStates.${entry.paintState}`)
+        : undefined;
   const keptLines = (detail?.contents ?? []).filter(
     (line) => !excluded.includes(line.productId),
   );
@@ -268,6 +290,16 @@ export function ProductSheet({
                 <PlusIcon size={16} />
                 {t("products.add.trigger")}
               </button>
+              {isAuthenticated && (
+                <button
+                  type="button"
+                  className="btn btn--outline btn--block"
+                  onClick={() => setWishing(true)}
+                >
+                  <HeartIcon size={16} />
+                  {t("wishlists.addToAction")}
+                </button>
+              )}
 
               {showAdd && (
                 <div className="product-form">
@@ -505,13 +537,7 @@ export function ProductSheet({
                             </span>
                           )
                         )}
-                        {entry.borrowedBy && (
-                          <span className="chip">
-                            {t("products.copies.lentTo", {
-                              name: entry.borrowedBy,
-                            })}
-                          </span>
-                        )}
+                        <LoanSaleBadges entry={entry} />
                         {entry.sealed && (
                           <span className="chip chip--accent">
                             {t(
@@ -604,6 +630,16 @@ export function ProductSheet({
                         </div>
                       )}
 
+                      <CopyLoanSaleActions
+                        itemType="product"
+                        entry={entry}
+                        name={detail.name}
+                        detail={entryDetail(entry)}
+                        gameSlug={gameSlug}
+                        pdf={books && !hasPrint(entry.format)}
+                        onChanged={() => void load(true)}
+                      />
+
                       <div className="product-entry__actions">
                         {entry.sealed && (
                           <button
@@ -670,6 +706,18 @@ export function ProductSheet({
                     </div>
                   ))}
                 </section>
+              )}
+
+              {isAuthenticated && (
+                <SocialOwnersSection
+                  target={{
+                    itemType: "product",
+                    gameSlug,
+                    productId: detail.id,
+                    ...(anyLanguageOption ? { anyLanguage: true } : {}),
+                  }}
+                  gameSlug={gameSlug}
+                />
               )}
 
               {isContainer && (
@@ -767,6 +815,13 @@ export function ProductSheet({
           )}
         </div>
       </div>
+      {wishing && detail && (
+        <AddToWishlistSheet
+          product={{ id: detail.id, name: detail.name, anyLanguageOption }}
+          gameSlug={gameSlug}
+          onClose={() => setWishing(false)}
+        />
+      )}
       {proposing && (
         <ProposeProductSheet
           gameSlug={gameSlug}

@@ -30,6 +30,17 @@ export interface WishlistItemInput {
   note?: string;
 }
 
+/** Souhait d'un produit : le serveur relit nom, image et titre (`work`) dans le catalogue. */
+export interface WishlistProductItemInput {
+  itemType: "product";
+  productId: string;
+  gameSlug: string;
+  /** VF ou VO, peu importe : le titre suffit. */
+  anyLanguage?: boolean;
+  quantity?: number;
+  note?: string;
+}
+
 /** Chaque liste où l'utilisateur peut ajouter une carte : ses listes perso + celles de ses groupes. */
 export function listMyWishlists(): Promise<WishlistsMineResponse> {
   return api.get<WishlistsMineResponse>(endpoints.wishlists.mine);
@@ -82,16 +93,18 @@ export function deleteWishlist(wishlistId: string): Promise<void> {
 export function listWishlistItems(
   wishlistId: string,
   page = 1,
+  itemType?: "card" | "product",
 ): Promise<WishlistItemsResponse> {
   return api.get<WishlistItemsResponse>(endpoints.wishlists.items(wishlistId), {
     page,
     limit: 96,
+    itemType,
   });
 }
 
 export function addWishlistItem(
   wishlistId: string,
-  input: WishlistItemInput,
+  input: WishlistItemInput | WishlistProductItemInput,
 ): Promise<WishlistItem> {
   return api.post<WishlistItem>(endpoints.wishlists.items(wishlistId), input);
 }
