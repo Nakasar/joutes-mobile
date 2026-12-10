@@ -8,8 +8,9 @@ import { CardImage } from "../components/CardImage";
 import { CardPriceDetails } from "../components/CardPriceDetails";
 import { ErrataCard } from "../components/ErrataCard";
 import { GameMarkdown } from "../components/GameMarkdown";
-import { HeartIcon, PlusIcon, TagIcon } from "../components/icons";
+import { HandIcon, HeartIcon, PlusIcon } from "../components/icons";
 import { ListForSaleSheet } from "../components/ListForSaleSheet";
+import { SocialOwnersSection } from "../components/SocialOwnersSection";
 import { StatusView } from "../components/StatusView";
 import { SubmitErrataSheet } from "../components/SubmitErrataSheet";
 import { useApi } from "../hooks/useApi";
@@ -129,10 +130,16 @@ export function CardDetailScreen() {
                 className="btn btn--outline"
                 onClick={() => setListingForSale(true)}
               >
-                <TagIcon size={16} />
-                {t("sellLists.listForSaleAction")}
+                <HandIcon size={16} />
+                {t("loans.myCopies")}
               </button>
             </div>
+          )}
+          {isAuthenticated && (
+            <SocialOwnersSection
+              target={{ itemType: "card", cardId: data.id }}
+              gameSlug={gameSlug}
+            />
           )}
           <section>
             <h2 className="section-title">

@@ -8,15 +8,22 @@ import {
 import type { CardDetail, Wishlist } from "../api/types";
 import { useApi } from "../hooks/useApi";
 import { resolvePrinting } from "../lib/printings";
-import { HeartIcon, PlusIcon } from "./icons";
+import { CheckIcon, HeartIcon, PlusIcon } from "./icons";
 import { PrintingPicker } from "./PrintingPicker";
 import { StatusView } from "./StatusView";
 
-interface AddToWishlistSheetProps {
-  card: CardDetail;
+/** Un produit à souhaiter : un livre qui a un titre (`work`) peut se souhaiter « VF ou VO ». */
+export interface WishedProduct {
+  id: string;
+  name: string;
+  anyLanguageOption: boolean;
+}
+
+/** Une carte, ou un produit : une même liste accepte les deux. */
+type AddToWishlistSheetProps = {
   gameSlug: string;
   onClose: () => void;
-}
+} & ({ card: CardDetail; product?: undefined } | { product: WishedProduct; card?: undefined });
 
 function WishlistOption({
   wishlist,
@@ -58,6 +65,7 @@ function WishlistOption({
 
 export function AddToWishlistSheet({
   card,
+  product,
   gameSlug,
   onClose,
 }: AddToWishlistSheetProps) {
@@ -72,30 +80,48 @@ export function AddToWishlistSheet({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [anyLanguage, setAnyLanguage] = useState(false);
 
   // Deux variantes d'une même carte comptent pour deux souhaits distincts ;
   // une variante imprimée en foil rend le souhait foil.
-  const printing = resolvePrinting(card, printingId || undefined);
+  const printing = card ? resolvePrinting(card, printingId || undefined) : null;
+
+  function input(): Parameters<typeof addWishlistItem>[1] {
+    if (product) {
+      return {
+        itemType: "product",
+        productId: product.id,
+        gameSlug,
+        ...(product.anyLanguageOption && anyLanguage ? { anyLanguage: true } : {}),
+        quantity,
+        note: note.trim() || undefined,
+      };
+    }
+    // `card` est là dès que `product` manque (type des props).
+    const wished = card!;
+    const chosen = printing!;
+    return {
+      cardId: wished.id,
+      gameSlug,
+      name: wished.name,
+      setCode: wished.setCode ?? "",
+      collectorNumber: wished.collectorNumber ?? "",
+      image: chosen.image ?? wished.image ?? "",
+      type: wished.type,
+      ...(chosen.printingId !== undefined && {
+        printingId: chosen.printingId,
+        printingName: chosen.printingName,
+      }),
+      ...(chosen.foil && { foil: true }),
+      quantity,
+      note: note.trim() || undefined,
+    };
+  }
 
   function submit(wishlistId: string) {
     setSaving(true);
     setSaveError(null);
-    addWishlistItem(wishlistId, {
-      cardId: card.id,
-      gameSlug,
-      name: card.name,
-      setCode: card.setCode ?? "",
-      collectorNumber: card.collectorNumber ?? "",
-      image: printing.image ?? card.image ?? "",
-      type: card.type,
-      ...(printing.printingId !== undefined && {
-        printingId: printing.printingId,
-        printingName: printing.printingName,
-      }),
-      ...(printing.foil && { foil: true }),
-      quantity,
-      note: note.trim() || undefined,
-    })
+    addWishlistItem(wishlistId, input())
       .then(() => setDone(true))
       .catch((err: unknown) => {
         setSaveError(err instanceof Error ? err.message : t("common.error"));
@@ -135,12 +161,33 @@ export function AddToWishlistSheet({
             <p className="status muted">{t("wishlists.addToSuccess")}</p>
           ) : (
             <>
-              <PrintingPicker
-                printings={card.printings}
-                value={printingId}
-                onChange={setPrintingId}
-                id={`wishlist-printing-${card.id}`}
-              />
+              {card ? (
+                <PrintingPicker
+                  printings={card.printings}
+                  value={printingId}
+                  onChange={setPrintingId}
+                  id={`wishlist-printing-${card.id}`}
+                />
+              ) : (
+                <>
+                  <p className="muted">{product.name}</p>
+                  {product.anyLanguageOption && (
+                    <button
+                      type="button"
+                      className={`toggle-row${anyLanguage ? " toggle-row--active" : ""}`}
+                      aria-pressed={anyLanguage}
+                      onClick={() => setAnyLanguage((value) => !value)}
+                    >
+                      <span className="toggle-row__box">
+                        {anyLanguage && <CheckIcon size={14} />}
+                      </span>
+                      <span className="toggle-row__label">
+                        {t("wishlists.anyLanguage")}
+                      </span>
+                    </button>
+                  )}
+                </>
+              )}
 
               <StatusView loading={loading} error={error} onRetry={reload} />
 

@@ -6,6 +6,7 @@ import { CollectionValueCard } from "../components/CollectionValueCard";
 import {
   ArrowLeftRightIcon,
   ChevronIcon,
+  HandIcon,
   HeartIcon,
   LayersIcon,
   LockIcon,
@@ -47,6 +48,17 @@ function CollectionContent() {
         </span>
         <div className="list-row__body">
           <p className="list-row__title">{t("collection.sellListAction")}</p>
+        </div>
+        <span className="chevron">
+          <ChevronIcon size={18} />
+        </span>
+      </Link>
+      <Link to="/collection/loans" className="list-row list-row--link">
+        <span className="list-row__icon" style={{ background: "var(--chip)" }}>
+          <HandIcon size={20} style={{ color: "var(--primary)" }} />
+        </span>
+        <div className="list-row__body">
+          <p className="list-row__title">{t("collection.loansAction")}</p>
         </div>
         <span className="chevron">
           <ChevronIcon size={18} />

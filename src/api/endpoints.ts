@@ -232,6 +232,21 @@ export const endpoints = {
     /** Recalcul de la valeur du booster (POST). */
     boosterValue: (boosterId: string) => `/collection/boosters/${boosterId}/value`,
   },
+  /** Prêts suivis des cartes et des produits, et demandes d'emprunt. */
+  loans: {
+    list: "/loans",
+    detail: (loanId: string) => `/loans/${encodeURIComponent(loanId)}`,
+    returnLoan: (loanId: string) => `/loans/${encodeURIComponent(loanId)}/return`,
+    remind: (loanId: string) => `/loans/${encodeURIComponent(loanId)}/remind`,
+    /** Rendre un exemplaire désigné par lui-même. */
+    returnEntry: "/loans/return",
+    /** Amis et membres de groupes à qui prêter (`?q=`, `?playGroupId=`). */
+    borrowers: "/loans/borrowers",
+    requests: "/loan-requests",
+    request: (requestId: string) => `/loan-requests/${encodeURIComponent(requestId)}`,
+  },
+  /** Qui possède une carte ou un produit parmi ses amis et groupes. */
+  socialOwnership: "/social-ownership",
   gameMatches: {
     /** Parties de l'utilisateur connecté (lecture) et enregistrement (écriture). */
     list: "/game-matches",

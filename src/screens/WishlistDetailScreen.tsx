@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   addWishlistItem,
@@ -11,7 +11,7 @@ import {
 } from "../api/wishlists";
 import type { TradeCard, WishlistItem, WishlistVisibility } from "../api/types";
 import { BackHeader } from "../components/BackHeader";
-import { PlusIcon, TrashIcon } from "../components/icons";
+import { PlusIcon, TrashIcon, UsersIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { WishlistCardPickerSheet } from "../components/WishlistCardPickerSheet";
 import { useApi } from "../hooks/useApi";
@@ -87,12 +87,33 @@ function WishlistItemRow({
           <span className="list-row__thumb" />
         )}
         <div className="list-row__body">
-          <p className="list-row__title">{item.name}</p>
+          <p className="list-row__title">
+            {item.itemType !== "product" && item.gameSlug && item.cardId ? (
+              <Link to={`/games/${item.gameSlug}/cards/${item.cardId}`}>{item.name}</Link>
+            ) : (
+              item.name
+            )}
+          </p>
           <p className="list-row__sub">
-            {item.setCode} {item.collectorNumber}
+            {item.itemType === "product"
+              ? [
+                  t("wishlists.product"),
+                  item.anyLanguage ? t("wishlists.anyLanguage") : item.language,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : `${item.setCode ?? ""} ${item.collectorNumber ?? ""}`.trim()}
             {typeof item.ownedQuantity === "number" &&
               ` · ${t("wishlists.owned", { count: item.ownedQuantity })}`}
           </p>
+          {item.circle && item.circle.owners > 0 && (
+            <p className="list-row__sub">
+              <UsersIcon size={12} />{" "}
+              {t("wishlists.circleOwners", { count: item.circle.owners })}
+              {item.circle.available > 0 &&
+                ` · ${t("wishlists.circleAvailable", { count: item.circle.available })}`}
+            </p>
+          )}
           {(item.foil || item.printingName) && (
             <div className="copy-badges">
               {item.foil && (
@@ -151,7 +172,11 @@ export function WishlistDetailScreen() {
   const { wishlistId = "" } = useParams();
 
   const detail = useApi(() => getWishlist(wishlistId), [wishlistId]);
-  const items = useApi(() => listWishlistItems(wishlistId), [wishlistId]);
+  const [kind, setKind] = useState<"all" | "card" | "product">("all");
+  const items = useApi(
+    () => listWishlistItems(wishlistId, 1, kind === "all" ? undefined : kind),
+    [wishlistId, kind],
+  );
   const [deleting, setDeleting] = useState(false);
   const [picking, setPicking] = useState(false);
   const [addingCardId, setAddingCardId] = useState<string | null>(null);
@@ -159,7 +184,15 @@ export function WishlistDetailScreen() {
 
   const wishlist = detail.data?.wishlist;
   const canEdit = detail.data?.canEdit ?? false;
-  const addedCardIds = new Set((items.data?.items ?? []).map((item) => item.cardId));
+  // Les cartes déjà là se lisent hors filtre : sous « Produits », la liste
+  // affichée n'en contient aucune.
+  const listedCards = useApi(
+    () => (picking ? listWishlistItems(wishlistId, 1, "card") : Promise.resolve(null)),
+    [wishlistId, picking],
+  );
+  const addedCardIds = new Set(
+    (listedCards.data?.items ?? []).map((item) => item.cardId),
+  );
 
   function handleDelete() {
     if (deleting) return;
@@ -189,7 +222,10 @@ export function WishlistDetailScreen() {
       type: card.type,
       quantity: 1,
     })
-      .then(() => items.reload())
+      .then(() => {
+        items.reload();
+        listedCards.reload();
+      })
       .catch((err: unknown) => {
         setAddError(err instanceof Error ? err.message : t("common.error"));
       })
@@ -237,6 +273,21 @@ export function WishlistDetailScreen() {
             </button>
           )}
           {addError && <p className="form-error">{addError}</p>}
+
+          {/* Une liste mêle cartes et produits : le filtre sépare les deux. */}
+          <div className="segmented" role="group" aria-label={t("wishlists.kind.label")} style={{ marginTop: 10 }}>
+            {(["all", "card", "product"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`segmented__item${kind === value ? " segmented__item--active" : ""}`}
+                aria-pressed={kind === value}
+                onClick={() => setKind(value)}
+              >
+                {t(`wishlists.kind.${value}`)}
+              </button>
+            ))}
+          </div>
 
           <StatusView
             loading={items.loading}
