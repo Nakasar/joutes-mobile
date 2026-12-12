@@ -13228,3 +13228,8 @@ a.settings-row:active,
   font-size: 0.8rem;
   text-align: center;
 }
+
+/* Le spécial d'une arme peut tenir sur plusieurs lignes. */
+.sheet-table__row .muted {
+  white-space: pre-wrap;
+}

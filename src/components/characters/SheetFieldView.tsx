@@ -250,7 +250,8 @@ function SkillsField({ field, computed, values }: FieldViewProps & { field: Fiel
     <div>
       <Label field={field} />
       <ul className="sheet-skills">
-        {skillRows(field, value).map((row) => {
+        {/* Par ordre alphabétique, comme sur le site. */}
+        {[...skillRows(field, value)].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true })).map((row) => {
           const result = computed.skill(field.key, row.key);
           return (
             <li key={row.key} className="sheet-skills__row">
