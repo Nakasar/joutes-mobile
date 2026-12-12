@@ -101,6 +101,8 @@ function DecksContent() {
 
       <p className="screen-subtitle" style={{ marginBottom: 14 }}>
         <Link to="/decks/library">{t("decks.library.link")}</Link>
+        {" · "}
+        <Link to="/library">{t("library.entry")}</Link>
       </p>
 
       {decks.map((deck) => (
