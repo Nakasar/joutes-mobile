@@ -60,6 +60,13 @@ export function LibraryScreen() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  // En changeant de vue, on repart de la première page : sans quoi la page en
+  // cours serait ajoutée une seconde fois à la liste au retour sur « Ressources ».
+  useEffect(() => {
+    setPage(1);
+    setResources([]);
+  }, [view]);
+
   const requestId = useRef(0);
   useEffect(() => {
     if (view !== "resources") return;
@@ -209,7 +216,7 @@ export function LibraryScreen() {
                 <p className="list-row__sub">
                   {[
                     collection.owner ? t("library.by", { name: collection.owner.name }) : null,
-                    t("library.items", { count: collection.items.length }),
+                    t("library.items", { count: collection.itemCount ?? collection.items.length }),
                     t("library.followers", { count: collection.followers }),
                   ]
                     .filter(Boolean)

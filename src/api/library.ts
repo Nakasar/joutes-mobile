@@ -35,7 +35,8 @@ export interface AuthorRef {
 export interface ResourceFile {
   id: string;
   name: string;
-  url: string;
+  /** Montrée à l'auteur seulement : les autres passent par `libraryFileUrl`. */
+  url?: string;
   size: number;
   kind: "pdf" | "image" | "zip";
   label?: string;
@@ -106,7 +107,9 @@ export interface LibraryCollection {
   description?: string;
   owner?: AuthorRef;
   followers: number;
+  /** Les entrées brutes, au propriétaire seulement ; `itemCount` pour tous. */
   items: unknown[];
+  itemCount?: number;
   entries?: CollectionEntry[];
 }
 
@@ -123,30 +126,57 @@ export function searchLibrary(params: SearchLibraryParams): Promise<ResourcePage
   return api.get<ResourcePage>(endpoints.library.resources, { ...params });
 }
 
-export function getLibraryResource(resourceId: string): Promise<{
+/** La clé `k` d'un lien de partage « par lien », ajoutée à l'adresse si on l'a. */
+function withKey(path: string, shareKey?: string): string {
+  return shareKey ? `${path}?k=${encodeURIComponent(shareKey)}` : path;
+}
+
+export function getLibraryResource(
+  resourceId: string,
+  shareKey?: string,
+): Promise<{
   resource: LibraryResource;
   favorite: boolean;
   isAuthor: boolean;
 }> {
-  return api.get(endpoints.library.resource(resourceId));
+  return api.get(endpoints.library.resource(resourceId), shareKey ? { k: shareKey } : undefined);
 }
 
-export function setLibraryFavorite(resourceId: string, favorite: boolean): Promise<{ favorite: boolean; count: number }> {
+export function setLibraryFavorite(
+  resourceId: string,
+  favorite: boolean,
+  shareKey?: string,
+): Promise<{ favorite: boolean; count: number }> {
   return favorite
-    ? api.put(endpoints.library.favorite(resourceId))
+    ? api.put(withKey(endpoints.library.favorite(resourceId), shareKey))
     : api.delete(endpoints.library.favorite(resourceId));
 }
 
-export function listLibraryReviews(resourceId: string): Promise<{ reviews: LibraryReview[]; total: number }> {
-  return api.get(endpoints.library.reviews(resourceId));
+export function listLibraryReviews(resourceId: string, shareKey?: string): Promise<{ reviews: LibraryReview[]; total: number }> {
+  return api.get(endpoints.library.reviews(resourceId), shareKey ? { k: shareKey } : undefined);
+}
+
+/**
+ * L'adresse d'un fichier, demandée au site au moment de l'ouvrir : il vérifie
+ * l'accès (groupe, lien, fichier meneur) et compte le téléchargement.
+ */
+export async function libraryFileUrl(resourceId: string, fileId: string, shareKey?: string): Promise<string> {
+  const { url } = await api.get<{ url: string }>(endpoints.library.file(resourceId, fileId), {
+    format: "json",
+    ...(shareKey ? { k: shareKey } : {}),
+  });
+  return url;
 }
 
 export function listLibraryCollections(q?: string): Promise<{ collections: LibraryCollection[]; total: number }> {
   return api.get(endpoints.library.collections, q ? { q } : undefined);
 }
 
-export function getLibraryCollection(collectionId: string): Promise<{ collection: LibraryCollection; following: boolean }> {
-  return api.get(endpoints.library.collection(collectionId));
+export function getLibraryCollection(
+  collectionId: string,
+  shareKey?: string,
+): Promise<{ collection: LibraryCollection; following: boolean }> {
+  return api.get(endpoints.library.collection(collectionId), shareKey ? { k: shareKey } : undefined);
 }
 
 export function averageRating(stats: LibraryResource["stats"]): number | undefined {

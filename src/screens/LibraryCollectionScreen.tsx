@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getLibraryCollection } from "../api/library";
 import { BackHeader } from "../components/BackHeader";
@@ -11,7 +11,9 @@ import { useApi } from "../hooks/useApi";
 export function LibraryCollectionScreen() {
   const { t } = useTranslation();
   const { collectionId = "" } = useParams();
-  const { data, loading, error, reload } = useApi(() => getLibraryCollection(collectionId), [collectionId]);
+  // Une collection « par lien » s'ouvre avec la clé de son adresse de partage.
+  const shareKey = useSearchParams()[0].get("k") ?? undefined;
+  const { data, loading, error, reload } = useApi(() => getLibraryCollection(collectionId, shareKey), [collectionId, shareKey]);
   const collection = data?.collection;
 
   return (

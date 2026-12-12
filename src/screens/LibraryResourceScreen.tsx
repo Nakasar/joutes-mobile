@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   averageRating,
   getLibraryResource,
+  libraryFileUrl,
   listLibraryReviews,
   setLibraryFavorite,
   splitGmBlocks,
@@ -38,9 +39,11 @@ function formatBytes(bytes: number): string {
 export function LibraryResourceScreen() {
   const { t } = useTranslation();
   const { resourceId = "" } = useParams();
+  // Une ressource « par lien » s'ouvre avec la clé de son adresse de partage.
+  const shareKey = useSearchParams()[0].get("k") ?? undefined;
   const { user } = useAuth();
-  const { data, loading, error, reload } = useApi(() => getLibraryResource(resourceId), [resourceId]);
-  const reviews = useApi(() => listLibraryReviews(resourceId), [resourceId]);
+  const { data, loading, error, reload } = useApi(() => getLibraryResource(resourceId, shareKey), [resourceId, shareKey]);
+  const reviews = useApi(() => listLibraryReviews(resourceId, shareKey), [resourceId, shareKey]);
   const [favorite, setFavorite] = useState(false);
   const [favorites, setFavorites] = useState(0);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -78,7 +81,7 @@ export function LibraryResourceScreen() {
     const next = !favorite;
     setFavorite(next);
     try {
-      const result = await setLibraryFavorite(resource.id, next);
+      const result = await setLibraryFavorite(resource.id, next, shareKey);
       setFavorites(result.count);
     } catch {
       setFavorite(!next);
@@ -156,11 +159,11 @@ export function LibraryResourceScreen() {
           <section style={{ marginBottom: 16 }}>
             <p className="section-label">{t("library.files")}</p>
             {playerFiles.map((file) => (
-              <FileRow key={file.id} file={file} />
+              <FileRow key={file.id} resourceId={resource.id} shareKey={shareKey} file={file} />
             ))}
             {gmFiles.length > 0 &&
               (showGmFiles ? (
-                gmFiles.map((file) => <FileRow key={file.id} file={file} gm />)
+                gmFiles.map((file) => <FileRow key={file.id} resourceId={resource.id} shareKey={shareKey} file={file} gm />)
               ) : (
                 <button className="btn btn--outline btn--block" onClick={() => setShowGmFiles(true)}>
                   <EyeIcon size={16} /> {t("library.gmFiles", { count: gmFiles.length })}
@@ -230,11 +233,39 @@ export function LibraryResourceScreen() {
   );
 }
 
-function FileRow({ file, gm = false }: { file: ResourceFile; gm?: boolean }) {
+function FileRow({
+  resourceId,
+  shareKey,
+  file,
+  gm = false,
+}: {
+  resourceId: string;
+  shareKey?: string;
+  file: ResourceFile;
+  gm?: boolean;
+}) {
   const { t } = useTranslation();
-  if (!isSafeUrl(file.url)) return null;
+  const [busy, setBusy] = useState(false);
+  // L'adresse se demande au site au moment d'ouvrir : il vérifie l'accès et compte le téléchargement.
+  const open = async () => {
+    setBusy(true);
+    try {
+      const url = await libraryFileUrl(resourceId, file.id, shareKey);
+      if (isSafeUrl(url)) window.open(url, "_blank", "noopener,noreferrer");
+    } catch {
+      // Fichier retiré ou plus accessible : rien à ouvrir.
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <a href={file.url} target="_blank" rel="noopener noreferrer" className="list-row list-row--link">
+    <button
+      type="button"
+      className="list-row list-row--link"
+      onClick={() => void open()}
+      disabled={busy}
+      style={{ width: "100%", textAlign: "left", border: "none", font: "inherit" }}
+    >
       <span className="list-row__icon" style={{ background: "var(--chip)" }}>
         <DownloadIcon size={20} style={{ color: "var(--primary)" }} />
       </span>
@@ -244,6 +275,6 @@ function FileRow({ file, gm = false }: { file: ResourceFile; gm?: boolean }) {
           {[formatBytes(file.size), gm ? t("library.gmFile") : null].filter(Boolean).join(" · ")}
         </p>
       </div>
-    </a>
+    </button>
   );
 }
