@@ -13,12 +13,14 @@ import { useSearchParam, useSearchParamState } from "../hooks/useSearchParamStat
 import { config } from "../config";
 import { computeSheet, fieldsShownIn, type ComputedSheet, type SheetValues } from "../sheets/compute";
 import type { SheetOp } from "../sheets/ops";
-import type { SheetField } from "../sheets/template";
+import { embeddedKeys, templateFields, type SheetField } from "../sheets/template";
 
 type Mode = "session" | "sheet";
 
 /** Un texte d'une ligne (nom, espèce) tient dans une demi-largeur. */
 function isNarrow(field: SheetField): boolean {
+  // Une caractéristique qui porte ses compétences ou ses champs prend toute la largeur.
+  if (field.type === "stat" && ((field.with?.length ?? 0) > 0 || (field.extras?.length ?? 0) > 0)) return false;
   return NARROW_TYPES.includes(field.type) || (field.type === "text" && !field.multiline);
 }
 
@@ -50,7 +52,7 @@ function FieldGrid({
 }
 
 /** Ordre du mode séance : ce qu'on touche le plus en premier. */
-const SESSION_ORDER: SheetField["type"][] = ["gauge", "dots", "track", "stat", "number", "checkbox", "percent", "select", "dice", "cards", "skills", "table", "text", "image", "file"];
+const SESSION_ORDER: SheetField["type"][] = ["gauge", "dots", "track", "zones", "stat", "number", "checkbox", "percent", "select", "dice", "cards", "skills", "table", "text", "image", "file", "note"];
 
 function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
   const { t } = useTranslation();
@@ -87,6 +89,7 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
     (extra) => !extra.section || !body.tabs.some((item) => item.sections.some((section) => section.key === extra.section)),
   );
 
+  const embedded = useMemo(() => embeddedKeys(templateFields(body)), [body]);
   const sessionFields = useMemo(
     () => [...fieldsShownIn(body, "session", character.extraFields)].sort((a, b) => SESSION_ORDER.indexOf(a.type) - SESSION_ORDER.indexOf(b.type)),
     [body, character.extraFields],
@@ -133,8 +136,8 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
               ...character.extraFields.filter((extra) => extra.section === section.key).map((extra) => extra.field),
             ]
               .filter((field) => !field.private || access.isOwner)
-              // Une liste rangée dans les blocs des caractéristiques ne s'affiche pas seule.
-              .filter((field) => !(field.type === "skills" && field.look === "nested"));
+              // Ce qui est rangé dans le bloc d'une caractéristique ne s'affiche pas seul.
+              .filter((field) => !embedded.has(field.key));
             if (fields.length === 0) return null;
             return (
               <section key={section.key} className="card sheet-section">

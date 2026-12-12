@@ -30,6 +30,8 @@ export const FIELD_TYPES = [
   "cards",
   "image",
   "file",
+  "zones",
+  "note",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 
@@ -41,27 +43,32 @@ export type ColumnType = (typeof COLUMN_TYPES)[number];
 export const FIELD_SHOW = ["session", "table"] as const;
 export type FieldShow = (typeof FIELD_SHOW)[number];
 
-export const SKILL_MODES = ["bonus", "pool", "percent"] as const;
+/** `rank` : le rang seul, sans total (L'Anneau Unique, L5A, Te Deum). */
+export const SKILL_MODES = ["bonus", "pool", "percent", "rank"] as const;
 export type SkillMode = (typeof SKILL_MODES)[number];
 
 export const FIELD_COLORS = ["green", "red", "amber", "violet", "cyan", "slate"] as const;
 export type FieldColor = (typeof FIELD_COLORS)[number];
 
 /** Les habillages des fiches : celui de Joutes, ou celui d'un jeu (modèles officiels). */
-export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu"] as const;
+export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r"] as const;
 export type SheetTheme = (typeof SHEET_THEMES)[number];
 
 /** Le style des titres de section, pour les modèles de joueurs. */
-export const HEADING_STYLES = ["plain", "band", "rule", "frame"] as const;
+/** `side` : le titre dans la marge, à la verticale, entre crochets (L5A). */
+export const HEADING_STYLES = ["plain", "band", "rule", "frame", "side"] as const;
 export type HeadingStyle = (typeof HEADING_STYLES)[number];
 
 /** Présentations possibles, par type de champ (la première est celle par défaut). */
 export const FIELD_LOOKS = {
-  stat: ["card", "medallion", "block"],
+  number: ["plain", "diamond", "ring"],
+  select: ["menu", "checks"],
+  stat: ["card", "medallion", "block", "diamond", "ring", "band"],
   percent: ["card", "triple"],
-  gauge: ["bar", "threshold", "track"],
+  gauge: ["bar", "threshold", "track", "diamond"],
   dots: ["circle", "diamond"],
   skills: ["list", "table", "nested"],
+  zones: ["silhouette", "list"],
 } as const satisfies Partial<Record<FieldType, readonly string[]>>;
 
 const KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
@@ -108,6 +115,36 @@ const skillRowSchema = z
     base: z.number().int().min(0).max(100).optional(),
     /** Le groupe de la ligne (compétences de combat, de connaissance…), dans l'ordre où les groupes paraissent. */
     group: z.string().trim().min(1).max(60).optional(),
+    /** Ligne mise en avant (valeur dérivée de la caractéristique, Te Deum). */
+    strong: z.boolean().optional(),
+  })
+  .strict();
+
+/** Ce qu'un groupe de compétences affiche en plus de ses lignes : une phrase et ses approches (L5A). */
+const skillGroupSchema = z
+  .object({
+    /** Le nom du groupe, tel que les lignes le portent (`row.group`). */
+    group: z.string().trim().min(1).max(60),
+    hint: z.string().trim().max(120).optional(),
+    /** Les approches, chacune liée à une caractéristique dont la valeur s'affiche à côté. */
+    approaches: z
+      .array(z.object({ label: labelSchema, stat: keySchema }).strict())
+      .max(8)
+      .optional(),
+  })
+  .strict();
+
+/** Une zone de localisation (Te Deum : « 13-17. Corps », malus d'Endurance −2). */
+const zoneSchema = z
+  .object({
+    key: keySchema,
+    label: labelSchema,
+    /** La plage du dé qui désigne la zone (« 13-17 »). */
+    range: z.string().trim().max(12).optional(),
+    /** Le modificateur de la zone, lu par la formule du champ (`@mod`). */
+    mod: z.number().int().min(-20).max(20).optional(),
+    /** Zone large (deux colonnes de la silhouette : tête, corps). */
+    wide: z.boolean().optional(),
   })
   .strict();
 
@@ -130,6 +167,7 @@ export const fieldSchema = z.discriminatedUnion("type", [
     .object({
       ...fieldBase,
       type: z.literal("number"),
+      look: z.enum(FIELD_LOOKS.number).optional(),
       min: z.number().finite().optional(),
       max: z.number().finite().optional(),
       default: z.number().finite().optional(),
@@ -146,6 +184,8 @@ export const fieldSchema = z.discriminatedUnion("type", [
       type: z.literal("select"),
       options: z.array(optionSchema).min(1).max(80),
       multiple: z.boolean().optional(),
+      /** `checks` : toutes les options en cases à cocher (la Providence de Te Deum). */
+      look: z.enum(FIELD_LOOKS.select).optional(),
     })
     .strict(),
   z.object({ ...fieldBase, type: z.literal("checkbox") }).strict(),
@@ -159,8 +199,15 @@ export const fieldSchema = z.discriminatedUnion("type", [
       /** Le modificateur, en formule ; sans elle, la caractéristique n'en a pas. */
       mod: formulaSchema.optional(),
       look: z.enum(FIELD_LOOKS.stat).optional(),
-      /** Listes de compétences dont les lignes liées à cette caractéristique s'affichent dans son bloc (présentation « block »). */
+      /** Listes de compétences dont les lignes liées à cette caractéristique s'affichent dans son bloc (« block », « diamond », « band »). */
       with: z.array(keySchema).max(4).optional(),
+      /** Libellé du modificateur (« Seuil de réussite »). */
+      modLabel: z.string().trim().min(1).max(40).optional(),
+      /** Couleur et signe (un kanji, une lettre) de la présentation « ring ». */
+      color: z.enum(FIELD_COLORS).optional(),
+      glyph: z.string().trim().min(1).max(3).optional(),
+      /** Champs affichés dans le bandeau de la caractéristique (dé, dé négatif, expérience), et plus ailleurs. */
+      extras: z.array(keySchema).max(6).optional(),
     })
     .strict(),
   z
@@ -214,7 +261,7 @@ export const fieldSchema = z.discriminatedUnion("type", [
       mode: z.enum(SKILL_MODES),
       rows: z.array(skillRowSchema).min(1).max(80),
       /** Rang maximal (mode bonus et réserve) ; affiché en points jusqu'à 5. */
-      rankMax: z.number().int().min(1).max(10).optional(),
+      rankMax: z.number().int().min(1).max(20).optional(),
       /**
        * Total d'une ligne (mode bonus), avec `@rank`, `@stat` et `@stat.mod`
        * pour la ligne ; les autres clés de la fiche restent lisibles.
@@ -228,11 +275,31 @@ export const fieldSchema = z.discriminatedUnion("type", [
       look: z.enum(FIELD_LOOKS.skills).optional(),
       /** Libellé commun des lignes dans le bloc d'une caractéristique (« Sauvegarde »). */
       nestedLabel: labelSchema.optional(),
+      /** Libellé de la case de chaque ligne (« Favorite ») ; sans lui, c'est une réussite à noter. */
+      marksLabel: z.string().trim().min(1).max(40).optional(),
+      /** Phrase et approches par groupe. */
+      groups: z.array(skillGroupSchema).max(12).optional(),
     })
     .strict(),
   z.object({ ...fieldBase, type: z.literal("cards"), tags: z.array(optionSchema).max(30).optional() }).strict(),
   z.object({ ...fieldBase, type: z.literal("image") }).strict(),
   z.object({ ...fieldBase, type: z.literal("file") }).strict(),
+  z
+    .object({
+      ...fieldBase,
+      type: z.literal("zones"),
+      zones: z.array(zoneSchema).min(1).max(20),
+      /**
+       * Une valeur calculée par zone (Te Deum : « Touché »), avec `@protection`
+       * (l'armure saisie dans la zone) et `@mod` (celui de la zone).
+       */
+      hit: formulaSchema.optional(),
+      hitLabel: z.string().trim().min(1).max(40).optional(),
+      look: z.enum(FIELD_LOOKS.zones).optional(),
+    })
+    .strict(),
+  /** Un texte fixe du modèle (règle à garder sous les yeux) : rien ne se saisit. */
+  z.object({ ...fieldBase, type: z.literal("note"), text: z.string().trim().min(1).max(2000) }).strict(),
 ]);
 
 export type SheetField = z.infer<typeof fieldSchema>;
@@ -245,6 +312,10 @@ export const sectionSchema = z
     columns: z.number().int().min(1).max(4).optional(),
     /** La colonne de page de l'onglet où la section se range (1 à 3) ; 0 : toute la largeur. */
     column: z.number().int().min(0).max(3).optional(),
+    /** Commence une nouvelle bande de colonnes : sur téléphone, les sections d'avant passent d'abord. */
+    band: z.boolean().optional(),
+    /** `pentagon` : les cinq premières caractéristiques de la section en pentagone (les anneaux de L5A). */
+    arrange: z.enum(["grid", "pentagon"]).optional(),
     fields: z.array(fieldSchema).max(80),
   })
   .strict();
@@ -303,6 +374,19 @@ export const templateBodySchema = z
   .strict();
 export type TemplateBody = z.infer<typeof templateBodySchema>;
 
+/**
+ * Les champs qui s'affichent dans un autre : listes de compétences rangées
+ * dans les caractéristiques (`nested`), champs d'un bandeau (`extras`).
+ */
+export function embeddedKeys(fields: SheetField[]): Set<string> {
+  const keys = new Set<string>();
+  for (const field of fields) {
+    if (field.type === "skills" && field.look === "nested") keys.add(field.key);
+    if (field.type === "stat") for (const key of field.extras ?? []) keys.add(key);
+  }
+  return keys;
+}
+
 /** Toutes les clés de champ d'un modèle, dans l'ordre. */
 export function templateFields(body: Pick<TemplateBody, "tabs">): SheetField[] {
   return body.tabs.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
@@ -323,6 +407,8 @@ export function fieldParts(field: SheetField): string[] {
       return field.columns.map((column) => column.key);
     case "skills":
       return field.rows.map((row) => row.key);
+    case "zones":
+      return field.zones.map((zone) => zone.key);
     default:
       return [];
   }
@@ -339,6 +425,7 @@ function fieldFormulas(field: SheetField): { at: string; source: string }[] {
   if (field.type === "dots" && typeof field.count === "string") found.push({ at: `${field.key}.max`, source: field.count });
   if (field.type === "dice" && field.formula) found.push({ at: field.key, source: field.formula });
   if (field.type === "skills" && field.total) found.push({ at: `${field.key}.*`, source: field.total });
+  if (field.type === "zones" && field.hit) found.push({ at: `${field.key}.*`, source: field.hit });
   return found;
 }
 
@@ -396,6 +483,17 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
         if (seen.has(row.key)) issues.push({ path: `${field.key}.${row.key}`, message: `Ligne « ${row.key} » en double` });
         seen.add(row.key);
       }
+      const groups = new Set(field.rows.map((row) => row.group).filter(Boolean));
+      for (const info of field.groups ?? []) {
+        if (!groups.has(info.group)) issues.push({ path: `${field.key}.groups`, message: `Aucune ligne n'est du groupe « ${info.group} »` });
+      }
+    }
+    if (field.type === "zones") {
+      const seen = new Set<string>();
+      for (const zone of field.zones) {
+        if (seen.has(zone.key)) issues.push({ path: `${field.key}.${zone.key}`, message: `Zone « ${zone.key} » en double` });
+        seen.add(zone.key);
+      }
     }
     if ((field.type === "number" || field.type === "stat" || field.type === "track") && field.min !== undefined && field.max !== undefined && field.min > field.max) {
       issues.push({ path: field.key, message: "Le minimum dépasse le maximum" });
@@ -408,6 +506,18 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
       for (const key of field.with ?? []) {
         if (byKey.get(key)?.type !== "skills") issues.push({ path: `${field.key}.with`, message: `« ${key} » n'est pas une liste de compétences` });
         else nestedIn.add(key);
+      }
+      for (const key of field.extras ?? []) {
+        const extra = byKey.get(key);
+        if (!extra) issues.push({ path: `${field.key}.extras`, message: `Champ « ${key} » introuvable` });
+        else if (["skills", "table", "zones", "cards", "stat"].includes(extra.type)) issues.push({ path: `${field.key}.extras`, message: `« ${key} » ne tient pas dans un bandeau` });
+      }
+    }
+    if (field.type === "skills") {
+      for (const info of field.groups ?? []) {
+        for (const approach of info.approaches ?? []) {
+          if (!byKey.has(approach.stat)) issues.push({ path: `${field.key}.groups`, message: `Caractéristique « ${approach.stat} » introuvable` });
+        }
       }
     }
     if (field.type !== "table") continue;
@@ -464,6 +574,10 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
       const deps: string[] = [];
       for (const ref of refs) {
         const [key, part] = ref.split(".");
+        if (field.type === "zones" && (key === "protection" || key === "mod")) {
+          if (part) issues.push({ path: at, message: `@${key} n'a pas de partie` });
+          continue;
+        }
         if (field.type === "skills" && (key === "rank" || key === "stat")) {
           if (key === "rank" && part) issues.push({ path: at, message: "@rank n'a pas de partie" });
           if (key === "stat" && part && part !== "mod") issues.push({ path: at, message: "@stat n'a que .mod" });

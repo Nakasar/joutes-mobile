@@ -12,6 +12,7 @@ import {
   type SkillRowValue,
   type SkillsValue,
   type TableRow,
+  type ZonesValue,
 } from "../../sheets/compute";
 import { formulaNumber } from "../../sheets/formula";
 import type { SheetOp } from "../../sheets/ops";
@@ -197,13 +198,15 @@ function SkillLine({ skills, row, label, result }: { skills: FieldOf<"skills">; 
           ))}
         </span>
       )}
-      <span className="sheet-skills__name">{label}</span>
+      <span className={`sheet-skills__name${skills.rows.some((item) => item.key === row.key && item.strong) ? " sheet-skills__name--strong" : ""}`}>{label}</span>
       {skills.mode === "percent" ? (
         <span className="sheet-skills__total">
           {result.rank} <span className="muted">· {result.half} · {result.fifth}</span>
         </span>
       ) : result.pool ? (
         <PoolDice pool={result.pool} />
+      ) : skills.mode === "rank" ? (
+        <span className="sheet-skills__total">{result.rank}</span>
       ) : (
         <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
       )}
@@ -226,12 +229,23 @@ function PoolDice({ pool }: { pool: { proficiency: number; ability: number } }) 
 
 function StatField(props: FieldViewProps & { field: FieldOf<"stat"> }) {
   const { field, computed, values } = props;
-  if (field.look !== "block" || !field.with?.length) return <StatBox {...props} />;
-  // Bloc (D&D) : la caractéristique, puis sa sauvegarde et ses compétences.
-  const nested = field.with.map((key) => computed.fields.get(key)).filter((item): item is FieldOf<"skills"> => item?.type === "skills");
+  const extras = (field.extras ?? []).map((key) => computed.fields.get(key)).filter((item): item is SheetField => Boolean(item));
+  if (!field.with?.length && !extras.length) return <StatBox {...props} />;
+  // Bloc (D&D, L'Anneau Unique, Te Deum) : la caractéristique, ses champs, puis ses compétences.
+  const nested = (field.with ?? []).map((key) => computed.fields.get(key)).filter((item): item is FieldOf<"skills"> => item?.type === "skills");
   return (
     <div className="sheet-stat-block">
       <StatBox {...props} />
+      {extras.length > 0 && (
+        <dl className="sheet-stat-extras">
+          {extras.map((extra) => (
+            <div key={extra.key}>
+              <dt>{extra.label}</dt>
+              <dd>{displayValue(computed, extra, values) || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <ul className="sheet-skills">
         {nested.flatMap((skills) =>
           skillRows(skills, values[skills.key])
@@ -245,6 +259,24 @@ function StatField(props: FieldViewProps & { field: FieldOf<"stat"> }) {
 
 function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field: FieldOf<"stat"> }) {
   const { value, mod } = computed.stat(field.key);
+  if (field.modLabel && mod !== null) {
+    // L'Anneau Unique : la valeur se règle, le seuil de réussite se lit dessous.
+    return (
+      <div className="sheet-stat">
+        <span className="sheet-stat__label">{field.label}</span>
+        {editable ? (
+          <Stepper label={field.label} onStep={(by) => onOps([{ op: "inc", key: field.key, by }])}>
+            <span className="sheet-stat__main">{value}</span>
+          </Stepper>
+        ) : (
+          <span className="sheet-stat__main">{value}</span>
+        )}
+        <span className="sheet-stat__sub">
+          {field.modLabel} {mod}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="sheet-stat">
       <span className="sheet-stat__label">{field.label}</span>
@@ -323,13 +355,14 @@ function SkillsField({ field, computed, values, editable, onOps }: FieldViewProp
       {groupSkillRows(skillRows(field, value), i18n.language).map(({ group, rows }) => (
         <div key={group ?? "_"} className="sheet-skills__group">
           {group && <h3 className="sheet-skills__group-title">{group}</h3>}
+          <SkillGroupInfo field={field} group={group} computed={computed} />
           <ul className="sheet-skills">
             {rows.map((row) =>
               field.marks ? (
                 <div key={row.key} className="sheet-skills__marked">
                   <input
                     type="checkbox"
-                    aria-label={t("characters.skillMark", { skill: row.label })}
+                    aria-label={field.marksLabel ? `${field.marksLabel} : ${row.label}` : t("characters.skillMark", { skill: row.label })}
                     checked={marked.has(row.key)}
                     disabled={!editable}
                     onChange={() => toggle(row.key)}
@@ -343,6 +376,82 @@ function SkillsField({ field, computed, values, editable, onOps }: FieldViewProp
           </ul>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** L5A : la phrase de la famille de compétences et ses approches, avec la valeur de leur anneau. */
+function SkillGroupInfo({ field, group, computed }: { field: FieldOf<"skills">; group: string | null | undefined; computed: ComputedSheet }) {
+  const info = group ? field.groups?.find((item) => item.group === group) : undefined;
+  if (!info?.hint && !info?.approaches?.length) return null;
+  return (
+    <>
+      {info.hint && <p className="sheet-skills__hint muted">{info.hint}</p>}
+      {info.approaches?.length ? (
+        <ul className="sheet-approaches">
+          {info.approaches.map((approach) => {
+            const stat = computed.fields.get(approach.stat);
+            return (
+              <li key={approach.label}>
+                {approach.label}{" "}
+                <span className="sheet-approaches__value" style={{ background: sheetColor(stat?.type === "stat" ? stat.color : undefined, "slate") }}>
+                  {formulaNumber(computed.value(approach.stat))}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
+/** Te Deum : chaque localisation, son armure, sa protection, son Touché et ses blessures. */
+function ZonesField({ field, computed, values }: FieldViewProps & { field: FieldOf<"zones"> }) {
+  const { t } = useTranslation();
+  const stored = (values[field.key] as ZonesValue | undefined) ?? {};
+  return (
+    <div>
+      <Label field={field} />
+      <ul className="sheet-zones">
+        {field.zones.map((zone) => {
+          const value = stored[zone.key] ?? {};
+          const { protection, hit } = computed.zone(field.key, zone.key);
+          return (
+            <li key={zone.key} className="sheet-zones__row">
+              <div className="sheet-zones__head">
+                <span className="sheet-zones__name">
+                  {zone.range && <span className="muted">{zone.range}. </span>}
+                  {zone.label}
+                  {zone.mod ? <span className="muted"> ({zone.mod})</span> : null}
+                </span>
+                {hit !== null && (
+                  <span className="sheet-zones__hit">
+                    {field.hitLabel ?? t("characters.zoneHit")} <strong>{hit}</strong>
+                  </span>
+                )}
+              </div>
+              <div className="sheet-zones__detail muted">
+                {t("characters.zoneArmor")} : {value.armor || "—"} · {t("characters.zoneProtection")} {protection}
+              </div>
+              {value.wounds && (
+                <div className="sheet-zones__detail">
+                  {t("characters.zoneWounds")} : {value.wounds}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function NoteField({ field }: { field: FieldOf<"note"> }) {
+  return (
+    <div className="sheet-note">
+      <strong>{field.label}</strong>
+      <p>{field.text}</p>
     </div>
   );
 }
@@ -503,6 +612,10 @@ export function SheetFieldView(props: FieldViewProps) {
     case "image":
     case "file":
       return <MediaField {...props} field={field} />;
+    case "zones":
+      return <ZonesField {...props} field={field} />;
+    case "note":
+      return <NoteField field={field} />;
     default: {
       const text = displayValue(props.computed, field, props.values);
       return (

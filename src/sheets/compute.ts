@@ -19,6 +19,9 @@ export type SkillRowValue = { key: string; label: string; stat?: string; base?: 
 export type SkillsValue = { ranks: Record<string, number>; extra?: SkillRowValue[]; /** Lignes cochées (réussites à noter pour l'expérience). */ marked?: string[] };
 export type CardValue = { id: string; title: string; tags?: string[]; text?: string; active?: boolean };
 export type FileValue = { url: string; name: string };
+/** Une zone de localisation : l'armure portée (texte), sa protection et les blessures. */
+export type ZoneValue = { armor?: string; protection?: number; wounds?: string };
+export type ZonesValue = Record<string, ZoneValue>;
 
 export type SheetValue =
   | string
@@ -30,6 +33,7 @@ export type SheetValue =
   | SkillsValue
   | CardValue[]
   | FileValue
+  | ZonesValue
   | null;
 
 export type SheetValues = Record<string, SheetValue>;
@@ -63,7 +67,7 @@ export function sheetFields(body: Pick<TemplateBody, "tabs">, extra: ExtraField[
 
 /** Les lignes d'une liste de compétences : celles du modèle, puis celles du joueur. */
 export function skillRows(field: Extract<SheetField, { type: "skills" }>, value: SheetValue | undefined): SkillRowValue[] {
-  const extra = value && typeof value === "object" && !Array.isArray(value) && "ranks" in value ? (value.extra ?? []) : [];
+  const extra = value && typeof value === "object" && !Array.isArray(value) && "ranks" in value ? ((value as SkillsValue).extra ?? []) : [];
   return [...field.rows, ...(field.custom ? extra : [])];
 }
 
@@ -78,6 +82,8 @@ export type ComputedSheet = {
   dots: (key: string) => { checked: number; max: number };
   percent: (key: string) => { value: number; half: number; fifth: number };
   skill: (fieldKey: string, rowKey: string) => SkillResult;
+  /** Une zone de localisation : sa protection et sa valeur calculée (`hit`). */
+  zone: (fieldKey: string, zoneKey: string) => { protection: number; hit: number | null };
   /** La compétence d'une liste dont le libellé est écrit dans une cellule (casse et accents ignorés). */
   skillByLabel: (fieldKey: string, label: string) => (SkillResult & { row: SkillRowValue }) | null;
   /** Le nœud a-t-il été forcé par le joueur ? */
@@ -152,6 +158,7 @@ export function computeSheet(
       return { rank: total, total, half: Math.floor(total / 2), fifth: Math.floor(total / 5) };
     }
     const rank = Number.isNaN(stored) ? 0 : stored;
+    if (field.mode === "rank") return { rank, total: rank };
     const statField = row.stat ? fields.get(row.stat) : undefined;
     const statVal = statField?.type === "stat" ? statValue(statField) : statField ? formulaNumber(resolve([statField.key]) ?? 0) : 0;
     const statModVal = statField?.type === "stat" ? (statMod(statField) ?? statVal) : statVal;
@@ -172,6 +179,24 @@ export function computeSheet(
       });
     });
     return { rank, total: formulaNumber(total) };
+  }
+
+  function zone(fieldKey: string, zoneKey: string): { protection: number; hit: number | null } {
+    const field = fields.get(fieldKey);
+    if (!field || field.type !== "zones") return { protection: 0, hit: null };
+    const spec = field.zones.find((candidate) => candidate.key === zoneKey);
+    const raw = values[fieldKey];
+    const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as ZonesValue)[zoneKey] : undefined;
+    const protection = asNumber(stored?.protection);
+    if (!spec || !field.hit) return { protection, hit: null };
+    const hit = node(`${fieldKey}.${zoneKey}`, () =>
+      run(field.hit!, (path) => {
+        if (path[0] === "protection") return protection;
+        if (path[0] === "mod") return spec.mod ?? 0;
+        return undefined;
+      }),
+    );
+    return { protection, hit: formulaNumber(hit) };
   }
 
   function resolve(path: string[]): FormulaValue | undefined {
@@ -218,6 +243,8 @@ export function computeSheet(
         return part ? skill(key, part).total : null;
       case "cards":
         return Array.isArray(raw) ? raw.length : 0;
+      case "zones":
+        return part ? zone(key, part).hit : null;
       default:
         return undefined;
     }
@@ -254,6 +281,7 @@ export function computeSheet(
       return { value, half: Math.floor(value / 2), fifth: Math.floor(value / 5) };
     },
     skill,
+    zone,
     skillByLabel: (fieldKey, label) => {
       const field = fields.get(fieldKey);
       const wanted = normalizeLabel(label);
@@ -370,6 +398,15 @@ export function displayValue(computed: ComputedSheet, field: SheetField, values:
       return `${Array.isArray(values[field.key]) ? (values[field.key] as unknown[]).length : 0} entrée(s)`;
     case "skills":
       return `${field.rows.length} compétences`;
+    case "zones": {
+      const raw = (values[field.key] ?? {}) as ZonesValue;
+      return field.zones
+        .filter((zone) => raw[zone.key]?.wounds)
+        .map((zone) => `${zone.label} : ${raw[zone.key]!.wounds}`)
+        .join(" ; ");
+    }
+    case "note":
+      return field.text;
     case "file": {
       const raw = values[field.key] as FileValue | undefined;
       return raw?.name ?? "";
