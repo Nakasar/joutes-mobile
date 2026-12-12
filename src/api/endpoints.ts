@@ -379,4 +379,11 @@ export const endpoints = {
     match: (tournamentId: string, matchId: string) =>
       `/tournaments/${tournamentId}/matches/${matchId}`,
   },
+  characters: {
+    /** Mes personnages (`?archived=1`), ou les pré-tirés (`?pregens=1`). */
+    list: "/characters",
+    detail: (characterId: string) => `/characters/${encodeURIComponent(characterId)}`,
+    /** Modèles de fiche proposés à la création. */
+    templates: "/sheet-templates",
+  },
 } as const;

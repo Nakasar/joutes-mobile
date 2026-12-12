@@ -336,7 +336,8 @@
       "master": "Master set",
       "game": "Game set"
     },
-    "loansAction": "I miei prestiti"
+    "loansAction": "I miei prestiti",
+    "charactersAction": "I miei personaggi"
   },
   "products": {
     "scan": {
@@ -2982,6 +2983,34 @@
     "myCopies": "Le mie copie",
     "pdfLocked": "Un PDF non si presta né si vende.",
     "removeLocked": "Fattelo restituire o toglilo dalla vendita prima di rimuoverlo dalla collezione."
+  },
+  "characters": {
+    "title": "I miei personaggi",
+    "all": "Tutti",
+    "empty": "Ancora nessun personaggio. Crea la tua prima scheda!",
+    "new": "Nuovo personaggio",
+    "unnamed": "Senza nome",
+    "play": "Gioca",
+    "session": "Modalità sessione",
+    "sheet": "Scheda",
+    "saving": "Salvataggio…",
+    "saved": "Salvato",
+    "lower": "Abbassa",
+    "raise": "Alza",
+    "addTemp": "+ temporanei",
+    "noSessionFields": "Questo modello non segna alcun campo per la modalità sessione.",
+    "addedFields": "Campi aggiunti",
+    "editOnWeb": "Testi, equipaggiamento e abilità si modificano sul sito.",
+    "openOnWeb": "Apri sul sito",
+    "templateUpdate": "È disponibile una nuova versione del modello (v{{version}}).",
+    "create": {
+      "title": "Nuovo personaggio",
+      "template": "Modello di scheda",
+      "templatePlaceholder": "Scegli un modello",
+      "name": "Nome del personaggio",
+      "hint": "L'importazione di una scheda da una foto o da un PDF si fa sul sito.",
+      "submit": "Crea la scheda"
+    }
   },
   "library": {
     "title": "Biblioteca",
