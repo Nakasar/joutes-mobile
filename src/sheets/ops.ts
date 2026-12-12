@@ -2,7 +2,7 @@
 // modifier une fiche sans attendre le serveur. À garder identique à l'original.
 
 import { z } from "zod";
-import { computeSheet, sheetFields, skillRows, type CardValue, type ExtraField, type GaugeValue, type SheetOverrides, type SheetValue, type SheetValues, type SkillsValue, type TableRow } from "./compute.ts";
+import { computeSheet, sheetFields, skillRows, type CardValue, type ExtraField, type GaugeValue, type SheetOverrides, type SheetValue, type SheetValues, type SkillsValue, type TableRow, type ZoneValue, type ZonesValue } from "./compute.ts";
 import { isFieldKey, type SheetField, type TemplateBody } from "./template.ts";
 
 /**
@@ -175,6 +175,26 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
       if (!url || !/^https:\/\//.test(url) || !name) throw new SheetOpError(`${field.label} : fichier invalide`);
       return { url, name };
     }
+    case "zones": {
+      if (typeof value !== "object" || Array.isArray(value)) throw new SheetOpError(`${field.label} : zones attendues`);
+      const raw = value as Record<string, unknown>;
+      const zones: ZonesValue = {};
+      for (const spec of field.zones) {
+        const item = raw[spec.key];
+        if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+        const cell = item as Record<string, unknown>;
+        const zone: ZoneValue = {};
+        const armor = str(cell.armor, 200)?.trim();
+        if (armor) zone.armor = armor;
+        if (typeof cell.protection === "number" && Number.isFinite(cell.protection)) zone.protection = clamp(Math.round(cell.protection), -99, 999);
+        const wounds = str(cell.wounds, 500)?.trim();
+        if (wounds) zone.wounds = wounds;
+        if (Object.keys(zone).length) zones[spec.key] = zone;
+      }
+      return zones;
+    }
+    case "note":
+      throw new SheetOpError(`${field.label} : texte du modèle, rien à saisir`);
   }
 }
 
@@ -215,10 +235,11 @@ export function applySheetOps(
       case "set": {
         const field = fieldFor(op.key);
         let cleaned = cleanFieldValue(field, op.value);
-        if (field.type === "skills" && cleaned && typeof cleaned === "object" && "ranks" in cleaned && cleaned.extra) {
+        if (field.type === "skills" && cleaned && typeof cleaned === "object" && "ranks" in cleaned && (cleaned as SkillsValue).extra) {
           // Une compétence ajoutée ne se rattache qu'à une caractéristique de la fiche.
           const statKind = (key: string) => fields.get(key)?.type;
-          cleaned = { ...cleaned, extra: cleaned.extra.map(({ stat, ...row }) => (stat && (statKind(stat) === "stat" || statKind(stat) === "number") ? { ...row, stat } : row)) };
+          const skillsValue = cleaned as SkillsValue;
+          cleaned = { ...skillsValue, extra: skillsValue.extra!.map(({ stat, ...row }) => (stat && (statKind(stat) === "stat" || statKind(stat) === "number") ? { ...row, stat } : row)) };
         }
         if (cleaned === null || cleaned === "") delete values[op.key];
         else values[op.key] = cleaned;
