@@ -12764,3 +12764,467 @@ a.settings-row:active,
   flex: 1;
   min-width: 0;
 }
+
+/* ---- Fiches de personnages ---- */
+
+:root {
+  --sheet-green: #16a34a;
+  --sheet-red: #dc2626;
+  --sheet-amber: #d97706;
+  --sheet-violet: #7c3aed;
+  --sheet-cyan: #0891b2;
+  --sheet-slate: #64748b;
+}
+
+.character-row {
+  gap: 10px;
+}
+
+.character-row__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.character-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.character-row__body .list-row__title,
+.character-row__body .list-row__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.character-row__gauge {
+  margin-top: 6px;
+  height: 5px;
+}
+
+.character-row__play {
+  flex-shrink: 0;
+  padding: 0.55em 0.8em;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.sheet-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--chip);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.sheet-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sheet-portrait--small {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+}
+
+.sheet-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.sheet-hero__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.sheet-hero__sub {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sheet-update {
+  font-size: 0.88rem;
+}
+
+.sheet-mode {
+  margin-bottom: 12px;
+}
+
+.sheet-status {
+  min-height: 1.1em;
+  font-size: 0.75rem;
+  text-align: right;
+  margin-bottom: 4px;
+}
+
+.sheet-rests {
+  margin-bottom: 12px;
+}
+
+.sheet-rest {
+  padding: 0.55em 0.9em;
+  font-size: 0.85rem;
+}
+
+.sheet-tabs {
+  margin-bottom: 12px;
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sheet-grid__cell {
+  min-width: 0;
+}
+
+.sheet-grid__cell--wide {
+  grid-column: 1 / -1;
+}
+
+/* En mode séance, chaque champ est une carte qu'on touche du pouce ; les
+   petits champs (caractéristiques, compteurs) sont déjà des pavés. */
+.screen > .sheet-grid > .sheet-grid__cell--wide {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.screen > .sheet-grid .sheet-stat,
+.screen > .sheet-grid .sheet-check {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 6px;
+}
+
+.sheet-field__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.sheet-gauge__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sheet-gauge__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sheet-gauge__value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-gauge--big .sheet-gauge__value {
+  font-size: 1.7rem;
+}
+
+.sheet-gauge__temp {
+  color: var(--sheet-cyan);
+  font-size: 0.9rem;
+}
+
+.sheet-gauge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sheet-gauge__step {
+  flex: 1;
+  min-width: 52px;
+  padding: 0.6em 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-gauge__temp-btn {
+  flex-basis: 100%;
+  color: var(--sheet-cyan);
+  font-size: 0.82rem;
+}
+
+.sheet-dots,
+.sheet-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sheet-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: transparent;
+  padding: 0;
+}
+
+.sheet-dot--big {
+  width: 30px;
+  height: 30px;
+}
+
+.sheet-track__step {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-track__step--past {
+  background: color-mix(in srgb, var(--sheet-violet) 18%, transparent);
+  border-color: color-mix(in srgb, var(--sheet-violet) 50%, transparent);
+}
+
+.sheet-track__step--current {
+  background: var(--sheet-violet);
+  border-color: var(--sheet-violet);
+  color: #fff;
+}
+
+.sheet-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 8px 6px;
+}
+
+.sheet-stat__label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-stat__main {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-stat__sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 8px;
+}
+
+.sheet-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sheet-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  padding: 8px 4px;
+}
+
+.sheet-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.sheet-skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sheet-skills__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.sheet-skills__ranks {
+  display: flex;
+  gap: 2px;
+}
+
+.sheet-skills__rank {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+}
+
+.sheet-skills__rank--on {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.sheet-skills__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-skills__total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-skills__pool {
+  display: flex;
+  gap: 3px;
+}
+
+.sheet-die {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.sheet-die--proficiency {
+  background: #f59e0b;
+}
+
+.sheet-die--ability {
+  background: #10b981;
+}
+
+.sheet-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.sheet-card--active {
+  border-color: var(--primary);
+  background: var(--chip);
+}
+
+.sheet-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.sheet-card__text {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.sheet-table {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-table__row {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border-2);
+  padding-bottom: 6px;
+}
+
+.sheet-text {
+  margin: 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.sheet-text--long {
+  white-space: pre-wrap;
+}
+
+.sheet-text--mono {
+  font-family: ui-monospace, monospace;
+}
+
+.sheet-image {
+  max-width: 100%;
+  border-radius: 12px;
+}
+
+.sheet-web-hint {
+  font-size: 0.8rem;
+  text-align: center;
+}

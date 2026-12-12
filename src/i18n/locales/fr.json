@@ -336,7 +336,8 @@
       "master": "Master set",
       "game": "Game set"
     },
-    "loansAction": "Mes prêts"
+    "loansAction": "Mes prêts",
+    "charactersAction": "Mes personnages"
   },
   "products": {
     "scan": {
@@ -2982,5 +2983,33 @@
     "myCopies": "Mes exemplaires",
     "pdfLocked": "Un PDF ne se prête ni ne se vend.",
     "removeLocked": "Rendez-le ou retirez-le de la vente avant de le retirer de la collection."
+  },
+  "characters": {
+    "title": "Mes personnages",
+    "all": "Tous",
+    "empty": "Aucun personnage pour l'instant. Créez votre première fiche !",
+    "new": "Nouveau personnage",
+    "unnamed": "Sans nom",
+    "play": "Jouer",
+    "session": "Mode séance",
+    "sheet": "Fiche",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "lower": "Baisser",
+    "raise": "Monter",
+    "addTemp": "+ temporaires",
+    "noSessionFields": "Ce modèle ne marque aucun champ pour le mode séance.",
+    "addedFields": "Champs ajoutés",
+    "editOnWeb": "Les textes, l'équipement et les compétences se modifient sur le site.",
+    "openOnWeb": "Ouvrir sur le site",
+    "templateUpdate": "Une nouvelle version du modèle (v{{version}}) est disponible.",
+    "create": {
+      "title": "Nouveau personnage",
+      "template": "Modèle de fiche",
+      "templatePlaceholder": "Choisir un modèle",
+      "name": "Nom du personnage",
+      "hint": "L'import d'une fiche depuis une photo ou un PDF se fait sur le site.",
+      "submit": "Créer la fiche"
+    }
   }
 }

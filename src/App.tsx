@@ -33,6 +33,8 @@ import { CompanionScreen } from "./screens/CompanionScreen";
 import { ProfileEditScreen } from "./screens/ProfileEditScreen";
 import { MySellListScreen } from "./screens/MySellListScreen";
 import { LoansScreen } from "./screens/LoansScreen";
+import { CharactersScreen } from "./screens/CharactersScreen";
+import { CharacterScreen } from "./screens/CharacterScreen";
 import { NewsDetailScreen } from "./screens/NewsDetailScreen";
 import { NewsScreen } from "./screens/NewsScreen";
 import { PlayGroupDetailScreen } from "./screens/PlayGroupDetailScreen";
@@ -178,6 +180,8 @@ function Shell() {
                 <Route path="/events/:eventId/check-in" element={<EventCheckInScreen />} />
                 <Route path="/collection" element={<CollectionScreen />} />
                 <Route path="/collection/loans" element={<LoansScreen />} />
+                <Route path="/characters" element={<CharactersScreen />} />
+                <Route path="/characters/:characterId" element={<CharacterScreen />} />
                 <Route
                   path="/collection/:gameSlug"
                   element={<CollectionGameScreen />}

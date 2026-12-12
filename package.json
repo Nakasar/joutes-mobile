@@ -1,7 +1,7 @@
 {
   "name": "joutes-mobile",
   "private": true,
-  "version": "0.66.0",
+  "version": "0.68.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -30,7 +30,8 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.6.0",
     "remark-gfm": "^4.0.1",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.4",

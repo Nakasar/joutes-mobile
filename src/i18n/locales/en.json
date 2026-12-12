@@ -336,7 +336,8 @@
       "master": "Master set",
       "game": "Game set"
     },
-    "loansAction": "My loans"
+    "loansAction": "My loans",
+    "charactersAction": "My characters"
   },
   "products": {
     "scan": {
@@ -2982,5 +2983,33 @@
     "myCopies": "My copies",
     "pdfLocked": "A PDF can't be lent or sold.",
     "removeLocked": "Get it back or take it off sale before removing it from your collection."
+  },
+  "characters": {
+    "title": "My characters",
+    "all": "All",
+    "empty": "No characters yet. Create your first sheet!",
+    "new": "New character",
+    "unnamed": "Unnamed",
+    "play": "Play",
+    "session": "Session mode",
+    "sheet": "Sheet",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "lower": "Lower",
+    "raise": "Raise",
+    "addTemp": "+ temporary",
+    "noSessionFields": "This template marks no field for session mode.",
+    "addedFields": "Added fields",
+    "editOnWeb": "Texts, equipment and skills are edited on the website.",
+    "openOnWeb": "Open on the website",
+    "templateUpdate": "A new version of the template (v{{version}}) is available.",
+    "create": {
+      "title": "New character",
+      "template": "Sheet template",
+      "templatePlaceholder": "Choose a template",
+      "name": "Character name",
+      "hint": "Importing a sheet from a photo or a PDF is done on the website.",
+      "submit": "Create the sheet"
+    }
   }
 }

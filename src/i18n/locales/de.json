@@ -336,7 +336,8 @@
       "master": "Master-Set",
       "game": "Game-Set"
     },
-    "loansAction": "Mein Verleih"
+    "loansAction": "Mein Verleih",
+    "charactersAction": "Meine Charaktere"
   },
   "products": {
     "scan": {
@@ -2982,5 +2983,33 @@
     "myCopies": "Meine Exemplare",
     "pdfLocked": "Ein PDF kann weder verliehen noch verkauft werden.",
     "removeLocked": "Hol es zurück oder nimm es aus dem Verkauf, bevor du es aus der Sammlung entfernst."
+  },
+  "characters": {
+    "title": "Meine Charaktere",
+    "all": "Alle",
+    "empty": "Noch keine Charaktere. Erstelle deinen ersten Bogen!",
+    "new": "Neuer Charakter",
+    "unnamed": "Ohne Namen",
+    "play": "Spielen",
+    "session": "Spielmodus",
+    "sheet": "Bogen",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "lower": "Senken",
+    "raise": "Erhöhen",
+    "addTemp": "+ temporär",
+    "noSessionFields": "Diese Vorlage markiert kein Feld für den Spielmodus.",
+    "addedFields": "Hinzugefügte Felder",
+    "editOnWeb": "Texte, Ausrüstung und Fertigkeiten werden auf der Website bearbeitet.",
+    "openOnWeb": "Auf der Website öffnen",
+    "templateUpdate": "Eine neue Version der Vorlage (v{{version}}) ist verfügbar.",
+    "create": {
+      "title": "Neuer Charakter",
+      "template": "Bogenvorlage",
+      "templatePlaceholder": "Vorlage wählen",
+      "name": "Name des Charakters",
+      "hint": "Der Import eines Bogens aus einem Foto oder PDF erfolgt auf der Website.",
+      "submit": "Bogen erstellen"
+    }
   }
 }
