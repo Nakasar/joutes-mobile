@@ -3011,5 +3011,78 @@
       "hint": "Der Import eines Bogens aus einem Foto oder PDF erfolgt auf der Website.",
       "submit": "Bogen erstellen"
     }
+  },
+  "library": {
+    "title": "Bibliothek",
+    "decks": "Decks",
+    "searchPlaceholder": "Ressourcen suchen…",
+    "kind": "Art",
+    "allKinds": "Alle Arten",
+    "empty": "Keine passende Ressource.",
+    "emptyCollections": "Noch keine Sammlungen.",
+    "emptyCollection": "Diese Sammlung ist leer.",
+    "by": "von {{name}}",
+    "items_one": "{{count}} Ressource",
+    "items_other": "{{count}} Ressourcen",
+    "followers_one": "{{count}} Follower",
+    "followers_other": "{{count}} Follower",
+    "favorite": "Zu Favoriten hinzufügen",
+    "unfavorite": "Aus Favoriten entfernen",
+    "version": "Version {{version}}",
+    "reviews_one": "{{count}} Bewertung",
+    "reviews_other": "{{count}} Bewertungen",
+    "reviewsTitle": "Bewertungen",
+    "noReviews": "Noch niemand hat eine Bewertung abgegeben.",
+    "reviewOnSite": "Bewertungen werden auf der Website abgegeben.",
+    "files": "Dateien",
+    "gmFiles_one": "{{count}} Datei nur für die Spielleitung",
+    "gmFiles_other": "{{count}} Dateien nur für die Spielleitung",
+    "gmFile": "SL",
+    "gmBlock": "Nur für die Spielleitung",
+    "gmHint": "Dieser Abschnitt verrät die Handlung.",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "players": "Spieler: {{value}}",
+    "sessions": "Sitzungen: {{value}}",
+    "hours": "Dauer: {{value}} Std.",
+    "views": {
+      "resources": "Ressourcen",
+      "collections": "Sammlungen"
+    },
+    "entry": "Ressourcen-Bibliothek",
+    "entryHint": "Szenarien, Spielhilfen, Leitfäden",
+    "kinds": {
+      "scenario": "Szenario",
+      "aid": "Spielhilfe",
+      "guide": "Leitfaden",
+      "houseRules": "Hausregeln",
+      "maps": "Karten und Pläne",
+      "pregens": "Vorgefertigte Charaktere",
+      "sheetTemplate": "Bogenvorlage",
+      "mission": "Mission oder Liste"
+    },
+    "sorts": {
+      "label": "Sortierung",
+      "popular": "Beliebt",
+      "recent": "Neu",
+      "rating": "Bestbewertet",
+      "favorites": "Meine Favoriten"
+    },
+    "visibility": {
+      "public": "Öffentlich",
+      "unlisted": "Per Link",
+      "group": "Gruppe",
+      "private": "Privat"
+    },
+    "reviewTags": {
+      "readyToPlay": "Spielfertig",
+      "clear": "Verständlich",
+      "beautiful": "Schönes Layout",
+      "atmosphere": "Atmosphäre",
+      "beginners": "Gut für Einsteiger",
+      "replay": "Wiederspielbar",
+      "tooLong": "Zu lang",
+      "needsWork": "Überarbeitungsbedürftig"
+    }
   }
 }

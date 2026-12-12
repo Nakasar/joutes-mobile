@@ -3011,5 +3011,78 @@
       "hint": "L'importazione di una scheda da una foto o da un PDF si fa sul sito.",
       "submit": "Crea la scheda"
     }
+  },
+  "library": {
+    "title": "Biblioteca",
+    "decks": "Mazzi",
+    "searchPlaceholder": "Cerca una risorsa…",
+    "kind": "Tipo",
+    "allKinds": "Tutti i tipi",
+    "empty": "Nessuna risorsa corrisponde.",
+    "emptyCollections": "Ancora nessuna raccolta.",
+    "emptyCollection": "Questa raccolta è vuota.",
+    "by": "di {{name}}",
+    "items_one": "{{count}} risorsa",
+    "items_other": "{{count}} risorse",
+    "followers_one": "{{count}} follower",
+    "followers_other": "{{count}} follower",
+    "favorite": "Aggiungi ai preferiti",
+    "unfavorite": "Rimuovi dai preferiti",
+    "version": "Versione {{version}}",
+    "reviews_one": "{{count}} recensione",
+    "reviews_other": "{{count}} recensioni",
+    "reviewsTitle": "Recensioni",
+    "noReviews": "Nessuno ha ancora lasciato una recensione.",
+    "reviewOnSite": "Le recensioni si scrivono sul sito.",
+    "files": "File",
+    "gmFiles_one": "{{count}} file riservato al master",
+    "gmFiles_other": "{{count}} file riservati al master",
+    "gmFile": "Master",
+    "gmBlock": "Riservato al master",
+    "gmHint": "Questa parte svela la trama.",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "players": "Giocatori: {{value}}",
+    "sessions": "Sessioni: {{value}}",
+    "hours": "Durata: {{value}} h",
+    "views": {
+      "resources": "Risorse",
+      "collections": "Raccolte"
+    },
+    "entry": "Biblioteca di risorse",
+    "entryHint": "Scenari, aiuti di gioco, guide",
+    "kinds": {
+      "scenario": "Scenario",
+      "aid": "Aiuto di gioco",
+      "guide": "Guida",
+      "houseRules": "Regole della casa",
+      "maps": "Mappe e piante",
+      "pregens": "Personaggi pregenerati",
+      "sheetTemplate": "Modello di scheda",
+      "mission": "Missione o lista"
+    },
+    "sorts": {
+      "label": "Ordina i risultati",
+      "popular": "Popolari",
+      "recent": "Recenti",
+      "rating": "Più votate",
+      "favorites": "I miei preferiti"
+    },
+    "visibility": {
+      "public": "Pubblica",
+      "unlisted": "Tramite link",
+      "group": "Gruppo",
+      "private": "Privata"
+    },
+    "reviewTags": {
+      "readyToPlay": "Pronto da giocare",
+      "clear": "Chiaro",
+      "beautiful": "Bella impaginazione",
+      "atmosphere": "Atmosfera",
+      "beginners": "Adatto ai principianti",
+      "replay": "Rigiocabile",
+      "tooLong": "Troppo lungo",
+      "needsWork": "Da rivedere"
+    }
   }
 }

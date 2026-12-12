@@ -11,6 +11,9 @@ import { DeckCheckerScreen } from "./screens/DeckCheckerScreen";
 import { DeckDetailScreen } from "./screens/DeckDetailScreen";
 import { DeckEditScreen } from "./screens/DeckEditScreen";
 import { DeckLibraryScreen } from "./screens/DeckLibraryScreen";
+import { LibraryCollectionScreen } from "./screens/LibraryCollectionScreen";
+import { LibraryResourceScreen } from "./screens/LibraryResourceScreen";
+import { LibraryScreen } from "./screens/LibraryScreen";
 import { DecksScreen } from "./screens/DecksScreen";
 import { EventDetailScreen } from "./screens/EventDetailScreen";
 import { EventCheckInScreen } from "./screens/EventCheckInScreen";
@@ -208,6 +211,9 @@ function Shell() {
                     comme un identifiant de deck. */}
                 <Route path="/decks" element={<DecksScreen />} />
                 <Route path="/decks/library" element={<DeckLibraryScreen />} />
+                <Route path="/library" element={<LibraryScreen />} />
+                <Route path="/library/collections/:collectionId" element={<LibraryCollectionScreen />} />
+                <Route path="/library/:resourceId" element={<LibraryResourceScreen />} />
                 <Route path="/decks/:deckId" element={<DeckDetailScreen />} />
                 <Route path="/decks/:deckId/edit" element={<DeckEditScreen />} />
                 <Route path="/wishlists" element={<WishlistsScreen />} />

@@ -175,6 +175,18 @@ export const endpoints = {
     invitation: (invitationId: string) =>
       `/play-groups/invitations/${encodeURIComponent(invitationId)}`,
   },
+  /** La librairie de ressources partagées (scénarios maison, aides de jeu, guides…). */
+  library: {
+    resources: "/library/resources",
+    resource: (resourceId: string) => `/library/resources/${encodeURIComponent(resourceId)}`,
+    favorite: (resourceId: string) => `/library/resources/${encodeURIComponent(resourceId)}/favorite`,
+    reviews: (resourceId: string) => `/library/resources/${encodeURIComponent(resourceId)}/reviews`,
+    /** Le téléchargement passe par le site, qui vérifie l'accès et compte. */
+    file: (resourceId: string, fileId: string) =>
+      `/library/resources/${encodeURIComponent(resourceId)}/files/${encodeURIComponent(fileId)}`,
+    collections: "/library/collections",
+    collection: (collectionId: string) => `/library/collections/${encodeURIComponent(collectionId)}`,
+  },
   decks: {
     list: "/decks",
     detail: (deckId: string) => `/decks/${deckId}`,

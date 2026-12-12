@@ -3011,5 +3011,78 @@
       "hint": "L'import d'une fiche depuis une photo ou un PDF se fait sur le site.",
       "submit": "Créer la fiche"
     }
+  },
+  "library": {
+    "title": "Librairie",
+    "decks": "Decks",
+    "searchPlaceholder": "Chercher une ressource…",
+    "kind": "Type",
+    "allKinds": "Tous les types",
+    "empty": "Aucune ressource ne correspond.",
+    "emptyCollections": "Aucune collection pour l'instant.",
+    "emptyCollection": "Cette collection est vide.",
+    "by": "par {{name}}",
+    "items_one": "{{count}} ressource",
+    "items_other": "{{count}} ressources",
+    "followers_one": "{{count}} abonné",
+    "followers_other": "{{count}} abonnés",
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris",
+    "version": "Version {{version}}",
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "reviewsTitle": "Avis",
+    "noReviews": "Personne n'a encore donné son avis.",
+    "reviewOnSite": "Les avis se donnent sur le site.",
+    "files": "Fichiers",
+    "gmFiles_one": "{{count}} fichier réservé au meneur",
+    "gmFiles_other": "{{count}} fichiers réservés au meneur",
+    "gmFile": "Meneur",
+    "gmBlock": "Réservé au meneur",
+    "gmHint": "Ce passage dévoile l'intrigue.",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "players": "Joueurs : {{value}}",
+    "sessions": "Séances : {{value}}",
+    "hours": "Durée : {{value}} h",
+    "views": {
+      "resources": "Ressources",
+      "collections": "Collections"
+    },
+    "entry": "Librairie de ressources",
+    "entryHint": "Scénarios, aides de jeu, guides",
+    "kinds": {
+      "scenario": "Scénario",
+      "aid": "Aide de jeu",
+      "guide": "Guide",
+      "houseRules": "Règles maison",
+      "maps": "Plans et cartes",
+      "pregens": "Prétirés",
+      "sheetTemplate": "Modèle de fiche",
+      "mission": "Mission ou liste"
+    },
+    "sorts": {
+      "label": "Tri des résultats",
+      "popular": "Populaires",
+      "recent": "Récentes",
+      "rating": "Mieux notées",
+      "favorites": "Mes favoris"
+    },
+    "visibility": {
+      "public": "Publique",
+      "unlisted": "Par lien",
+      "group": "Groupe",
+      "private": "Privée"
+    },
+    "reviewTags": {
+      "readyToPlay": "Prêt à jouer",
+      "clear": "Clair",
+      "beautiful": "Belle mise en page",
+      "atmosphere": "Ambiance",
+      "beginners": "Bien pour débuter",
+      "replay": "Se rejoue",
+      "tooLong": "Trop long",
+      "needsWork": "À retravailler"
+    }
   }
 }
