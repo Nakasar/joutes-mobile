@@ -1,12 +1,15 @@
 import { useTranslation } from "react-i18next";
 import {
   displayValue,
+  groupSkillRows,
   signed,
   skillRows,
   type CardValue,
   type ComputedSheet,
   type FileValue,
   type SheetValues,
+  type SkillResult,
+  type SkillRowValue,
   type SkillsValue,
   type TableRow,
 } from "../../sheets/compute";
@@ -123,7 +126,7 @@ function DotsField({ field, computed, editable, onOps, big }: FieldViewProps & {
               disabled={!editable}
               aria-label={`${field.label} ${index + 1}`}
               aria-pressed={on}
-              className={`sheet-dot${big ? " sheet-dot--big" : ""}`}
+              className={`sheet-dot${big ? " sheet-dot--big" : ""}${field.look === "diamond" ? " sheet-dot--diamond" : ""}`}
               style={on ? { background: color, borderColor: color } : undefined}
               onClick={() => onOps([{ op: "set", key: field.key, value: on && index === checked - 1 ? index : index + 1 }])}
             />
@@ -182,7 +185,65 @@ function Stepper({ label, onStep, children }: { label: string; onStep: (by: numb
   );
 }
 
-function StatField({ field, computed, editable, onOps }: FieldViewProps & { field: FieldOf<"stat"> }) {
+/** Une ligne de compétence en lecture : rangs, nom, total (réserve ou valeur). */
+function SkillLine({ skills, row, label, result }: { skills: FieldOf<"skills">; row: SkillRowValue; label: string; result: SkillResult }) {
+  const rankMax = skills.rankMax ?? (skills.mode === "bonus" ? 2 : 5);
+  return (
+    <li key={row.key} className="sheet-skills__row">
+      {skills.mode !== "percent" && rankMax <= 5 && (
+        <span className="sheet-skills__ranks">
+          {Array.from({ length: rankMax }, (_, index) => (
+            <span key={index} className={`sheet-skills__rank${index < result.rank ? " sheet-skills__rank--on" : ""}`} />
+          ))}
+        </span>
+      )}
+      <span className="sheet-skills__name">{label}</span>
+      {skills.mode === "percent" ? (
+        <span className="sheet-skills__total">
+          {result.rank} <span className="muted">· {result.half} · {result.fifth}</span>
+        </span>
+      ) : result.pool ? (
+        <PoolDice pool={result.pool} />
+      ) : (
+        <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
+      )}
+    </li>
+  );
+}
+
+function PoolDice({ pool }: { pool: { proficiency: number; ability: number } }) {
+  return (
+    <span className="sheet-skills__pool">
+      {Array.from({ length: pool.proficiency }, (_, index) => (
+        <span key={`p${index}`} className="sheet-die sheet-die--proficiency" />
+      ))}
+      {Array.from({ length: pool.ability }, (_, index) => (
+        <span key={`a${index}`} className="sheet-die sheet-die--ability" />
+      ))}
+    </span>
+  );
+}
+
+function StatField(props: FieldViewProps & { field: FieldOf<"stat"> }) {
+  const { field, computed, values } = props;
+  if (field.look !== "block" || !field.with?.length) return <StatBox {...props} />;
+  // Bloc (D&D) : la caractéristique, puis sa sauvegarde et ses compétences.
+  const nested = field.with.map((key) => computed.fields.get(key)).filter((item): item is FieldOf<"skills"> => item?.type === "skills");
+  return (
+    <div className="sheet-stat-block">
+      <StatBox {...props} />
+      <ul className="sheet-skills">
+        {nested.flatMap((skills) =>
+          skillRows(skills, values[skills.key])
+            .filter((row) => row.stat === field.key)
+            .map((row) => <SkillLine key={`${skills.key}.${row.key}`} skills={skills} row={row} label={skills.nestedLabel ?? row.label} result={computed.skill(skills.key, row.key)} />),
+        )}
+      </ul>
+    </div>
+  );
+}
+
+function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field: FieldOf<"stat"> }) {
   const { value, mod } = computed.stat(field.key);
   return (
     <div className="sheet-stat">
@@ -243,46 +304,45 @@ function CheckboxField({ field, values, editable, onOps }: FieldViewProps & { fi
   );
 }
 
-function SkillsField({ field, computed, values }: FieldViewProps & { field: FieldOf<"skills"> }) {
+function SkillsField({ field, computed, values, editable, onOps }: FieldViewProps & { field: FieldOf<"skills"> }) {
+  const { t, i18n } = useTranslation();
   const value = (values[field.key] as SkillsValue | undefined) ?? { ranks: {} };
-  const rankMax = field.rankMax ?? (field.mode === "bonus" ? 2 : 5);
+  // Rangées dans les blocs des caractéristiques : rien à montrer seul.
+  if (field.look === "nested") return null;
+  const marked = new Set(value.marked ?? []);
+  const toggle = (rowKey: string) => {
+    const next = new Set(marked);
+    if (next.has(rowKey)) next.delete(rowKey);
+    else next.add(rowKey);
+    onOps([{ op: "set", key: field.key, value: { ...value, marked: [...next] } }]);
+  };
   return (
     <div>
       <Label field={field} />
-      <ul className="sheet-skills">
-        {/* Par ordre alphabétique, comme sur le site. */}
-        {[...skillRows(field, value)].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true })).map((row) => {
-          const result = computed.skill(field.key, row.key);
-          return (
-            <li key={row.key} className="sheet-skills__row">
-              {field.mode !== "percent" && rankMax <= 5 && (
-                <span className="sheet-skills__ranks">
-                  {Array.from({ length: rankMax }, (_, index) => (
-                    <span key={index} className={`sheet-skills__rank${index < result.rank ? " sheet-skills__rank--on" : ""}`} />
-                  ))}
-                </span>
-              )}
-              <span className="sheet-skills__name">{row.label}</span>
-              {field.mode === "percent" ? (
-                <span className="sheet-skills__total">
-                  {result.rank} <span className="muted">· {result.half} · {result.fifth}</span>
-                </span>
-              ) : result.pool ? (
-                <span className="sheet-skills__pool">
-                  {Array.from({ length: result.pool.proficiency }, (_, index) => (
-                    <span key={`p${index}`} className="sheet-die sheet-die--proficiency" />
-                  ))}
-                  {Array.from({ length: result.pool.ability }, (_, index) => (
-                    <span key={`a${index}`} className="sheet-die sheet-die--ability" />
-                  ))}
-                </span>
+      {/* Par groupe, puis par ordre alphabétique, comme sur le site. */}
+      {groupSkillRows(skillRows(field, value), i18n.language).map(({ group, rows }) => (
+        <div key={group ?? "_"} className="sheet-skills__group">
+          {group && <h3 className="sheet-skills__group-title">{group}</h3>}
+          <ul className="sheet-skills">
+            {rows.map((row) =>
+              field.marks ? (
+                <div key={row.key} className="sheet-skills__marked">
+                  <input
+                    type="checkbox"
+                    aria-label={t("characters.skillMark", { skill: row.label })}
+                    checked={marked.has(row.key)}
+                    disabled={!editable}
+                    onChange={() => toggle(row.key)}
+                  />
+                  <SkillLine skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
+                </div>
               ) : (
-                <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                <SkillLine key={row.key} skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
+              ),
+            )}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
@@ -326,10 +386,22 @@ function CardsField({ field, values, editable, onOps }: FieldViewProps & { field
   );
 }
 
-function TableField({ field, values }: FieldViewProps & { field: FieldOf<"table"> }) {
+function TableField({ field, values, computed }: FieldViewProps & { field: FieldOf<"table"> }) {
   const rows = Array.isArray(values[field.key]) ? (values[field.key] as TableRow[]) : [];
   if (rows.length === 0) return <EmptyField field={field} />;
-  const [first, ...rest] = field.columns;
+  const detail = field.detail ? field.columns.find((column) => column.key === field.detail) : undefined;
+  const [first, ...rest] = field.columns.filter((column) => column !== detail);
+  // Une colonne calculée se lit de la compétence nommée dans la ligne.
+  const cellOf = (row: TableRow, column: FieldOf<"table">["columns"][number]) => {
+    if (!column.from) return row[column.key];
+    const source = field.columns.find((item) => item.key === column.from!.column);
+    const name = source ? row[source.key] : undefined;
+    const found = source?.suggest && typeof name === "string" ? computed.skillByLabel(source.suggest, name) : null;
+    if (!found) return undefined;
+    if (found.pool) return "◆".repeat(found.pool.proficiency) + "◇".repeat(found.pool.ability);
+    const part = column.from.part ?? "total";
+    return (part === "half" ? found.half : part === "fifth" ? found.fifth : found.total) ?? undefined;
+  };
   return (
     <div>
       <Label field={field} />
@@ -340,13 +412,14 @@ function TableField({ field, values }: FieldViewProps & { field: FieldOf<"table"
             <span className="muted">
               {rest
                 .map((column) => {
-                  const cell = row[column.key];
+                  const cell = cellOf(row, column);
                   if (cell === undefined || cell === "" || cell === false) return null;
                   return cell === true ? column.label : `${column.label} ${cell}`;
                 })
                 .filter(Boolean)
                 .join(" · ")}
             </span>
+            {detail && typeof row[detail.key] === "string" && row[detail.key] && <span className="sheet-table__detail">{String(row[detail.key])}</span>}
           </li>
         ))}
       </ul>

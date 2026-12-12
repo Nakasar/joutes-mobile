@@ -13233,3 +13233,53 @@ a.settings-row:active,
 .sheet-table__row .muted {
   white-space: pre-wrap;
 }
+
+/* Fiches façon papier : losanges, groupes de compétences, blocs de caractéristique, détail sous une ligne. */
+.sheet-dot--diamond {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.8);
+}
+
+.sheet-skills__group + .sheet-skills__group {
+  margin-top: 10px;
+}
+
+.sheet-skills__group-title {
+  margin: 0 0 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sheet-skills__marked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheet-skills__marked > .sheet-skills__row {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet-stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-stat-block .sheet-skills__row {
+  font-size: 0.8rem;
+}
+
+.sheet-table__detail {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  opacity: 0.85;
+  padding-left: 8px;
+  border-left: 2px solid var(--muted);
+}

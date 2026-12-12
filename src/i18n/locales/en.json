@@ -2998,6 +2998,7 @@
     "lower": "Lower",
     "raise": "Raise",
     "addTemp": "+ temporary",
+    "skillMark": "Success marked for improvement: {{skill}}",
     "noSessionFields": "This template marks no field for session mode.",
     "addedFields": "Added fields",
     "editOnWeb": "Texts, equipment and skills are edited on the website.",

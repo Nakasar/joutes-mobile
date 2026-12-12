@@ -2998,6 +2998,7 @@
     "lower": "Abbassa",
     "raise": "Alza",
     "addTemp": "+ temporanei",
+    "skillMark": "Successo segnato per l'esperienza: {{skill}}",
     "noSessionFields": "Questo modello non segna alcun campo per la modalità sessione.",
     "addedFields": "Campi aggiunti",
     "editOnWeb": "Testi, equipaggiamento e abilità si modificano sul sito.",

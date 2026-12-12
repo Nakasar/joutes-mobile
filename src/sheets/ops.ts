@@ -97,6 +97,8 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
         const raw = (item ?? {}) as Record<string, unknown>;
         const row: TableRow = { id: str(raw.id, 20) || newId() };
         for (const column of field.columns) {
+          // Une colonne calculée ne se garde pas : elle se relit de la compétence.
+          if (column.from) continue;
           const cell = raw[column.key];
           if (cell === undefined || cell === null || cell === "") continue;
           if (column.type === "number") {
@@ -123,7 +125,14 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
               const label = str(row.label, 80)?.trim();
               const rowKey = str(row.key, 40);
               if (!label || !rowKey || !isFieldKey(rowKey) || field.rows.some((base) => base.key === rowKey)) return null;
-              return { key: rowKey, label, ...(str(row.stat, 40) ? { stat: str(row.stat, 40) } : {}) };
+              const group = str(row.group, 60);
+              return {
+                key: rowKey,
+                label,
+                ...(str(row.stat, 40) ? { stat: str(row.stat, 40) } : {}),
+                // Seulement un groupe que le modèle connaît déjà.
+                ...(group && field.rows.some((base) => base.group === group) ? { group } : {}),
+              };
             })
             .filter((row): row is NonNullable<typeof row> => row !== null)
         : undefined;
@@ -135,7 +144,10 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
           ranks[rowKey] = clamp(Math.round(rank), 0, field.mode === "percent" ? 999 : (field.rankMax ?? 10));
         }
       }
-      return { ranks, ...(extra?.length ? { extra } : {}) } satisfies SkillsValue;
+      const marked = field.marks && Array.isArray(raw.marked)
+        ? [...new Set(raw.marked.filter((rowKey): rowKey is string => typeof rowKey === "string" && allowed.has(rowKey)))]
+        : [];
+      return { ranks, ...(extra?.length ? { extra } : {}), ...(marked.length ? { marked } : {}) } satisfies SkillsValue;
     }
     case "cards": {
       if (!Array.isArray(value)) throw new SheetOpError(`${field.label} : entrées attendues`);

@@ -2998,6 +2998,7 @@
     "lower": "Senken",
     "raise": "Erhöhen",
     "addTemp": "+ temporär",
+    "skillMark": "Erfolg für die Steigerung markiert: {{skill}}",
     "noSessionFields": "Diese Vorlage markiert kein Feld für den Spielmodus.",
     "addedFields": "Hinzugefügte Felder",
     "editOnWeb": "Texte, Ausrüstung und Fertigkeiten werden auf der Website bearbeitet.",
