@@ -2982,5 +2982,78 @@
     "myCopies": "My copies",
     "pdfLocked": "A PDF can't be lent or sold.",
     "removeLocked": "Get it back or take it off sale before removing it from your collection."
+  },
+  "library": {
+    "title": "Library",
+    "decks": "Decks",
+    "searchPlaceholder": "Search resources…",
+    "kind": "Type",
+    "allKinds": "All types",
+    "empty": "No resource matches.",
+    "emptyCollections": "No collections yet.",
+    "emptyCollection": "This collection is empty.",
+    "by": "by {{name}}",
+    "items_one": "{{count}} resource",
+    "items_other": "{{count}} resources",
+    "followers_one": "{{count}} follower",
+    "followers_other": "{{count}} followers",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "version": "Version {{version}}",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "reviewsTitle": "Reviews",
+    "noReviews": "No one has reviewed this yet.",
+    "reviewOnSite": "Reviews are written on the website.",
+    "files": "Files",
+    "gmFiles_one": "{{count}} file for the GM only",
+    "gmFiles_other": "{{count}} files for the GM only",
+    "gmFile": "GM",
+    "gmBlock": "GM only",
+    "gmHint": "This part reveals the plot.",
+    "show": "Show",
+    "hide": "Hide",
+    "players": "Players: {{value}}",
+    "sessions": "Sessions: {{value}}",
+    "hours": "Length: {{value}} h",
+    "views": {
+      "resources": "Resources",
+      "collections": "Collections"
+    },
+    "entry": "Resource library",
+    "entryHint": "Scenarios, game aids, guides",
+    "kinds": {
+      "scenario": "Scenario",
+      "aid": "Game aid",
+      "guide": "Guide",
+      "houseRules": "House rules",
+      "maps": "Maps and plans",
+      "pregens": "Pregens",
+      "sheetTemplate": "Sheet template",
+      "mission": "Mission or list"
+    },
+    "sorts": {
+      "label": "Sort results",
+      "popular": "Popular",
+      "recent": "Recent",
+      "rating": "Top rated",
+      "favorites": "My favorites"
+    },
+    "visibility": {
+      "public": "Public",
+      "unlisted": "Link only",
+      "group": "Group",
+      "private": "Private"
+    },
+    "reviewTags": {
+      "readyToPlay": "Ready to play",
+      "clear": "Clear",
+      "beautiful": "Nice layout",
+      "atmosphere": "Atmosphere",
+      "beginners": "Good for beginners",
+      "replay": "Replayable",
+      "tooLong": "Too long",
+      "needsWork": "Needs work"
+    }
   }
 }
