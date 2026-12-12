@@ -83,7 +83,14 @@ function CharacterRow({ character }: { character: CharacterSummary }) {
           <p className="list-row__title">{character.name || t("characters.unnamed")}</p>
           <p className="list-row__sub">{context || character.templateName}</p>
           {gauge && gauge.max ? (
-            <div className="progress character-row__gauge" aria-label={`${gauge.label} ${gauge.current} / ${gauge.max}`}>
+            <div
+              className="progress character-row__gauge"
+              role="progressbar"
+              aria-label={gauge.label}
+              aria-valuemin={0}
+              aria-valuemax={gauge.max}
+              aria-valuenow={gauge.current}
+            >
               <div
                 className="progress__bar"
                 style={{ width: `${Math.max(0, Math.min(100, (gauge.current / gauge.max) * 100))}%`, background: color }}

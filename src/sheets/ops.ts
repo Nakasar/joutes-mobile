@@ -276,6 +276,8 @@ export function applySheetOps(
         break;
       }
       case "rest": {
+        // Un repos touche des ressources que le MJ n'a pas forcément le droit de modifier : il reste au joueur.
+        if (writer === "gm") throw new SheetOpError("Seul le joueur lance un repos");
         const rest = body.rests?.find((candidate) => candidate.key === op.rest);
         if (!rest) throw new SheetOpError(`Repos « ${op.rest} » inconnu`);
         const computed = computeSheet(body, values, overrides, extra);
@@ -309,6 +311,16 @@ export function applySheetOps(
 
 /** Ne garde, pour un lecteur autre que le propriétaire, que les champs qu'il a le droit de voir. */
 export function publicValues(body: Pick<TemplateBody, "tabs">, values: SheetValues, extra: ExtraField[] = []): SheetValues {
-  const hidden = new Set(sheetFields(body, extra).filter((field) => field.private).map((field) => field.key));
+  const hidden = privateKeys(body, extra);
   return Object.fromEntries(Object.entries(values).filter(([fieldKey]) => !hidden.has(fieldKey)));
+}
+
+/** Les valeurs forcées que voit un autre que le propriétaire (`cle` ou `cle.mod` d'un champ public). */
+export function publicOverrides(body: Pick<TemplateBody, "tabs">, overrides: SheetOverrides, extra: ExtraField[] = []): SheetOverrides {
+  const hidden = privateKeys(body, extra);
+  return Object.fromEntries(Object.entries(overrides).filter(([node]) => !hidden.has(node.split(".")[0])));
+}
+
+function privateKeys(body: Pick<TemplateBody, "tabs">, extra: ExtraField[]): Set<string> {
+  return new Set(sheetFields(body, extra).filter((field) => field.private).map((field) => field.key));
 }

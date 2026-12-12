@@ -122,6 +122,7 @@ function DotsField({ field, computed, editable, onOps, big }: FieldViewProps & {
               type="button"
               disabled={!editable}
               aria-label={`${field.label} ${index + 1}`}
+              aria-pressed={on}
               className={`sheet-dot${big ? " sheet-dot--big" : ""}`}
               style={on ? { background: color, borderColor: color } : undefined}
               onClick={() => onOps([{ op: "set", key: field.key, value: on && index === checked - 1 ? index : index + 1 }])}
@@ -151,6 +152,7 @@ function TrackField({ field, computed, editable, onOps }: FieldViewProps & { fie
                 key={step}
                 type="button"
                 disabled={!editable}
+                aria-current={step === value ? "step" : undefined}
                 className={`sheet-track__step${state}`}
                 onClick={() => onOps([{ op: "set", key: field.key, value: step }])}
               >

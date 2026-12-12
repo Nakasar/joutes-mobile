@@ -334,9 +334,12 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
     const field = byKey.get(key);
     if (!field) issues.push({ path, message: `Champ « ${key} » introuvable` });
     else if (!types.includes(field.type)) issues.push({ path, message: `« ${key} » doit être de type ${types.join(" ou ")}` });
+    else if (field.private && path !== "xpField") issues.push({ path, message: `« ${key} » est réservé au joueur : il ne peut pas servir dans les listes` });
   }
   for (const key of body.subtitleFields ?? []) {
-    if (!byKey.has(key)) issues.push({ path: "subtitleFields", message: `Champ « ${key} » introuvable` });
+    const field = byKey.get(key);
+    if (!field) issues.push({ path: "subtitleFields", message: `Champ « ${key} » introuvable` });
+    else if (field.private) issues.push({ path: "subtitleFields", message: `« ${key} » est réservé au joueur : il ne peut pas servir dans les listes` });
   }
   for (const rest of body.rests ?? []) {
     for (const reset of rest.resets) {

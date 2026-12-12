@@ -38,9 +38,12 @@ export type SheetOverrides = Record<string, number>;
 /** Un champ ajouté à une seule fiche, rangé dans une section du modèle (ou à la fin). */
 export type ExtraField = { section?: string; field: SheetField };
 
+const MAX_PARSED = 2000;
 const parsed = new Map<string, FormulaNode | null>();
 function formula(source: string): FormulaNode | null {
   if (!parsed.has(source)) {
+    // Mémoire bornée : les modèles de joueurs apportent des formules sans fin, on repart de zéro au-delà.
+    if (parsed.size >= MAX_PARSED) parsed.clear();
     try {
       parsed.set(source, parseFormula(source));
     } catch {

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getCharacter, type CharacterView } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
@@ -9,6 +9,7 @@ import { ExternalLinkIcon, MoonIcon, SunIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { Tabs } from "../components/Tabs";
 import { useApi } from "../hooks/useApi";
+import { useSearchParam, useSearchParamState } from "../hooks/useSearchParamState";
 import { config } from "../config";
 import { computeSheet, fieldsShownIn, type ComputedSheet, type SheetValues } from "../sheets/compute";
 import type { SheetOp } from "../sheets/ops";
@@ -64,7 +65,7 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
         .map((field) => field.key),
     );
   }, [access, body, character]);
-  const { state, status, error, apply } = useSheetState(
+  const { state, status, error, apply, sync } = useSheetState(
     character.id,
     body,
     { values: character.values, overrides: character.overrides },
@@ -74,8 +75,13 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
     () => computeSheet(body, state.values, state.overrides, character.extraFields),
     [body, state, character.extraFields],
   );
+  // La fiche relue (retour du réseau) entre dans l'état sans remonter l'écran.
+  useEffect(() => {
+    sync({ values: character.values, overrides: character.overrides });
+  }, [character.rev, character.values, character.overrides, sync]);
   const editable = (field: SheetField) => (editableKeys ? editableKeys.has(field.key) : true);
-  const [tab, setTab] = useState(body.tabs[0]?.key ?? "");
+  // L'onglet vit dans l'URL : une relecture ou un retour arrière le retrouve.
+  const [tab, setTab] = useSearchParam("tab");
   const current = body.tabs.find((item) => item.key === tab) ?? body.tabs[0];
   const loose = character.extraFields.filter(
     (extra) => !extra.section || !body.tabs.some((item) => item.sections.some((section) => section.key === extra.section)),
@@ -151,8 +157,7 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
 export function CharacterScreen() {
   const { t } = useTranslation();
   const { characterId = "" } = useParams();
-  const [search, setSearch] = useSearchParams();
-  const mode: Mode = search.get("mode") === "sheet" ? "sheet" : "session";
+  const [mode, setMode] = useSearchParamState<Mode>("mode", ["session", "sheet"], "session");
   const { data, loading, error, reload } = useApi(() => getCharacter(characterId), [characterId]);
   const character = data?.character;
   const webUrl = `${config.webUrl.replace(/\/$/, "")}/characters/${encodeURIComponent(characterId)}`;
@@ -199,20 +204,19 @@ export function CharacterScreen() {
             <button
               type="button"
               className={`segmented__item${mode === "session" ? " segmented__item--active" : ""}`}
-              onClick={() => setSearch({ mode: "session" }, { replace: true })}
+              onClick={() => setMode("session")}
             >
               {t("characters.session")}
             </button>
             <button
               type="button"
               className={`segmented__item${mode === "sheet" ? " segmented__item--active" : ""}`}
-              onClick={() => setSearch({ mode: "sheet" }, { replace: true })}
+              onClick={() => setMode("sheet")}
             >
               {t("characters.sheet")}
             </button>
           </div>
-          {/* La clé remonte l'état quand la fiche est relue (retour du réseau). */}
-          <Sheet key={`${character.id}:${character.rev}`} view={data} mode={mode} />
+          <Sheet key={character.id} view={data} mode={mode} />
         </>
       )}
     </div>
