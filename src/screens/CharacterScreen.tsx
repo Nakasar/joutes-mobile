@@ -131,7 +131,10 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
             const fields = [
               ...section.fields,
               ...character.extraFields.filter((extra) => extra.section === section.key).map((extra) => extra.field),
-            ].filter((field) => !field.private || access.isOwner);
+            ]
+              .filter((field) => !field.private || access.isOwner)
+              // Une liste rangée dans les blocs des caractéristiques ne s'affiche pas seule.
+              .filter((field) => !(field.type === "skills" && field.look === "nested"));
             if (fields.length === 0) return null;
             return (
               <section key={section.key} className="card sheet-section">

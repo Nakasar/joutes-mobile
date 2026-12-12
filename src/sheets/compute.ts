@@ -15,8 +15,8 @@ import { templateFields, type SheetField, type TemplateBody } from "./template.t
 
 export type GaugeValue = { current: number; temp?: number; max?: number };
 export type TableRow = { id: string } & Record<string, string | number | boolean>;
-export type SkillRowValue = { key: string; label: string; stat?: string; base?: number };
-export type SkillsValue = { ranks: Record<string, number>; extra?: SkillRowValue[] };
+export type SkillRowValue = { key: string; label: string; stat?: string; base?: number; group?: string };
+export type SkillsValue = { ranks: Record<string, number>; extra?: SkillRowValue[]; /** Lignes cochées (réussites à noter pour l'expérience). */ marked?: string[] };
 export type CardValue = { id: string; title: string; tags?: string[]; text?: string; active?: boolean };
 export type FileValue = { url: string; name: string };
 
@@ -78,6 +78,8 @@ export type ComputedSheet = {
   dots: (key: string) => { checked: number; max: number };
   percent: (key: string) => { value: number; half: number; fifth: number };
   skill: (fieldKey: string, rowKey: string) => SkillResult;
+  /** La compétence d'une liste dont le libellé est écrit dans une cellule (casse et accents ignorés). */
+  skillByLabel: (fieldKey: string, label: string) => (SkillResult & { row: SkillRowValue }) | null;
   /** Le nœud a-t-il été forcé par le joueur ? */
   overridden: (node: string) => boolean;
 };
@@ -252,8 +254,48 @@ export function computeSheet(
       return { value, half: Math.floor(value / 2), fifth: Math.floor(value / 5) };
     },
     skill,
+    skillByLabel: (fieldKey, label) => {
+      const field = fields.get(fieldKey);
+      const wanted = normalizeLabel(label);
+      if (field?.type !== "skills" || !wanted) return null;
+      const row = skillRows(field, values[fieldKey]).find((candidate) => normalizeLabel(candidate.label) === wanted);
+      return row ? { ...skill(fieldKey, row.key), row } : null;
+    },
     overridden: (id) => id in overrides,
   };
+}
+
+/** Un libellé comparable : sans accents, sans casse, espaces réduits. */
+export function normalizeLabel(label: string): string {
+  return label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Les lignes d'une liste de compétences, rangées comme sur la fiche : par
+ * groupe (dans l'ordre où les groupes paraissent dans le modèle, les lignes
+ * sans groupe d'abord), puis par ordre alphabétique dans chaque groupe.
+ */
+export function groupSkillRows<T extends { label: string; group?: string }>(rows: T[], locale: string): { group: string | null; rows: T[] }[] {
+  const order: (string | null)[] = [];
+  const byGroup = new Map<string | null, T[]>();
+  for (const row of rows) {
+    const group = row.group ?? null;
+    if (!byGroup.has(group)) {
+      byGroup.set(group, []);
+      order.push(group);
+    }
+    byGroup.get(group)!.push(row);
+  }
+  order.sort((a, b) => (a === null ? -1 : b === null ? 1 : 0));
+  return order.map((group) => ({
+    group,
+    rows: [...byGroup.get(group)!].sort((a, b) => a.label.localeCompare(b.label, locale, { sensitivity: "base", numeric: true })),
+  }));
 }
 
 /** Les valeurs d'une fiche neuve : celles par défaut du modèle. */

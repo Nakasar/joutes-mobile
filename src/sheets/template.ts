@@ -47,6 +47,23 @@ export type SkillMode = (typeof SKILL_MODES)[number];
 export const FIELD_COLORS = ["green", "red", "amber", "violet", "cyan", "slate"] as const;
 export type FieldColor = (typeof FIELD_COLORS)[number];
 
+/** Les habillages des fiches : celui de Joutes, ou celui d'un jeu (modèles officiels). */
+export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu"] as const;
+export type SheetTheme = (typeof SHEET_THEMES)[number];
+
+/** Le style des titres de section, pour les modèles de joueurs. */
+export const HEADING_STYLES = ["plain", "band", "rule", "frame"] as const;
+export type HeadingStyle = (typeof HEADING_STYLES)[number];
+
+/** Présentations possibles, par type de champ (la première est celle par défaut). */
+export const FIELD_LOOKS = {
+  stat: ["card", "medallion", "block"],
+  percent: ["card", "triple"],
+  gauge: ["bar", "threshold", "track"],
+  dots: ["circle", "diamond"],
+  skills: ["list", "table", "nested"],
+} as const satisfies Partial<Record<FieldType, readonly string[]>>;
+
 const KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 const keySchema = z.string().regex(KEY_PATTERN, "Clé : lettres minuscules, chiffres et _, en commençant par une lettre");
 const labelSchema = z.string().trim().min(1, "Libellé requis").max(80);
@@ -66,6 +83,18 @@ const columnSchema = z
     multiline: z.boolean().optional(),
     /** Clé d'une liste de compétences : la saisie propose les compétences de la fiche. */
     suggest: keySchema.optional(),
+    /**
+     * Colonne calculée : la compétence nommée dans la colonne `column` de la
+     * ligne (une colonne à `suggest`) donne sa valeur, sa moitié ou son cinquième.
+     * Rien n'est saisi ni gardé.
+     */
+    from: z
+      .object({
+        column: keySchema,
+        part: z.enum(["total", "half", "fifth"]).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -77,6 +106,8 @@ const skillRowSchema = z
     stat: keySchema.optional(),
     /** Valeur de base d'une compétence en pourcentage (Cthulhu). */
     base: z.number().int().min(0).max(100).optional(),
+    /** Le groupe de la ligne (compétences de combat, de connaissance…), dans l'ordre où les groupes paraissent. */
+    group: z.string().trim().min(1).max(60).optional(),
   })
   .strict();
 
@@ -127,6 +158,9 @@ export const fieldSchema = z.discriminatedUnion("type", [
       default: z.number().int().optional(),
       /** Le modificateur, en formule ; sans elle, la caractéristique n'en a pas. */
       mod: formulaSchema.optional(),
+      look: z.enum(FIELD_LOOKS.stat).optional(),
+      /** Listes de compétences dont les lignes liées à cette caractéristique s'affichent dans son bloc (présentation « block »). */
+      with: z.array(keySchema).max(4).optional(),
     })
     .strict(),
   z
@@ -139,6 +173,7 @@ export const fieldSchema = z.discriminatedUnion("type", [
       color: z.enum(FIELD_COLORS).optional(),
       /** Une jauge qui monte quand ça va mal (stress, blessures). */
       inverted: z.boolean().optional(),
+      look: z.enum(FIELD_LOOKS.gauge).optional(),
     })
     .strict(),
   z
@@ -147,9 +182,12 @@ export const fieldSchema = z.discriminatedUnion("type", [
       type: z.literal("dots"),
       count: z.union([z.number().int().min(1).max(30), formulaSchema]),
       color: z.enum(FIELD_COLORS).optional(),
+      look: z.enum(FIELD_LOOKS.dots).optional(),
     })
     .strict(),
-  z.object({ ...fieldBase, type: z.literal("percent"), default: z.number().int().min(0).max(100).optional() }).strict(),
+  z
+    .object({ ...fieldBase, type: z.literal("percent"), default: z.number().int().min(0).max(100).optional(), look: z.enum(FIELD_LOOKS.percent).optional() })
+    .strict(),
   z.object({ ...fieldBase, type: z.literal("dice"), formula: formulaSchema.optional() }).strict(),
   z
     .object({
@@ -164,7 +202,9 @@ export const fieldSchema = z.discriminatedUnion("type", [
     .object({
       ...fieldBase,
       type: z.literal("table"),
-      columns: z.array(columnSchema).min(1).max(8),
+      columns: z.array(columnSchema).min(1).max(12),
+      /** Une colonne de texte affichée sous sa ligne, sur toute la largeur (le « spécial » d'une arme). */
+      detail: keySchema.optional(),
     })
     .strict(),
   z
@@ -182,6 +222,12 @@ export const fieldSchema = z.discriminatedUnion("type", [
       total: formulaSchema.optional(),
       /** Les joueurs peuvent ajouter leurs propres lignes. */
       custom: z.boolean().optional(),
+      /** Une case par ligne pour noter une réussite (expérience de l'Appel de Cthulhu). */
+      marks: z.boolean().optional(),
+      /** `nested` : les lignes s'affichent dans le bloc de leur caractéristique (voir `with`). */
+      look: z.enum(FIELD_LOOKS.skills).optional(),
+      /** Libellé commun des lignes dans le bloc d'une caractéristique (« Sauvegarde »). */
+      nestedLabel: labelSchema.optional(),
     })
     .strict(),
   z.object({ ...fieldBase, type: z.literal("cards"), tags: z.array(optionSchema).max(30).optional() }).strict(),
@@ -197,6 +243,8 @@ export const sectionSchema = z
     key: keySchema,
     title: z.string().trim().max(80),
     columns: z.number().int().min(1).max(4).optional(),
+    /** La colonne de page de l'onglet où la section se range (1 à 3) ; 0 : toute la largeur. */
+    column: z.number().int().min(0).max(3).optional(),
     fields: z.array(fieldSchema).max(80),
   })
   .strict();
@@ -206,6 +254,10 @@ export const tabSchema = z
   .object({
     key: keySchema,
     title: labelSchema,
+    /** Colonnes de page (comme les fiches papier) ; une seule sur téléphone. */
+    columns: z.number().int().min(1).max(3).optional(),
+    /** Largeurs relatives des colonnes de page (1 à 6 chacune). */
+    columnWidths: z.array(z.number().int().min(1).max(6)).min(1).max(3).optional(),
     sections: z.array(sectionSchema).max(30),
   })
   .strict();
@@ -242,6 +294,11 @@ export const templateBodySchema = z
     /** Le champ où le MJ verse l'expérience en fin de séance. */
     xpField: keySchema.optional(),
     rests: z.array(restSchema).max(4).optional(),
+    /** L'habillage (les modèles officiels portent celui de leur jeu). */
+    theme: z.enum(SHEET_THEMES).optional(),
+    /** Couleur d'accent, en #rrggbb. */
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Couleur : #rrggbb").optional(),
+    headings: z.enum(HEADING_STYLES).optional(),
   })
   .strict();
 export type TemplateBody = z.infer<typeof templateBodySchema>;
@@ -300,9 +357,16 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
   for (const tab of body.tabs) {
     if (tabKeys.has(tab.key)) issues.push({ path: `tabs.${tab.key}`, message: `Onglet « ${tab.key} » en double` });
     tabKeys.add(tab.key);
+    const pageColumns = tab.columns ?? 1;
+    if (tab.columnWidths && tab.columnWidths.length !== pageColumns) {
+      issues.push({ path: `tabs.${tab.key}`, message: `Il faut une largeur par colonne de page (${pageColumns})` });
+    }
     for (const section of tab.sections) {
       if (sectionKeys.has(section.key)) issues.push({ path: `sections.${section.key}`, message: `Section « ${section.key} » en double` });
       sectionKeys.add(section.key);
+      if ((section.column ?? 0) > pageColumns) {
+        issues.push({ path: `sections.${section.key}`, message: `L'onglet n'a que ${pageColumns} colonne(s) de page` });
+      }
     }
   }
   for (const field of fields) {
@@ -315,6 +379,15 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
         seen.add(column.key);
         if (column.type === "select" && !column.options?.length) issues.push({ path: `${field.key}.${column.key}`, message: "Une colonne à choix a besoin d'options" });
         if ((column.multiline || column.suggest) && column.type !== "text") issues.push({ path: `${field.key}.${column.key}`, message: "Seule une colonne de texte s'écrit sur plusieurs lignes ou propose des compétences" });
+        if (column.from) {
+          const source = field.columns.find((item) => item.key === column.from!.column);
+          if (!source?.suggest) issues.push({ path: `${field.key}.${column.key}`, message: `« ${column.from.column} » n'est pas une colonne qui propose des compétences` });
+          else if (source.from) issues.push({ path: `${field.key}.${column.key}`, message: "Une colonne calculée ne se calcule pas depuis une autre" });
+        }
+      }
+      if (field.detail) {
+        const detail = field.columns.find((column) => column.key === field.detail);
+        if (!detail || detail.type !== "text" || detail.from) issues.push({ path: `${field.key}.detail`, message: `« ${field.detail} » doit être une colonne de texte du tableau` });
       }
     }
     if (field.type === "skills") {
@@ -329,12 +402,24 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
     }
   }
 
+  const nestedIn = new Set<string>();
   for (const field of fields) {
+    if (field.type === "stat") {
+      for (const key of field.with ?? []) {
+        if (byKey.get(key)?.type !== "skills") issues.push({ path: `${field.key}.with`, message: `« ${key} » n'est pas une liste de compétences` });
+        else nestedIn.add(key);
+      }
+    }
     if (field.type !== "table") continue;
     for (const column of field.columns) {
       if (column.suggest && byKey.get(column.suggest)?.type !== "skills") {
         issues.push({ path: `${field.key}.${column.key}`, message: `« ${column.suggest} » n'est pas une liste de compétences` });
       }
+    }
+  }
+  for (const field of fields) {
+    if (field.type === "skills" && field.look === "nested" && !nestedIn.has(field.key)) {
+      issues.push({ path: field.key, message: "Une liste « dans les caractéristiques » doit être citée par au moins une caractéristique (« with »)" });
     }
   }
 

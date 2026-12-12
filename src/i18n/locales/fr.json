@@ -2998,6 +2998,7 @@
     "lower": "Baisser",
     "raise": "Monter",
     "addTemp": "+ temporaires",
+    "skillMark": "Réussite notée pour l'expérience : {{skill}}",
     "noSessionFields": "Ce modèle ne marque aucun champ pour le mode séance.",
     "addedFields": "Champs ajoutés",
     "editOnWeb": "Les textes, l'équipement et les compétences se modifient sur le site.",
