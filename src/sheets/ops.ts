@@ -106,7 +106,7 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
           } else if (column.type === "select") {
             if (typeof cell === "string" && column.options?.includes(cell)) row[column.key] = cell;
           } else if (typeof cell === "string") {
-            row[column.key] = cell.slice(0, column.type === "dice" ? 60 : 500);
+            row[column.key] = cell.slice(0, column.type === "dice" ? 60 : column.multiline ? 2000 : 500);
           }
         }
         return row;
@@ -202,7 +202,12 @@ export function applySheetOps(
     switch (op.op) {
       case "set": {
         const field = fieldFor(op.key);
-        const cleaned = cleanFieldValue(field, op.value);
+        let cleaned = cleanFieldValue(field, op.value);
+        if (field.type === "skills" && cleaned && typeof cleaned === "object" && "ranks" in cleaned && cleaned.extra) {
+          // Une compétence ajoutée ne se rattache qu'à une caractéristique de la fiche.
+          const statKind = (key: string) => fields.get(key)?.type;
+          cleaned = { ...cleaned, extra: cleaned.extra.map(({ stat, ...row }) => (stat && (statKind(stat) === "stat" || statKind(stat) === "number") ? { ...row, stat } : row)) };
+        }
         if (cleaned === null || cleaned === "") delete values[op.key];
         else values[op.key] = cleaned;
         break;

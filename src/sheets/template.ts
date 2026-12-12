@@ -62,6 +62,10 @@ const columnSchema = z
     type: z.enum(COLUMN_TYPES),
     options: z.array(optionSchema).max(50).optional(),
     width: z.number().int().min(40).max(400).optional(),
+    /** Colonne de texte sur plusieurs lignes (retour à la ligne permis). */
+    multiline: z.boolean().optional(),
+    /** Clé d'une liste de compétences : la saisie propose les compétences de la fiche. */
+    suggest: keySchema.optional(),
   })
   .strict();
 
@@ -310,6 +314,7 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
         if (seen.has(column.key)) issues.push({ path: `${field.key}.${column.key}`, message: `Colonne « ${column.key} » en double` });
         seen.add(column.key);
         if (column.type === "select" && !column.options?.length) issues.push({ path: `${field.key}.${column.key}`, message: "Une colonne à choix a besoin d'options" });
+        if ((column.multiline || column.suggest) && column.type !== "text") issues.push({ path: `${field.key}.${column.key}`, message: "Seule une colonne de texte s'écrit sur plusieurs lignes ou propose des compétences" });
       }
     }
     if (field.type === "skills") {
@@ -321,6 +326,15 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
     }
     if ((field.type === "number" || field.type === "stat" || field.type === "track") && field.min !== undefined && field.max !== undefined && field.min > field.max) {
       issues.push({ path: field.key, message: "Le minimum dépasse le maximum" });
+    }
+  }
+
+  for (const field of fields) {
+    if (field.type !== "table") continue;
+    for (const column of field.columns) {
+      if (column.suggest && byKey.get(column.suggest)?.type !== "skills") {
+        issues.push({ path: `${field.key}.${column.key}`, message: `« ${column.suggest} » n'est pas une liste de compétences` });
+      }
     }
   }
 
