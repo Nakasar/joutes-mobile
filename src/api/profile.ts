@@ -24,6 +24,8 @@ export interface MyProfile {
     postalCode?: string;
   };
   notifications: NotificationSetting[];
+  /** Absent tant que le serveur ne connaît pas le réglage. */
+  privacy?: { hideCollection: boolean };
 }
 
 export interface MyProfilePatch {
@@ -39,6 +41,8 @@ export interface MyProfilePatch {
     postalCode?: string;
   } | null;
   notification?: { channel: string; type: string; enabled: boolean };
+  /** Cacher la collection aux amis et aux membres des groupes. */
+  hideCollection?: boolean;
 }
 
 export function getMyProfile(): Promise<MyProfile> {
