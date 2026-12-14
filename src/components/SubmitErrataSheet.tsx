@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { createErrata } from "../api/erratas";
 import type { CardDetail, ErrataType } from "../api/types";
 import { currentLocale } from "../i18n";
+import { RichTextEditor } from "./RichTextEditor";
 
 const ERRATA_TYPES: ErrataType[] = ["errata", "clarification", "ruling"];
 
@@ -91,9 +92,9 @@ export function SubmitErrataSheet({
 
           <label className="field">
             <span className="field__label">{t("errata.detailsLabel")}</span>
-            <textarea
+            <RichTextEditor
               value={details}
-              onChange={(e) => setDetails(e.currentTarget.value)}
+              onChange={setDetails}
               placeholder={t("errata.detailsPlaceholder")}
               rows={5}
               maxLength={5000}

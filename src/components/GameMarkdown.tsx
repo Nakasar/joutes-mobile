@@ -2,6 +2,7 @@ import { isValidElement, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkRichText } from "../lib/rich-text/remark";
 import { KeywordBadge } from "./KeywordBadge";
 
 /** Texte brut d'un contenu de lien, pour nommer la carte avant que l'API réponde. */
@@ -46,7 +47,7 @@ export function GameMarkdown({
   return (
     <div className="markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkRichText]}
         // Le nettoyeur d'URL par défaut de react-markdown n'autorise qu'une
         // liste fixe de protocoles « sûrs » et efface silencieusement les
         // autres — dont nos pseudo-liens keyword:// et card:// : on les laisse

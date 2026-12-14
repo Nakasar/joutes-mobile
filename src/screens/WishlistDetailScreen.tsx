@@ -16,6 +16,7 @@ import { StatusView } from "../components/StatusView";
 import { WishlistCardPickerSheet } from "../components/WishlistCardPickerSheet";
 import { useApi } from "../hooks/useApi";
 import { CardImage } from "../components/CardImage";
+import { markdownToText } from "../lib/rich-text/markdown";
 
 function visibilityLabel(
   visibility: WishlistVisibility | undefined,
@@ -254,7 +255,7 @@ export function WishlistDetailScreen() {
       {wishlist && (
         <>
           <p className="list-meta">
-            {wishlist.description && <>{wishlist.description}<br /></>}
+            {wishlist.description && <>{markdownToText(wishlist.description)}<br /></>}
             <span className="chip visibility-badge">
               {visibilityLabel(wishlist.visibility, t)}
             </span>

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { createPolicy } from "../api/policies";
 import type { Policy } from "../api/types";
 import { currentLocale } from "../i18n";
+import { RichTextEditor } from "./RichTextEditor";
 
 /**
  * Publication d'une politique (règle d'organisation, clarification) pour un
@@ -73,9 +74,9 @@ export function CreatePolicySheet({
 
           <label className="field">
             <span className="field__label">{t("policies.contentLabel")}</span>
-            <textarea
+            <RichTextEditor
               value={content}
-              onChange={(e) => setContent(e.currentTarget.value)}
+              onChange={setContent}
               placeholder={t("policies.contentPlaceholder")}
               rows={8}
               maxLength={20000}

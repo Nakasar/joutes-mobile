@@ -9,6 +9,7 @@ import { PinIcon, TrophyIcon } from "../components/icons";
 import { useApi } from "../hooks/useApi";
 import { currentLocale } from "../i18n";
 import { useAuth } from "../store/auth";
+import { UserMarkdown } from "../components/UserMarkdown";
 
 function formatPlayedAt(iso: string): string {
   return new Date(iso).toLocaleDateString(currentLocale(), {
@@ -164,7 +165,7 @@ export function GameMatchDetailScreen() {
               <h2 className="section-title">{t("gameMatches.notesLabel")}</h2>
               {/* Notes saisies au fil de la partie : les retours à la ligne en
                   font la structure, ils doivent être conservés. */}
-              <p style={{ whiteSpace: "pre-wrap" }}>{data.battleReport.notes}</p>
+              <UserMarkdown>{data.battleReport.notes}</UserMarkdown>
             </>
           )}
         </>

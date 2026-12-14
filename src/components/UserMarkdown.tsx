@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkRichText } from "../lib/rich-text/remark";
 import { isSafeUrl } from "../lib/safe-url";
 
 /**
@@ -18,7 +19,7 @@ export function UserMarkdown({ children }: { children: string }) {
   return (
     <div className="user-markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkRichText]}
         urlTransform={(url) => (isSafeUrl(url) ? url : "")}
         components={{
           a: ({ href, children: content }) =>

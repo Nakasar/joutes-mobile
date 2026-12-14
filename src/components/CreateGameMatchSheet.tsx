@@ -8,6 +8,7 @@ import { useApi } from "../hooks/useApi";
 import { userLabel } from "../lib/user-tag";
 import { useAuth } from "../store/auth";
 import { PlusIcon, TrashIcon } from "./icons";
+import { RichTextEditor } from "./RichTextEditor";
 
 /** Participant sans compte, tel que le formulaire le tient avant l'envoi. */
 type Guest = { id: string; name: string };
@@ -264,9 +265,9 @@ export function CreateGameMatchSheet({
 
           <label className="field">
             <span className="field__label">{t("gameMatches.notesLabel")}</span>
-            <textarea
+            <RichTextEditor
               value={notes}
-              onChange={(e) => setNotes(e.currentTarget.value)}
+              onChange={setNotes}
               placeholder={t("gameMatches.notesPlaceholder")}
               rows={4}
               maxLength={10000}

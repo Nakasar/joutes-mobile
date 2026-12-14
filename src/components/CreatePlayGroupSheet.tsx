@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { createPlayGroup } from "../api/play-groups";
+import { RichTextEditor } from "./RichTextEditor";
 
 /**
  * Fonder un groupe de jeu : un nom, une description facultative. Le reste
@@ -47,12 +48,7 @@ export function CreatePlayGroupSheet({ onClose }: { onClose: () => void }) {
           </label>
           <label className="field">
             <span className="field__label">{t("groupManage.fields.description")}</span>
-            <textarea
-              value={description}
-              maxLength={500}
-              rows={3}
-              onChange={(e) => setDescription(e.currentTarget.value)}
-            />
+            <RichTextEditor value={description} maxLength={500} rows={3} onChange={setDescription} />
           </label>
 
           {error && <p className="form-error">{error}</p>}

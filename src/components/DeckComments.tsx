@@ -14,6 +14,8 @@ import { DeckCommentCardsSheet } from "./DeckCommentCardsSheet";
 import { CheckIcon, TrashIcon } from "./icons";
 import { StatusView } from "./StatusView";
 import { deckCommentErrorMessage } from "../lib/deck-comment-errors";
+import { RichTextEditor } from "./RichTextEditor";
+import { UserMarkdown } from "./UserMarkdown";
 
 const MAX_BODY = 2000;
 
@@ -125,12 +127,12 @@ export function DeckComments({
       {comment.replies?.map((child) => item(child, true))}
       {replyTo === comment.id && (
         <div className="comment-compose comment-compose--reply">
-          <textarea
+          <RichTextEditor
             rows={2}
             maxLength={MAX_BODY}
             value={replyBody}
             placeholder={t("decks.comments.replyPlaceholder")}
-            onChange={(event) => setReplyBody(event.currentTarget.value)}
+            onChange={setReplyBody}
           />
           <button className="btn btn--grad" disabled={busy || !replyBody.trim()} onClick={() => reply(comment.id)}>
             {t("decks.comments.send")}
@@ -147,12 +149,12 @@ export function DeckComments({
       </p>
 
       <div className="card comment-compose">
-        <textarea
+        <RichTextEditor
           rows={3}
           maxLength={MAX_BODY}
           value={body}
           placeholder={t("decks.comments.placeholder")}
-          onChange={(event) => setBody(event.currentTarget.value)}
+          onChange={setBody}
         />
         {linked.length > 0 && (
           <div className="chip-set">
@@ -262,7 +264,7 @@ function CommentItem({
       {comment.deleted ? (
         <p className="muted">{t("decks.comments.deleted")}</p>
       ) : (
-        <p className="comment__body">{comment.body}</p>
+        <div className="comment__body"><UserMarkdown>{comment.body}</UserMarkdown></div>
       )}
 
       {comment.cards.length > 0 && (

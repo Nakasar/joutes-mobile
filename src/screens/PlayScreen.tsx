@@ -30,6 +30,7 @@ import { currentLocale } from "../i18n";
 import { getSyncKeys } from "../lib/tournament-sync-storage";
 import { formatDuration, timerIsPaused, timerRemainingSeconds } from "../lib/tournament-timer";
 import { useAuth } from "../store/auth";
+import { markdownToText } from "../lib/rich-text/markdown";
 
 const PAGE_SIZE = 20;
 
@@ -172,7 +173,7 @@ function LiveTournamentCard({ tournament }: { tournament: TournamentSummary }) {
           </div>
         )}
       </div>
-      {announcement && <p className="live-card__announce">{announcement.message}</p>}
+      {announcement && <p className="live-card__announce">{markdownToText(announcement.message)}</p>}
       <span className="live-card__cta">{t("tournaments.openMyMatch")}</span>
     </Link>
   );
