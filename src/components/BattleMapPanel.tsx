@@ -18,6 +18,8 @@ import {
   trianglePoints,
 } from "../lib/battle-map";
 import { PlusIcon, TrashIcon } from "./icons";
+import { RichTextEditor } from "./RichTextEditor";
+import { UserMarkdown } from "./UserMarkdown";
 
 /** Identifiant court d'un jeton ou d'un instant, dans la forme attendue par l'API. */
 function newId(): string {
@@ -405,7 +407,7 @@ export function BattleMapPanel({
       {!editable && snapshot.notes && (
         /* Les notes sont saisies au fil de la plume : leurs retours à la ligne
            font le récit, et les perdre le rendrait illisible. */
-        <p className="battle-map__notes">{snapshot.notes}</p>
+        <div className="battle-map__notes"><UserMarkdown headings={false}>{snapshot.notes}</UserMarkdown></div>
       )}
 
       {selectedUnit && (
@@ -436,9 +438,9 @@ export function BattleMapPanel({
 
           <label className="field">
             <span className="field__label">{t("battleMap.snapshotNotes")}</span>
-            <textarea
+            <RichTextEditor
               value={snapshot.notes ?? ""}
-              onChange={(e) => updateSnapshotFields({ notes: e.currentTarget.value })}
+              onChange={(notes) => updateSnapshotFields({ notes })}
               placeholder={t("battleMap.snapshotNotesPlaceholder")}
               rows={3}
               maxLength={MAX_SNAPSHOT_NOTES_LENGTH}

@@ -11,6 +11,7 @@ import { useApi } from "../hooks/useApi";
 import { currentLocale } from "../i18n";
 import { isSafeUrl } from "../lib/safe-url";
 import { useAuth } from "../store/auth";
+import { UserMarkdown } from "../components/UserMarkdown";
 
 const statusLabelKeys: Record<string, string> = {
   "sold-out": "events.statusSoldOut",
@@ -137,7 +138,7 @@ export function EventDetailScreen() {
             </p>
           )}
 
-          {data.description && <p className="list-meta">{data.description}</p>}
+          {data.description && <UserMarkdown>{data.description}</UserMarkdown>}
 
           {data.url && isSafeUrl(data.url) && (
             <a

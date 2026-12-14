@@ -6,6 +6,7 @@ import { LibraryResourceRow } from "../components/LibraryResourceRow";
 import { BoxIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
+import { UserMarkdown } from "../components/UserMarkdown";
 
 /** Une collection thématique : ressources et produits, dans l'ordre choisi, avec leurs notes. */
 export function LibraryCollectionScreen() {
@@ -29,7 +30,7 @@ export function LibraryCollectionScreen() {
               .filter(Boolean)
               .join(" · ")}
           </p>
-          {collection.description && <p style={{ marginBottom: 12 }}>{collection.description}</p>}
+          {collection.description && <div style={{ marginBottom: 12 }}><UserMarkdown headings={false}>{collection.description}</UserMarkdown></div>}
           {(collection.entries ?? []).map((entry, index) => (
             <div key={index} style={{ marginBottom: 8 }}>
               {entry.type === "resource" && entry.resource ? (

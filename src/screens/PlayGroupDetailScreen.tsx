@@ -155,7 +155,7 @@ function PlayGroupDetailContent({ groupId }: { groupId: string }) {
                   {/* La description est du markdown écrit par le groupe, et la
                       vitrine la rend déjà comme telle : la laisser en texte brut
                       ici afficherait les astérisques et perdrait les liens. */}
-                  <UserMarkdown>{group.data.description}</UserMarkdown>
+                  <UserMarkdown headings={false}>{group.data.description}</UserMarkdown>
                 </section>
               )}
 

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { DECK_VISIBILITIES } from "../../api/types";
 import type { DeckGuideSection, DeckMatchup, DeckMatchupRating, DeckVisibility } from "../../api/types";
 import { PlusIcon, TrashIcon } from "../icons";
+import { RichTextEditor } from "../RichTextEditor";
 
 const MATCHUP_RATINGS: DeckMatchupRating[] = ["favorable", "even", "unfavorable"];
 
@@ -83,12 +84,7 @@ export function DeckEditorInfos({
 
       <label className="field" style={{ margin: 0 }}>
         <span className="field__label">{t("decks.edit.description")}</span>
-        <textarea
-          value={description}
-          maxLength={2000}
-          rows={3}
-          onChange={(e) => onDescription(e.currentTarget.value)}
-        />
+        <RichTextEditor value={description} maxLength={2000} rows={3} onChange={onDescription} />
       </label>
 
       <div className="deck-infos__section">
@@ -105,16 +101,13 @@ export function DeckEditorInfos({
                 onGuide((list) => list.map((item, i) => (i === index ? { ...item, title: value } : item)));
               }}
             />
-            <textarea
+            <RichTextEditor
               value={section.body}
               maxLength={4000}
               rows={4}
               placeholder={t("decks.edit.sectionBody")}
               aria-label={t("decks.edit.sectionBody")}
-              onChange={(e) => {
-                const value = e.currentTarget.value;
-                onGuide((list) => list.map((item, i) => (i === index ? { ...item, body: value } : item)));
-              }}
+              onChange={(value) => onGuide((list) => list.map((item, i) => (i === index ? { ...item, body: value } : item)))}
             />
             <button
               className="btn btn--outline"

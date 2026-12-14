@@ -8,6 +8,7 @@ import {
 import type { PlayGroup } from "../api/types";
 import { CachedImage } from "./CachedImage";
 import { ImageIcon, TrashIcon } from "./icons";
+import { RichTextEditor } from "./RichTextEditor";
 
 type ImageKey = "logo" | "banner";
 
@@ -150,12 +151,7 @@ export function PlayGroupSettingsSheet({
           </label>
           <label className="field">
             <span className="field__label">{t("groupManage.fields.description")}</span>
-            <textarea
-              value={values.description}
-              maxLength={500}
-              rows={3}
-              onChange={(e) => set("description", e.currentTarget.value)}
-            />
+            <RichTextEditor value={values.description} maxLength={500} rows={3} onChange={(text) => set("description", text)} />
           </label>
 
           {imageField("logo")}

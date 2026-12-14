@@ -3096,5 +3096,26 @@
       "tooLong": "Troppo lungo",
       "needsWork": "Da rivedere"
     }
+  },
+  "richText": {
+    "toolbar": "Formattazione",
+    "bold": "Grassetto",
+    "italic": "Corsivo",
+    "bulletList": "Elenco puntato",
+    "orderedList": "Elenco numerato",
+    "heading": "Titolo",
+    "quote": "Citazione",
+    "link": "Link",
+    "card": "Cita una carta",
+    "more": "Altra formattazione",
+    "modeVisual": "Modalità visuale",
+    "modeMarkdown": "Modalità Markdown",
+    "cardSearchHint": "Scrivi il nome di una carta…",
+    "cardNoResult": "Nessuna carta trovata",
+    "linkUrl": "Indirizzo del link",
+    "linkApply": "Collega",
+    "boldSample": "testo in grassetto",
+    "italicSample": "testo in corsivo",
+    "linkSample": "testo del link"
   }
 }

@@ -3096,5 +3096,26 @@
       "tooLong": "Trop long",
       "needsWork": "À retravailler"
     }
+  },
+  "richText": {
+    "toolbar": "Mise en forme",
+    "bold": "Gras",
+    "italic": "Italique",
+    "bulletList": "Liste à puces",
+    "orderedList": "Liste numérotée",
+    "heading": "Titre",
+    "quote": "Citation",
+    "link": "Lien",
+    "card": "Citer une carte",
+    "more": "Plus de mise en forme",
+    "modeVisual": "Mode visuel",
+    "modeMarkdown": "Mode Markdown",
+    "cardSearchHint": "Tapez le nom d'une carte…",
+    "cardNoResult": "Aucune carte trouvée",
+    "linkUrl": "Adresse du lien",
+    "linkApply": "Lier",
+    "boldSample": "texte en gras",
+    "italicSample": "texte en italique",
+    "linkSample": "texte du lien"
   }
 }

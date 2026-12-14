@@ -3096,5 +3096,26 @@
       "tooLong": "Too long",
       "needsWork": "Needs work"
     }
+  },
+  "richText": {
+    "toolbar": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "heading": "Heading",
+    "quote": "Quote",
+    "link": "Link",
+    "card": "Mention a card",
+    "more": "More formatting",
+    "modeVisual": "Visual mode",
+    "modeMarkdown": "Markdown mode",
+    "cardSearchHint": "Type a card name…",
+    "cardNoResult": "No card found",
+    "linkUrl": "Link address",
+    "linkApply": "Link",
+    "boldSample": "bold text",
+    "italicSample": "italic text",
+    "linkSample": "link text"
   }
 }

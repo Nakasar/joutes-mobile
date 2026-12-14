@@ -16,6 +16,7 @@ import { colorFor, initialOf, tintStyle } from "../lib/game-visuals";
 import { GAME_TYPE_ORDER, gameTypeOrderIndex, isKnownGameType } from "../lib/game-types";
 import { listMeta } from "../lib/offline-store";
 import { useAuth } from "../store/auth";
+import { markdownToText } from "../lib/rich-text/markdown";
 
 /**
  * Une tuile de jeu.
@@ -69,7 +70,7 @@ function GameTile({
       </span>
 
       <h2 className="game-tile__name">{game.name}</h2>
-      {game.description && <p className="game-tile__desc">{game.description}</p>}
+      {game.description && <p className="game-tile__desc">{markdownToText(game.description)}</p>}
 
       {!browsable && (
         <span className="game-tile__note">

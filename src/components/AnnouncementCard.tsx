@@ -45,7 +45,7 @@ export function AnnouncementCard({
         )}
       </div>
       {date && <p className="announcement-card__date">{date}</p>}
-      {announcement.body && <UserMarkdown>{announcement.body}</UserMarkdown>}
+      {announcement.body && <UserMarkdown headings={false}>{announcement.body}</UserMarkdown>}
     </article>
   );
 }
