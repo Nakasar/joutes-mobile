@@ -30,7 +30,7 @@ export function LibraryCollectionScreen() {
               .filter(Boolean)
               .join(" · ")}
           </p>
-          {collection.description && <div style={{ marginBottom: 12 }}><UserMarkdown>{collection.description}</UserMarkdown></div>}
+          {collection.description && <div style={{ marginBottom: 12 }}><UserMarkdown headings={false}>{collection.description}</UserMarkdown></div>}
           {(collection.entries ?? []).map((entry, index) => (
             <div key={index} style={{ marginBottom: 8 }}>
               {entry.type === "resource" && entry.resource ? (

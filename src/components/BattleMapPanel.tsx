@@ -407,7 +407,7 @@ export function BattleMapPanel({
       {!editable && snapshot.notes && (
         /* Les notes sont saisies au fil de la plume : leurs retours à la ligne
            font le récit, et les perdre le rendrait illisible. */
-        <div className="battle-map__notes"><UserMarkdown>{snapshot.notes}</UserMarkdown></div>
+        <div className="battle-map__notes"><UserMarkdown headings={false}>{snapshot.notes}</UserMarkdown></div>
       )}
 
       {selectedUnit && (

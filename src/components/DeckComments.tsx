@@ -264,7 +264,7 @@ function CommentItem({
       {comment.deleted ? (
         <p className="muted">{t("decks.comments.deleted")}</p>
       ) : (
-        <div className="comment__body"><UserMarkdown>{comment.body}</UserMarkdown></div>
+        <div className="comment__body"><UserMarkdown headings={false}>{comment.body}</UserMarkdown></div>
       )}
 
       {comment.cards.length > 0 && (

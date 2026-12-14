@@ -75,6 +75,7 @@ export function CreatePolicySheet({
           <label className="field">
             <span className="field__label">{t("policies.contentLabel")}</span>
             <RichTextEditor
+              headings
               value={content}
               onChange={setContent}
               placeholder={t("policies.contentPlaceholder")}

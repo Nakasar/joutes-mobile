@@ -106,6 +106,7 @@ export function RichTextEditor({
   autoFocus = false,
   id,
   "aria-label": ariaLabel,
+  headings = false,
 }: {
   value: string;
   onChange: (markdown: string) => void;
@@ -118,6 +119,11 @@ export function RichTextEditor({
   autoFocus?: boolean;
   id?: string;
   "aria-label"?: string;
+  /**
+   * Titres permis (comme l'éditeur complet du site). Sans, le champ suit
+   * l'éditeur compact du site, qui n'en écrit pas.
+   */
+  headings?: boolean;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>(readMode);
@@ -392,7 +398,7 @@ export function RichTextEditor({
     let command: (() => void) | null = null;
     if (/^[-*+]$/.test(before)) command = () => exec("insertUnorderedList");
     else if (/^\d{1,3}[.)]$/.test(before)) command = () => exec("insertOrderedList");
-    else if (/^#{1,3}$/.test(before)) command = () => exec("formatBlock", `<h${before.length + 1 > 3 ? 3 : 2}>`);
+    else if (headings && /^#{1,3}$/.test(before)) command = () => exec("formatBlock", `<h${before.length + 1 > 3 ? 3 : 2}>`);
     else if (before === ">") command = toggleQuote;
     if (!command) return;
     event.preventDefault();
@@ -459,6 +465,8 @@ export function RichTextEditor({
                 className="rte-link"
                 onSubmit={(event) => {
                   event.preventDefault();
+                  // Un formulaire de la page ne doit pas recevoir cet envoi (les évènements React traversent le portail).
+                  event.stopPropagation();
                   applyLink();
                 }}
               >
@@ -479,9 +487,11 @@ export function RichTextEditor({
             )}
             {more && (
               <div className="rte-more">
-                <button type="button" className="rte-tool" onClick={actions.heading} aria-label={t("richText.heading")}>
-                  <Heading2 size={20} />
-                </button>
+                {headings ? (
+                  <button type="button" className="rte-tool" onClick={actions.heading} aria-label={t("richText.heading")}>
+                    <Heading2 size={20} />
+                  </button>
+                ) : null}
                 <button type="button" className="rte-tool" onClick={actions.quote} aria-label={t("richText.quote")}>
                   <Quote size={20} />
                 </button>

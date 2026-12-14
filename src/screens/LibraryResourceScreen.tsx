@@ -217,7 +217,7 @@ export function LibraryResourceScreen() {
               {review.tags.length > 0 && (
                 <p className="muted">{review.tags.map((tag) => t(`library.reviewTags.${tag}`)).join(" · ")}</p>
               )}
-              {review.text && <UserMarkdown>{review.text}</UserMarkdown>}
+              {review.text && <UserMarkdown headings={false}>{review.text}</UserMarkdown>}
             </div>
           ))}
           <StatusView

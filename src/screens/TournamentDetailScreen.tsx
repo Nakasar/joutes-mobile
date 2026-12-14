@@ -183,7 +183,7 @@ function PortalHeader({
           className={`portal-announce${announcement.level === "urgent" ? " portal-announce--urgent" : ""}`}
         >
           <MegaphoneIcon size={18} />
-          <div className="portal-announce__text"><UserMarkdown>{announcement.message}</UserMarkdown></div>
+          <div className="portal-announce__text"><UserMarkdown headings={false}>{announcement.message}</UserMarkdown></div>
         </div>
       )}
       {(state?.announcements.length ?? 0) > 1 && (
@@ -985,7 +985,7 @@ function InfoTab({
                 key={a.id}
                 className={`announce-list__item${a.level === "urgent" ? " announce-list__item--urgent" : ""}`}
               >
-                <div className="announce-list__text"><UserMarkdown>{a.message}</UserMarkdown></div>
+                <div className="announce-list__text"><UserMarkdown headings={false}>{a.message}</UserMarkdown></div>
                 <p className="muted announce-list__date">
                   {a.level === "urgent" && `${t("tournaments.announcements.urgent")} · `}
                   {formatDateTime(a.createdAt)}

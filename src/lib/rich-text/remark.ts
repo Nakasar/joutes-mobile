@@ -73,3 +73,30 @@ export function remarkRichText(options: { cards?: boolean } = {}) {
 export function cardMentionsToBrackets(markdown: string): string {
   return markdown.replace(CARD_MENTION, (_, name: string) => `[${name.trim()}]`);
 }
+
+/**
+ * Pour les champs qui étaient du texte brut et que l'éditeur compact remplit
+ * désormais : ce dernier n'écrit jamais de titre, donc un titre lu là vient
+ * d'un ancien texte (« # 1 du tournoi », une ligne soulignée de `---`). On le
+ * rend tel qu'il a été écrit, en paragraphe.
+ */
+export function remarkLiteralHeadings() {
+  return (tree: Root, file: { value?: unknown }) => {
+    const source = typeof file.value === "string" ? file.value : String(file.value ?? "");
+    const visit = (parent: { children: RootContent[] }) => {
+      parent.children = parent.children.map((node) => {
+        if (node.type === "heading") {
+          const start = node.position?.start.offset;
+          const end = node.position?.end.offset;
+          const value = start !== undefined && end !== undefined ? source.slice(start, end) : "";
+          return { type: "paragraph", children: [{ type: "text", value }] } as RootContent;
+        }
+        if ("children" in node && Array.isArray(node.children) && (node.type === "blockquote" || node.type === "list" || node.type === "listItem")) {
+          visit(node as { children: RootContent[] });
+        }
+        return node;
+      });
+    };
+    visit(tree);
+  };
+}

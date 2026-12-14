@@ -1,6 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { remarkRichText } from "../lib/rich-text/remark";
+import { remarkLiteralHeadings, remarkRichText } from "../lib/rich-text/remark";
 import { isSafeUrl } from "../lib/safe-url";
 
 /**
@@ -14,12 +14,15 @@ import { isSafeUrl } from "../lib/safe-url";
  * Les liens sortants s'ouvrent dans le navigateur du système, et seuls
  * `http(s)` passent : un `javascript:` collé dans une description ne doit pas
  * se retrouver dans un `href`.
+ *
+ * `headings={false}` pour un champ que l'éditeur compact du site remplit (et
+ * qui était du texte brut) : un `# …` y reste du texte.
  */
-export function UserMarkdown({ children }: { children: string }) {
+export function UserMarkdown({ children, headings = true }: { children: string; headings?: boolean }) {
   return (
     <div className="user-markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkRichText]}
+        remarkPlugins={headings ? [remarkGfm, remarkRichText] : [remarkGfm, remarkLiteralHeadings, remarkRichText]}
         urlTransform={(url) => (isSafeUrl(url) ? url : "")}
         components={{
           // Seules les images de Joutes s'affichent : une image d'ailleurs ferait

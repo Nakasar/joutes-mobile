@@ -266,6 +266,7 @@ export function CreateGameMatchSheet({
           <label className="field">
             <span className="field__label">{t("gameMatches.notesLabel")}</span>
             <RichTextEditor
+              headings
               value={notes}
               onChange={setNotes}
               placeholder={t("gameMatches.notesPlaceholder")}
