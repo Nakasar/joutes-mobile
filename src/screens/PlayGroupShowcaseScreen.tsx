@@ -156,7 +156,7 @@ export function PlayGroupShowcaseScreen() {
 
       {data.group.description && (
         <section className="card">
-          <UserMarkdown>{data.group.description}</UserMarkdown>
+          <UserMarkdown headings={false}>{data.group.description}</UserMarkdown>
         </section>
       )}
 

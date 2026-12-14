@@ -207,7 +207,7 @@ export function DeckDetailScreen() {
             <>
               {deck.description ? (
                 <div className="card">
-                  <UserMarkdown>{deck.description}</UserMarkdown>
+                  <UserMarkdown headings={false}>{deck.description}</UserMarkdown>
                 </div>
               ) : (
                 <p className="status muted">{t("decks.noDescription")}</p>
@@ -253,7 +253,7 @@ export function DeckDetailScreen() {
               deck.guide.map((section, index) => (
                 <section key={`${section.title}-${index}`} className="card">
                   <h3 className="section-label">{section.title}</h3>
-                  <UserMarkdown>{section.body}</UserMarkdown>
+                  <UserMarkdown headings={false}>{section.body}</UserMarkdown>
                 </section>
               ))
             ) : (

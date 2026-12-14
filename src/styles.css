@@ -13373,3 +13373,250 @@ a.settings-row:active,
   padding-left: 8px;
   border-left: 2px solid var(--muted);
 }
+
+/* ---------------------------------------------------------------------------
+   Éditeur de texte enrichi (components/RichTextEditor.tsx)
+   --------------------------------------------------------------------------- */
+
+.rt-card-mention {
+  border-radius: 4px;
+  padding: 0 3px;
+  background: rgba(96, 165, 250, 0.14);
+  color: #2563eb;
+  font-weight: 500;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rt-card-mention,
+  :root:not([data-theme="light"]) .rt-card {
+    color: #60a5fa;
+  }
+}
+
+:root[data-theme="dark"] .rt-card-mention,
+:root[data-theme="dark"] .rt-card {
+  color: #60a5fa;
+}
+
+.rte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.rte-editor,
+.rte-area {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 0.75em 0.9em;
+  background-color: var(--surface);
+  color: var(--text);
+  outline: none;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.rte-area {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  resize: vertical;
+}
+
+.rte--focused .rte-editor {
+  border-color: var(--primary);
+}
+
+.rte--disabled .rte-editor {
+  opacity: 0.6;
+}
+
+.rte-editor {
+  position: relative;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.rte-editor[data-empty]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  left: 0.9em;
+  top: 0.75em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.rte-editor p {
+  margin: 0 0 0.5em;
+}
+
+.rte-editor ul,
+.rte-editor ol {
+  margin: 0 0 0.5em;
+  padding-left: 1.3em;
+}
+
+.rte-editor blockquote {
+  margin: 0 0 0.5em;
+  padding-left: 0.8em;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+
+.rt-card {
+  border-radius: 4px;
+  padding: 0 3px;
+  background: rgba(96, 165, 250, 0.14);
+  color: #2563eb;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rt-raw,
+.rt-raw-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+.rt-raw-block {
+  display: block;
+  padding: 0.5em 0.7em;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.rt-gm {
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 10px;
+  padding: 0.5em 0.7em;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.rte-count {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rte-count--over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* La barre, collée au-dessus du clavier. */
+.rte-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--tabbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+
+.rte-bar,
+.rte-more {
+  display: flex;
+  gap: 4px;
+}
+
+.rte-tool {
+  flex: 1;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  padding: 0;
+}
+
+.rte-tool--on {
+  background: var(--chip);
+  color: var(--primary);
+}
+
+.rte-mode {
+  flex: 2;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.rte-cards {
+  display: flex;
+  flex-direction: column;
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.rte-cards__hint {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.rte-cards__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border-2);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+
+.rte-cards__name {
+  font-weight: 600;
+}
+
+.rte-cards__sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.rte-link {
+  display: flex;
+  gap: 6px;
+}
+
+.rte-link input {
+  flex: 1;
+  min-width: 0;
+}
+
+.rte-link__ok {
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  background: var(--primary);
+  color: var(--primary-fg);
+  font: inherit;
+  font-weight: 600;
+}

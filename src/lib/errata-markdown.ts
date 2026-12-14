@@ -5,6 +5,7 @@ import {
   KEYWORD_VALUE_SUFFIX_SOURCE,
 } from "./riftbound-keywords";
 import { replaceIconTags } from "./riftbound-icons";
+import { cardMentionsToBrackets } from "./rich-text/remark";
 
 // Portage de `lib/errata-markdown.ts` (joutes-app). Réécrit le markdown libre
 // (erratas, rulings, news…) pour styliser mots-clés, icônes et noms de cartes.
@@ -75,6 +76,8 @@ export function annotateErrataMarkdown(
   text: string,
   cardIdByName: Map<string, string>,
 ): string {
+  // `[[Carte]]` (éditeur de texte) se lit comme `[Carte]` (convention des errata).
+  text = cardMentionsToBrackets(text);
   const idByName = getKeywordIdByName();
 
   const applyPlainKeywords = (segment: string): string => {

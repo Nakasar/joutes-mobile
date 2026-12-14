@@ -54,6 +54,7 @@ import {
 } from "../lib/tournament-deadline";
 import { TournamentBracket } from "../components/TournamentBracket";
 import { presetStats, type MatchStatDefinition } from "../lib/tournament-presets";
+import { UserMarkdown } from "../components/UserMarkdown";
 
 const TABS = ["match", "standings", "info"] as const;
 type Tab = (typeof TABS)[number];
@@ -182,7 +183,7 @@ function PortalHeader({
           className={`portal-announce${announcement.level === "urgent" ? " portal-announce--urgent" : ""}`}
         >
           <MegaphoneIcon size={18} />
-          <p className="portal-announce__text">{announcement.message}</p>
+          <div className="portal-announce__text"><UserMarkdown headings={false}>{announcement.message}</UserMarkdown></div>
         </div>
       )}
       {(state?.announcements.length ?? 0) > 1 && (
@@ -984,7 +985,7 @@ function InfoTab({
                 key={a.id}
                 className={`announce-list__item${a.level === "urgent" ? " announce-list__item--urgent" : ""}`}
               >
-                <p className="announce-list__text">{a.message}</p>
+                <div className="announce-list__text"><UserMarkdown headings={false}>{a.message}</UserMarkdown></div>
                 <p className="muted announce-list__date">
                   {a.level === "urgent" && `${t("tournaments.announcements.urgent")} · `}
                   {formatDateTime(a.createdAt)}
