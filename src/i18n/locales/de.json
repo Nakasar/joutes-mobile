@@ -2534,6 +2534,13 @@
     }
   },
   "profileEdit": {
+    "privacy": {
+      "title": "Privatsphäre",
+      "hideCollection": "Meine Sammlung verbergen",
+      "visibleHint": "Deine Freunde und die Mitglieder deiner Gruppen sehen, was du besitzt, und können dich bitten, es zu verleihen.",
+      "hiddenHint": "Deine Freunde und die Mitglieder deiner Gruppen sehen nicht mehr, was du besitzt, dein Profil zeigt keine Sammlungserfolge mehr, und niemand kann dich mehr um eine Leihe bitten.",
+      "stillVisible": "Weiterhin sichtbar: die Sammlungen deiner Gruppen, deine laufenden Leihen, bereits erhaltene Leihanfragen und deine Verkaufslisten auf ihrer eigenen Seite."
+    },
     "title": "Mein Konto",
     "displayName": "Name",
     "changeAvatar": "Avatar ändern",

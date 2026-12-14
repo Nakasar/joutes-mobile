@@ -60,6 +60,7 @@ export function ProfileEditScreen() {
           <AvatarBlock profile={profile} onSave={save} />
           <ProfileGroup profile={profile} email={user?.email} onSave={save} />
           <NotificationsGroup settings={profile.notifications} onSave={save} />
+          {profile.privacy && <PrivacyGroup hidden={profile.privacy.hideCollection} onSave={save} />}
           <SettingsGroup title={t("profileEdit.onWeb")} footer={t("profileEdit.onWebHint")}>
             <SettingsRow
               href={`${config.webUrl}/account?tab=subscription`}
@@ -379,6 +380,37 @@ function NotificationsGroup({ settings, onSave }: { settings: NotificationSettin
           />
         );
       })}
+      {error && <p className="form-error settings-list__error">{error}</p>}
+    </SettingsGroup>
+  );
+}
+
+/**
+ * Cacher sa collection à ses amis et aux membres de ses groupes : le même
+ * réglage que l'onglet Profil du site. Il agit tout de suite.
+ */
+function PrivacyGroup({ hidden, onSave }: { hidden: boolean; onSave: Save }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function toggle() {
+    setBusy(true);
+    setError(null);
+    const message = await onSave({ hideCollection: !hidden });
+    setBusy(false);
+    if (message) setError(message);
+  }
+
+  return (
+    <SettingsGroup title={t("profileEdit.privacy.title")} footer={t("profileEdit.privacy.stillVisible")}>
+      <SettingsSwitch
+        title={t("profileEdit.privacy.hideCollection")}
+        subtitle={hidden ? t("profileEdit.privacy.hiddenHint") : t("profileEdit.privacy.visibleHint")}
+        checked={hidden}
+        disabled={busy}
+        onChange={() => void toggle()}
+      />
       {error && <p className="form-error settings-list__error">{error}</p>}
     </SettingsGroup>
   );

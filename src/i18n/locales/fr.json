@@ -2534,6 +2534,13 @@
     }
   },
   "profileEdit": {
+    "privacy": {
+      "title": "Confidentialité",
+      "hideCollection": "Cacher ma collection",
+      "visibleHint": "Vos amis et les membres de vos groupes voient ce que vous possédez et peuvent vous demander de le prêter.",
+      "hiddenHint": "Vos amis et les membres de vos groupes ne voient plus ce que vous possédez, votre profil n'affiche plus vos succès de collection, et on ne peut plus vous demander un emprunt.",
+      "stillVisible": "Restent visibles : les collections de vos groupes, vos prêts en cours, les demandes d'emprunt déjà reçues et vos listes de vente, sur leur propre page."
+    },
     "title": "Mon compte",
     "displayName": "Pseudo",
     "changeAvatar": "Changer d'avatar",
