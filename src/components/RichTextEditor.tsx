@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Bold, Italic, List, ListOrdered, MoreHorizontal, Quote, Heading2, Link2, Spade } from "lucide-react";
 
 import { parseMarkdown, serializeMarkdown } from "../lib/rich-text/markdown";
-import { cardHtml, docToHtml, domToDoc, escapeHtml, inlineToHtml, safeUrl, type DomNode } from "../lib/rich-text/html";
+import { cardHtml, docToHtml, domToDoc, escapeHtml, inlineToHtml, linkInput, type DomNode } from "../lib/rich-text/html";
+import type { Block, Inline } from "../lib/rich-text/model";
 import { searchCards } from "../api/search";
 
 /*
@@ -164,6 +165,8 @@ export function RichTextEditor({
     setEmpty(!markdown.trim() && !root.querySelector("img,hr,table,[data-card],[data-raw-block],[data-gm]"));
     if (markdown !== valueRef.current) onChange(markdown);
   }, [onChange]);
+  const emitRef = useRef(emit);
+  emitRef.current = emit;
 
   const refresh = useCallback(() => {
     if (!selectionIn(editorRef.current)) return;
@@ -247,7 +250,7 @@ export function RichTextEditor({
     ul: () => (md ? prefixLine("- ") : run(() => exec("insertUnorderedList"))),
     ol: () => (md ? prefixLine("1. ") : run(() => exec("insertOrderedList"))),
     heading: () => (md ? prefixLine("## ") : run(() => exec("formatBlock", "<h2>"))),
-    quote: () => (md ? prefixLine("> ") : run(() => exec("formatBlock", "<blockquote>"))),
+    quote: () => (md ? prefixLine("> ") : run(toggleQuote)),
     card: () => {
       if (md) insertArea("[[");
       else run(() => exec("insertText", "[["));
@@ -264,7 +267,7 @@ export function RichTextEditor({
 
   const applyLink = () => {
     if (!linkDraft) return;
-    const url = safeUrl(linkDraft.href);
+    const url = linkInput(linkDraft.href);
     const range = linkDraft.range;
     setLinkDraft(null);
     if (!url) return;
@@ -310,6 +313,73 @@ export function RichTextEditor({
     watch(textBeforeCaret(root));
   };
 
+  /**
+   * Citation faite à la main : formatBlock de Chromium (WebView Android)
+   * produit un <blockquote> sans paragraphe, dont on ne sort plus avec Entrée.
+   */
+  const toggleQuote = () => {
+    const root = editorRef.current;
+    const range = selectionIn(root);
+    if (!root || !range) return;
+    let node: Node | null = range.startContainer;
+    while (node && node !== root && (node as HTMLElement).tagName !== "BLOCKQUOTE") node = node.parentNode;
+    if (node && node !== root) {
+      const quote = node as HTMLElement;
+      const first = quote.firstChild;
+      quote.replaceWith(...Array.from(quote.childNodes));
+      if (first) caretAt(first);
+      return;
+    }
+    let top: Node = range.startContainer;
+    while (top.parentNode && top.parentNode !== root) top = top.parentNode;
+    const quote = document.createElement("blockquote");
+    if (top === root || top.parentNode !== root) {
+      quote.innerHTML = "<p><br></p>";
+      root.append(quote);
+    } else {
+      const block = top as HTMLElement;
+      block.before(quote);
+      if (/^(H[1-6]|DIV)$/.test(block.tagName)) {
+        const paragraph = document.createElement("p");
+        while (block.firstChild) paragraph.append(block.firstChild);
+        block.remove();
+        if (!paragraph.firstChild) paragraph.innerHTML = "<br>";
+        quote.append(paragraph);
+      } else quote.append(block);
+    }
+    if (!quote.nextElementSibling) quote.after(Object.assign(document.createElement("p"), { innerHTML: "<br>" }));
+    caretAt(quote.firstChild ?? quote);
+  };
+
+  // Entrée dans un paragraphe vide en fin de citation : on en sort. Et la limite de longueur.
+  useEffect(() => {
+    const root = editorRef.current;
+    if (!root || mode !== "visual") return;
+    const onNativeBeforeInput = (event: InputEvent) => {
+      if (maxLength && valueRef.current.length >= maxLength && event.inputType.startsWith("insert") && event.inputType !== "insertParagraph") {
+        event.preventDefault();
+        return;
+      }
+      if (event.inputType !== "insertParagraph") return;
+      const range = selectionIn(root);
+      if (!range || !range.collapsed) return;
+      const block = blockOf(range.startContainer, root);
+      const container = block.parentElement;
+      if (block.tagName !== "P" || block.textContent?.trim() || !container || container.tagName !== "BLOCKQUOTE") return;
+      if (block !== container.lastElementChild) return;
+      event.preventDefault();
+      block.remove();
+      const paragraph = document.createElement("p");
+      paragraph.innerHTML = "<br>";
+      container.after(paragraph);
+      if (!container.firstElementChild) container.remove();
+      caretAt(paragraph);
+      emitRef.current();
+    };
+    root.addEventListener("beforeinput", onNativeBeforeInput);
+    return () => root.removeEventListener("beforeinput", onNativeBeforeInput);
+  }, [mode, maxLength]);
+
   const onBeforeInput = (event: React.FormEvent<HTMLDivElement>) => {
     // `- `, `1. `, `# `, `> ` en début de ligne : la mise en forme correspondante.
     const native = event.nativeEvent as InputEvent;
@@ -323,7 +393,7 @@ export function RichTextEditor({
     if (/^[-*+]$/.test(before)) command = () => exec("insertUnorderedList");
     else if (/^\d{1,3}[.)]$/.test(before)) command = () => exec("insertOrderedList");
     else if (/^#{1,3}$/.test(before)) command = () => exec("formatBlock", `<h${before.length + 1 > 3 ? 3 : 2}>`);
-    else if (before === ">") command = () => exec("formatBlock", "<blockquote>");
+    else if (before === ">") command = toggleQuote;
     if (!command) return;
     event.preventDefault();
     selectBack(before.length);
@@ -339,8 +409,12 @@ export function RichTextEditor({
     const doc = html
       ? domToDoc(new DOMParser().parseFromString(html, "text/html").body as unknown as DomNode)
       : parseMarkdown(text);
-    if (!doc.length) return;
-    const out = doc.length === 1 && doc[0].type === "paragraph" ? inlineToHtml(doc[0].content) : docToHtml(doc);
+    if (maxLength && valueRef.current.length >= maxLength) return;
+    // Pas d'images dans l'application : on ne saurait pas où les déposer.
+    const kept = withoutImages(doc);
+    if (!kept.length) return;
+    const first = kept[0];
+    const out = kept.length === 1 && first.type === "paragraph" ? inlineToHtml(first.content) : docToHtml(kept);
     run(() => exec("insertHTML", out));
   };
 
@@ -453,6 +527,7 @@ export function RichTextEditor({
           className="rte-area"
           value={value}
           rows={rows}
+          maxLength={maxLength}
           placeholder={placeholder}
           aria-label={ariaLabel}
           disabled={disabled}
@@ -493,4 +568,36 @@ export function RichTextEditor({
       {toolbar}
     </div>
   );
+}
+
+function caretAt(node: Node) {
+  const range = document.createRange();
+  range.setStart(node, 0);
+  range.collapse(true);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+/** Le document sans ses images. */
+function withoutImages(blocks: Block[]): Block[] {
+  const inline = (content: Inline[]) => content.filter((run) => run.kind !== "image");
+  return blocks.flatMap((block): Block[] => {
+    switch (block.type) {
+      case "paragraph":
+      case "heading": {
+        const content = inline(block.content);
+        return content.length ? [{ ...block, content }] : [];
+      }
+      case "quote":
+      case "gm":
+        return [{ ...block, blocks: withoutImages(block.blocks) }];
+      case "list":
+        return [{ ...block, items: block.items.map(withoutImages) }];
+      case "table":
+        return [{ ...block, rows: block.rows.map((row) => row.map(inline)) }];
+      default:
+        return [block];
+    }
+  });
 }

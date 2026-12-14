@@ -37,7 +37,7 @@ export type Inline = TextRun | CardRun | ImageRun | BreakRun | RawRun;
 export type Block =
   | { type: "paragraph"; content: Inline[] }
   | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; content: Inline[] }
-  | { type: "list"; ordered: boolean; start?: number; items: Block[][] }
+  | { type: "list"; ordered: boolean; start?: number; loose?: boolean; items: Block[][] }
   | { type: "quote"; blocks: Block[] }
   | { type: "rule" }
   | { type: "table"; align: TableAlign[]; rows: Inline[][][] }

@@ -22,6 +22,16 @@ export function UserMarkdown({ children }: { children: string }) {
         remarkPlugins={[remarkGfm, remarkRichText]}
         urlTransform={(url) => (isSafeUrl(url) ? url : "")}
         components={{
+          // Seules les images de Joutes s'affichent : une image d'ailleurs ferait
+          // charger une adresse tierce à chaque lecteur. Les autres restent un lien.
+          img: ({ src, alt }) =>
+            typeof src === "string" && isJoutesImage(src) ? (
+              <img src={src} alt={alt ?? ""} loading="lazy" style={{ maxWidth: "100%" }} />
+            ) : typeof src === "string" && src ? (
+              <a href={src} target="_blank" rel="noopener noreferrer">
+                {alt || src}
+              </a>
+            ) : null,
           a: ({ href, children: content }) =>
             href ? (
               <a href={href} target="_blank" rel="noopener noreferrer">
@@ -36,4 +46,14 @@ export function UserMarkdown({ children }: { children: string }) {
       </ReactMarkdown>
     </div>
   );
+}
+
+/** Le stockage d'images de Joutes (même règle que lib/media/blob-image-url.ts du site). */
+function isJoutesImage(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && (url.hostname === "blob.vercel-storage.com" || url.hostname.endsWith(".public.blob.vercel-storage.com"));
+  } catch {
+    return false;
+  }
 }

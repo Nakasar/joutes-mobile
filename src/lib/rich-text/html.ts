@@ -32,10 +32,24 @@ export function escapeHtml(text: string): string {
 
 /** Une adresse qu'on accepte de mettre dans un `href` ou un `src`. */
 export function safeUrl(url: string): string {
-  const trimmed = url.trim();
-  if (/^(https?:|mailto:|\/|#|\.\/)/i.test(trimmed)) return trimmed;
+  // Le navigateur ignore les caractères de contrôle : `java\tscript:` vaut `javascript:`.
+  // eslint-disable-next-line no-control-regex
+  const trimmed = url.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+  if (/^(https?:|mailto:|tel:|\/|#|\.\/)/i.test(trimmed)) return trimmed;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
   return "";
+}
+
+/**
+ * Ce que l'on tape dans le champ d'un lien : `exemple.com` devient
+ * `https://exemple.com`, une adresse e-mail un `mailto:`.
+ */
+export function linkInput(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  const trimmed = value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+  if (!trimmed || /^[a-z][a-z0-9+.-]*:/i.test(trimmed) || /^[/#.]/.test(trimmed)) return safeUrl(trimmed);
+  if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(trimmed)) return `mailto:${trimmed}`;
+  return safeUrl(`https://${trimmed}`);
 }
 
 export function inlineToHtml(content: Inline[]): string {
@@ -103,7 +117,9 @@ function blockToHtml(block: Block): string {
           return `<li>${head || (rest.length ? "" : "<br>")}${blocksToHtml(rest)}</li>`;
         })
         .join("");
-      return `<${tag}${start}>${items}</${tag}>`;
+      // L'espacement d'origine (liste serrée ou aérée) survit à l'aller-retour.
+      const spacing = block.loose === undefined ? "" : ` data-loose="${block.loose ? 1 : 0}"`;
+      return `<${tag}${start}${spacing}>${items}</${tag}>`;
     }
     case "table": {
       const align = (index: number) => (block.align[index] ? ` style="text-align:${block.align[index]}"` : "");
@@ -328,7 +344,16 @@ function readBlock(node: DomNode, reader: Reader, marks: Marks): Block[] {
       if (!kept.length) return [];
       const ordered = tag === "OL";
       const start = ordered ? Number(attr(node, "start") ?? "1") : 1;
-      return [{ type: "list", ordered, ...(ordered && Number.isFinite(start) && start !== 1 ? { start } : {}), items: kept }];
+      const spacing = attr(node, "data-loose");
+      return [
+        {
+          type: "list",
+          ordered,
+          ...(ordered && Number.isFinite(start) && start !== 1 ? { start } : {}),
+          ...(spacing === "1" || spacing === "0" ? { loose: spacing === "1" } : {}),
+          items: kept,
+        },
+      ];
     }
     case "LI":
       return readBlocks(children(node), reader, marks);

@@ -64,8 +64,21 @@ function parseSource(source: string): Block[] {
     pending = [];
   };
 
+  let fence: string | null = null;
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
+    // Un `:::` à l'intérieur d'un bloc de code reste du code.
+    const opener = /^(`{3,}|~{3,})/.exec(trimmed);
+    if (fence) {
+      if (opener && opener[1][0] === fence[0] && opener[1].length >= fence.length && trimmed.slice(opener[1].length).trim() === "") fence = null;
+      pending.push(lines[i]);
+      continue;
+    }
+    if (opener) {
+      fence = opener[1];
+      pending.push(lines[i]);
+      continue;
+    }
     if (!trimmed.startsWith(":::") || trimmed === ":::") {
       pending.push(lines[i]);
       continue;
@@ -90,10 +103,35 @@ function parseMdast(source: string): Block[] {
   return readBlocks(tree.children ?? [], source);
 }
 
+/**
+ * Le source d'un nœud, sans les préfixes de ses conteneurs (`> ` d'une
+ * citation, retrait d'un élément de liste) : l'écriture les remettra.
+ */
 function slice(node: MdNode, source: string): string {
   const start = node.position?.start.offset;
   const end = node.position?.end.offset;
-  return start === undefined || end === undefined ? "" : source.slice(start, end);
+  if (start === undefined || end === undefined) return "";
+  const lineStart = source.lastIndexOf("\n", start - 1) + 1;
+  const prefix = source.slice(lineStart, start);
+  const [first, ...rest] = source.slice(start, end).split("\n");
+  if (!prefix) return [first, ...rest].join("\n");
+  return [first, ...rest.map((line) => stripPrefix(line, prefix))].join("\n");
+}
+
+/** Retire d'une ligne de suite ce qui correspond au préfixe du conteneur. */
+function stripPrefix(line: string, prefix: string): string {
+  let at = 0;
+  for (const char of prefix) {
+    if (at >= line.length) break;
+    if (char === ">") {
+      if (line[at] !== ">") break;
+      at++;
+    } else if (line[at] === " " || line[at] === "\t") {
+      // Retrait de liste (marqueur compris) ou espace après `>`.
+      at++;
+    } else break;
+  }
+  return line.slice(at);
 }
 
 function readBlocks(nodes: MdNode[], source: string): Block[] {
@@ -118,7 +156,8 @@ function readBlocks(nodes: MdNode[], source: string): Block[] {
           break;
         }
         const start = node.ordered && node.start != null && node.start !== 1 ? node.start : undefined;
-        blocks.push({ type: "list", ordered: !!node.ordered, ...(start !== undefined ? { start } : {}), items });
+        const loose = (node as { spread?: boolean }).spread === true || (node.children ?? []).some((item) => (item as { spread?: boolean }).spread === true);
+        blocks.push({ type: "list", ordered: !!node.ordered, ...(start !== undefined ? { start } : {}), loose, items });
         break;
       }
       case "blockquote":
@@ -236,20 +275,20 @@ export function serializeMarkdown(doc: RichDoc): string {
 
 function serializeBlocks(blocks: Block[], separator = "\n\n"): string {
   const parts: string[] = [];
+  let alternate = false;
   blocks.forEach((block, index) => {
-    const text = serializeBlock(block);
-    if (text === null) return;
-    // Deux listes de même sorte côte à côte se fondraient en une seule.
+    // Deux listes de même sorte côte à côte se fondraient en une seule :
+    // la seconde prend l'autre marqueur (`*` après `-`, `)` après `.`).
     const previous = blocks[index - 1];
-    if (previous?.type === "list" && block.type === "list" && previous.ordered === block.ordered && parts.length) {
-      parts.push("<!-- -->");
-    }
+    alternate = previous?.type === "list" && block.type === "list" && previous.ordered === block.ordered ? !alternate : false;
+    const text = serializeBlock(block, alternate);
+    if (text === null) return;
     parts.push(text);
   });
   return parts.join(separator);
 }
 
-function serializeBlock(block: Block): string | null {
+function serializeBlock(block: Block, alternate = false): string | null {
   switch (block.type) {
     case "paragraph": {
       const text = serializeInline(block.content, "paragraph");
@@ -274,9 +313,9 @@ function serializeBlock(block: Block): string | null {
       return `:::meneur\n${serializeBlocks(block.blocks)}\n:::`;
     case "list": {
       const start = block.start ?? 1;
-      const loose = block.items.some((item) => item.filter((child) => child.type !== "list").length > 1);
+      const loose = block.loose ?? block.items.some((item) => item.filter((child) => child.type !== "list").length > 1);
       const items = block.items.map((item, index) => {
-        const marker = block.ordered ? `${start + index}.` : "-";
+        const marker = block.ordered ? `${start + index}${alternate ? ")" : "."}` : alternate ? "*" : "-";
         const indent = " ".repeat(marker.length + 1);
         const body = serializeBlocks(item, loose ? "\n\n" : "\n");
         const lines = (body || "").split("\n");
@@ -319,10 +358,15 @@ function escapeText(text: string): string {
       out += "\\_";
     } else if (char === "~") {
       out += "\\~";
-    } else if (char === "]" && after === "(") {
+    } else if (char === "]" && (after === "(" || after === "[" || after === ":")) {
+      // Lien, référence ou définition (`[x]: …`). Les crochets seuls restent
+      // tels quels : les errata nomment les cartes `[Nom]`.
       out += "\\" + char;
-    } else if (char === "<" && /[a-zA-Z/!]/.test(after ?? "")) {
+    } else if (char === "<" && (after === undefined || /[a-zA-Z/!?]/.test(after))) {
+      // En fin de morceau, la suite (un autre morceau) pourrait former une balise.
       out += "\\<";
+    } else if (char === "&" && /^&(#\d{1,7}|#[xX][\da-fA-F]{1,6}|[a-zA-Z][a-zA-Z\d]{1,31});/.test(text.slice(i))) {
+      out += "\\&";
     } else {
       out += char;
     }
@@ -332,7 +376,7 @@ function escapeText(text: string): string {
 
 /** Échappe le début d'une ligne qui ouvrirait un bloc. */
 function escapeLineStart(line: string): string {
-  if (/^ *(#{1,6}(\s|$)|>|[-+*](\s|$)|\d{1,9}[.)](\s|$)|={2,}\s*$|-{2,}\s*$|:::|```|~~~)/.test(line)) {
+  if (/^ *(#{1,6}(\s|$)|>|[-+*](\s|$)|\d{1,9}[.)](\s|$)|=+\s*$|-{2,}\s*$|:::|```|~~~|\|)/.test(line)) {
     const match = /^( *)(\d{1,9})([.)])/.exec(line);
     if (match) return `${match[1]}${match[2]}\\${match[3]}${line.slice(match[0].length)}`;
     const lead = /^ */.exec(line)![0];
@@ -346,6 +390,26 @@ function codeSpan(text: string): string {
   const fence = "`".repeat(longest + 1);
   const pad = text.trim() && (text.startsWith("`") || text.endsWith("`") || /^ .* $/.test(text)) ? " " : "";
   return `${fence}${pad}${text}${pad}${fence}`;
+}
+
+/** Dans un libellé de lien, tout crochet non échappé fermerait le libellé. */
+function escapeBrackets(label: string): string {
+  let out = "";
+  for (let i = 0; i < label.length; i++) {
+    const char = label[i];
+    if (char === "\\") {
+      out += char + (label[i + 1] ?? "");
+      i++;
+    } else if (char === "`") {
+      // Un bout de code se recopie tel quel : un `\` y serait lu à la lettre.
+      const fence = /^`+/.exec(label.slice(i))![0];
+      const close = label.indexOf(fence, i + fence.length);
+      const end = close === -1 ? i + fence.length : close + fence.length;
+      out += label.slice(i, end);
+      i = end - 1;
+    } else out += char === "[" || char === "]" ? "\\" + char : char;
+  }
+  return out;
 }
 
 function linkDestination(href: string): string {
@@ -368,10 +432,13 @@ export function serializeInline(content: Inline[], context: Context = "paragraph
     }
     const start = i;
     while (i < runs.length && runHref(runs[i]) === href) i++;
-    const label = serializeMarked(runs.slice(start, i).map(stripHref));
+    const label = escapeBrackets(serializeMarked(runs.slice(start, i).map(stripHref)));
     // Un `!` juste avant ferait du lien une image.
     if (/(^|[^\\])!$/.test(out)) out = out.slice(0, -1) + "\\!";
-    out += `[${label || href}](${linkDestination(href)})`;
+    // Une adresse écrite telle quelle le reste (lien automatique de GFM).
+    if (label && /^https?:\/\/[^\s<>]+$/.test(href) && (label === href || `http://${label}` === href)) out += label;
+    else if (label && href === `mailto:${label}` && /^[^\s@<>\\]+@[^\s@<>\\]+$/.test(label)) out += label;
+    else out += `[${label || href}](${linkDestination(href)})`;
   }
 
   const lines = out.split("\n");
@@ -530,6 +597,15 @@ function serializeMarked(runs: Inline[]): string {
  * Le texte nu d'un Markdown, pour un extrait, une balise meta ou une notification :
  * sans syntaxe, les blocs séparés par un saut de ligne.
  */
+/** Le texte d'un morceau de HTML brut : ni balises ni commentaires. */
+function stripHtml(text: string): string {
+  return text.replace(/<!--[\s\S]*?(-->|$)/g, "").replace(/<\/?[a-zA-Z][^>]*>/g, "");
+}
+
+function plainInline(content: Inline[]): string {
+  return inlineText(content.map((run) => (run.kind === "raw" ? { ...run, markdown: stripHtml(run.markdown) } : run)));
+}
+
 export function markdownToText(markdown: string | null | undefined): string {
   if (!markdown) return "";
   const lines: string[] = [];
@@ -538,7 +614,7 @@ export function markdownToText(markdown: string | null | undefined): string {
       switch (block.type) {
         case "paragraph":
         case "heading":
-          lines.push(inlineText(block.content));
+          lines.push(plainInline(block.content));
           break;
         case "quote":
         case "gm":
@@ -548,10 +624,10 @@ export function markdownToText(markdown: string | null | undefined): string {
           for (const item of block.items) visit(item);
           break;
         case "table":
-          for (const row of block.rows) lines.push(row.map(inlineText).join(" · "));
+          for (const row of block.rows) lines.push(row.map(plainInline).join(" · "));
           break;
         case "raw":
-          lines.push(block.markdown.replace(/^(`{3,}|~{3,}|:::).*$/gm, "").trim());
+          lines.push(stripHtml(block.markdown.replace(/^(`{3,}|~{3,}|:::).*$/gm, "")).trim());
           break;
         case "rule":
           break;
