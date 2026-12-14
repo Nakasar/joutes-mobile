@@ -2538,8 +2538,8 @@
       "title": "Privacy",
       "hideCollection": "Hide my collection",
       "visibleHint": "Your friends and the members of your groups see what you own and can ask you to lend it.",
-      "hiddenHint": "Your friends and the members of your groups no longer see what you own, and nobody can ask to borrow from you.",
-      "stillVisible": "Still visible: your groups' collections, your ongoing loans and your sell lists."
+      "hiddenHint": "Your friends and the members of your groups no longer see what you own, your profile no longer shows your collection achievements, and nobody can ask to borrow from you anymore.",
+      "stillVisible": "Still visible: your groups' collections, your ongoing loans, borrow requests you already received and your sell lists, on their own page."
     },
     "title": "My account",
     "displayName": "Name",
