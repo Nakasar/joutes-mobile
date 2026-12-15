@@ -3381,3 +3381,26 @@ button.pt-spot__panel {
     height: 90px;
   }
 }
+
+/* En ligne : la demande d'annulation du dernier coup, en haut de la table. */
+.pt-undo {
+  position: fixed;
+  top: calc(var(--safe-top, 0px) + 3.5rem);
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 40;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(251, 191, 36, 0.6);
+  background: rgba(69, 39, 3, 0.92);
+  color: #fef3c7;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.pt-undo p {
+  margin: 0;
+}

@@ -5,7 +5,15 @@ type ServerMessage<U> =
   | ({ type: "update" } & U)
   | { type: "presence"; seat: number; connected: boolean }
   | { type: "error"; message: string }
+  | { type: "undo"; seat: number; waiting: number[] }
+  | { type: "undo_end"; seat: number; accepted: boolean }
+  | { type: "rewind" }
   | { type: "pong" };
+
+/** Une demande d'annulation du dernier coup de `seat`, en attente des joueurs de `waiting`. */
+export type UndoAsk = { seat: number; waiting: number[] };
+/** La fin d'une demande d'annulation : coup annulé ou refusé. `at` distingue deux fins de suite. */
+export type UndoEnd = { seat: number; accepted: boolean; at: number };
 
 const PING_MS = 25_000;
 const MAX_RETRY_MS = 15_000;
@@ -21,6 +29,12 @@ export type GameSocket = {
   /** Sièges dont le joueur est déconnecté. */
   away: number[];
   act: (action: unknown) => void;
+  /** Demande d'annuler mon dernier coup (les autres joueurs humains doivent accepter). */
+  undo: () => void;
+  /** Ma réponse à la demande d'annulation en cours. */
+  answerUndo: (accept: boolean) => void;
+  undoAsk: UndoAsk | null;
+  undoEnd: UndoEnd | null;
 };
 
 /**
@@ -41,13 +55,16 @@ export function useGameSocket<U extends { seq: number }>(
   url: string | null,
   onUpdate: (update: U, seen: number, fresh: boolean) => void,
   renew?: () => Promise<string | null>,
+  onRewind?: () => void,
 ): GameSocket {
   const renewRef = useRef(renew);
   const updateRef = useRef(onUpdate);
+  const rewindRef = useRef(onRewind);
   useEffect(() => {
     renewRef.current = renew;
     updateRef.current = onUpdate;
-  }, [renew, onUpdate]);
+    rewindRef.current = onRewind;
+  }, [renew, onUpdate, onRewind]);
 
   const socket = useRef<WebSocket | null>(null);
   const seen = useRef(0);
@@ -55,6 +72,8 @@ export function useGameSocket<U extends { seq: number }>(
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<number | null>(null);
   const [away, setAway] = useState<number[]>([]);
+  const [undoAsk, setUndoAsk] = useState<UndoAsk | null>(null);
+  const [undoEnd, setUndoEnd] = useState<UndoEnd | null>(null);
   useEffect(() => {
     if (!url) return;
     let closed = false;
@@ -104,6 +123,16 @@ export function useGameSocket<U extends { seq: number }>(
           );
         } else if (message.type === "error") {
           setError(message.message);
+        } else if (message.type === "undo") {
+          setUndoAsk({ seat: message.seat, waiting: message.waiting });
+        } else if (message.type === "undo_end") {
+          setUndoAsk(null);
+          setUndoEnd({ seat: message.seat, accepted: message.accepted, at: Date.now() });
+        } else if (message.type === "rewind") {
+          // La partie est revenue en arrière : la mise à jour qui suit repart du début.
+          seen.current = 0;
+          setUndoAsk(null);
+          rewindRef.current?.();
         }
       };
 
@@ -159,5 +188,15 @@ export function useGameSocket<U extends { seq: number }>(
     }
   }, []);
 
-  return { status, error, seat, away, act };
+  const send = useCallback((message: object) => {
+    const ws = socket.current;
+    if (ws?.readyState === WebSocket.OPEN) {
+      setError(null);
+      ws.send(JSON.stringify(message));
+    }
+  }, []);
+  const undo = useCallback(() => send({ type: "undo" }), [send]);
+  const answerUndo = useCallback((accept: boolean) => send({ type: "undo_answer", accept }), [send]);
+
+  return { status, error, seat, away, act, undo, answerUndo, undoAsk, undoEnd };
 }

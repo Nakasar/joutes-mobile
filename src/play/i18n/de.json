@@ -177,6 +177,17 @@
       "yes": "Ja, aufgeben",
       "no": "Weiterspielen"
     },
+    "undo": {
+      "action": "Zug zurücknehmen",
+      "hint": "Zum Stand vor Ihrem letzten Zug zurückkehren",
+      "asked": "{name} möchte den letzten Zug zurücknehmen.",
+      "accept": "Annehmen",
+      "refuse": "Ablehnen",
+      "sent": "Anfrage gesendet: Warten auf {names}.",
+      "pending": "{name} möchte den letzten Zug zurücknehmen: Warten auf {names}.",
+      "done": "Der letzte Zug von {name} wurde zurückgenommen.",
+      "refused": "Die Anfrage von {name} wurde abgelehnt."
+    },
     "result": {
       "won": "Sieg!",
       "winner": "Sieg für {names}",

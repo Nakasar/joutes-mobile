@@ -180,3 +180,9 @@ export const AlertIcon = (p: IconProps) => (
     <path d="M12 8v5M12 16.5v.01" />
   </Icon>
 );
+export const UndoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Icon>
+);

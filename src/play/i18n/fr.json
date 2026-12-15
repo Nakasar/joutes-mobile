@@ -177,6 +177,17 @@
       "yes": "Oui, abandonner",
       "no": "Continuer"
     },
+    "undo": {
+      "action": "Annuler le coup",
+      "hint": "Revenir avant votre dernier coup",
+      "asked": "{name} demande à annuler son dernier coup.",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "sent": "Demande d'annulation envoyée : en attente de {names}.",
+      "pending": "{name} demande à annuler son dernier coup : en attente de {names}.",
+      "done": "Le dernier coup de {name} est annulé.",
+      "refused": "La demande d'annulation de {name} est refusée."
+    },
     "result": {
       "won": "Victoire !",
       "winner": "Victoire de {names}",

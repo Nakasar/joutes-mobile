@@ -20,12 +20,14 @@ import {
   FlagIcon,
   ForwardIcon,
   GaugeIcon,
+  UndoIcon,
   JournalIcon,
   PauseIcon,
   PlayIcon,
   StepIcon,
   WifiOffIcon,
 } from "../icons";
+import { UndoNotice } from "../UndoNotice";
 import { usePlayT } from "../t";
 import { Sheet, useSidePanel, useTableLayout } from "../ui";
 import type { SwuFeed, SwuJournalEntry } from "./useSwuSoloGame";
@@ -101,6 +103,12 @@ export function SwuTable({ feed, cards, home, afterResult, note }: SwuTableProps
   const [panelJournal, setPanelJournal] = useState(false);
   // Le récit : tout ce qui précède `cursor` a été raconté.
   const [cursor, setCursor] = useState(0);
+  // Un coup annulé : la partie rouverte repart de zéro, le récit aussi.
+  const [epoch, setEpoch] = useState(feed.epoch ?? 0);
+  if ((feed.epoch ?? 0) !== epoch) {
+    setEpoch(feed.epoch ?? 0);
+    setCursor(0);
+  }
 
   const view = feed.update?.view ?? null;
   const prompt = feed.update?.prompt ?? null;
@@ -663,10 +671,19 @@ export function SwuTable({ feed, cards, home, afterResult, note }: SwuTableProps
       <FastIcon />
     </button>
   );
+  // Annuler mon dernier coup : tout de suite contre l'IA, avec l'accord des autres en ligne.
+  const canUndo = feed.seat !== null && Boolean(feed.undo) && !feed.undoAsk;
   const settingsButton = (
-    <button type="button" className="pt-icon" aria-label={t("pace.settings")} onClick={() => setSheet("settings")}>
-      <GaugeIcon />
-    </button>
+    <>
+      {canUndo && (
+        <button type="button" className="pt-icon" aria-label={t("undo.action")} title={t("undo.hint")} onClick={feed.undo}>
+          <UndoIcon />
+        </button>
+      )}
+      <button type="button" className="pt-icon" aria-label={t("pace.settings")} onClick={() => setSheet("settings")}>
+        <GaugeIcon />
+      </button>
+    </>
   );
   const journal = <Journal entries={feed.journal} empty={t("journal.empty")} render={(entry) => rich(entry.text, entry.codes)} />;
 
@@ -728,6 +745,13 @@ export function SwuTable({ feed, cards, home, afterResult, note }: SwuTableProps
           onCard={(code) => setInspect({ code })}
         />
       )}
+      <UndoNotice
+        seat={feed.seat}
+        ask={feed.undoAsk}
+        end={feed.undoEnd}
+        answer={feed.answerUndo}
+        names={view.players.map((player) => player.name)}
+      />
       {sheet === "journal" && (
         <Sheet title={t("journal.title")} onClose={() => setSheet(null)} className="pt-sheet--tall">
           {journal}
