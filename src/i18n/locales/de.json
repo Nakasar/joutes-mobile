@@ -117,6 +117,11 @@
     "unfollow": "Nicht mehr folgen"
   },
   "gameHub": {
+    "characters": "Charaktere",
+    "library": "Bibliothek",
+    "myTable": "Mein Tisch",
+    "noCharacters": "Noch kein Charakter für dieses Spiel.",
+    "newCharacter": "Charakter erstellen",
     "fallbackTitle": "Spiel",
     "cards": "Karten",
     "rules": "Regeln",

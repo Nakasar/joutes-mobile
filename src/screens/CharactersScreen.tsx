@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { createCharacter, getMyCharacters, getSheetTemplates, type CharacterSummary } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
@@ -10,11 +10,18 @@ import { useApi } from "../hooks/useApi";
 import { useAuth } from "../store/auth";
 
 /** Créer une fiche : un modèle et un nom ; le reste se remplit sur la fiche. */
-function CreateCharacterSheet({ onClose }: { onClose: () => void }) {
+function CreateCharacterSheet({ onClose, gameId }: { onClose: () => void; gameId?: string | null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const templates = useApi(() => getSheetTemplates(), []);
-  const [templateId, setTemplateId] = useState("");
+  const [picked, setPicked] = useState("");
+  // Ouvert depuis l'écran d'un jeu : son modèle officiel est proposé d'office.
+  const preferred = gameId
+    ? (templates.data?.find((template) => template.gameId === gameId && template.official) ??
+      templates.data?.find((template) => template.gameId === gameId))
+    : undefined;
+  const templateId = picked || preferred?.id || "";
+  const setTemplateId = setPicked;
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +75,7 @@ function CreateCharacterSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-function CharacterRow({ character }: { character: CharacterSummary }) {
+export function CharacterRow({ character }: { character: CharacterSummary }) {
   const { t } = useTranslation();
   const gauge = character.gauge;
   const color = sheetColor(gauge?.color, gauge?.inverted ? "amber" : "green");
@@ -110,14 +117,22 @@ function CharacterRow({ character }: { character: CharacterSummary }) {
 function CharactersContent() {
   const { t } = useTranslation();
   const { data, loading, error, reload } = useApi(() => getMyCharacters(), []);
+  // `?game=<id>` : ouvert depuis l'écran d'un jeu, la liste ne garde que ses
+  // personnages ; `?new=1` ouvre la création, son modèle déjà choisi.
+  const [params] = useSearchParams();
+  const gameId = params.get("game");
   const [game, setGame] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(params.get("new") === "1");
   const games = useMemo(() => {
     const seen = new Map<string, string>();
-    for (const character of data ?? []) seen.set(character.templateName, character.templateName);
+    for (const character of data ?? []) {
+      if (!gameId || character.gameId === gameId) seen.set(character.templateName, character.templateName);
+    }
     return [...seen.keys()];
-  }, [data]);
-  const shown = (data ?? []).filter((character) => !game || character.templateName === game);
+  }, [data, gameId]);
+  const shown = (data ?? []).filter(
+    (character) => (!gameId || character.gameId === gameId) && (!game || character.templateName === game),
+  );
 
   return (
     <>
@@ -141,7 +156,7 @@ function CharactersContent() {
         <PlusIcon size={18} />
         {t("characters.new")}
       </button>
-      {creating && <CreateCharacterSheet onClose={() => setCreating(false)} />}
+      {creating && <CreateCharacterSheet onClose={() => setCreating(false)} gameId={gameId} />}
     </>
   );
 }
