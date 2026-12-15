@@ -13,6 +13,7 @@ import {
   BellIcon,
   ChevronIcon,
   DownloadIcon,
+  FlameIcon,
   GlobeIcon,
   InfoIcon,
   MoonIcon,
@@ -141,6 +142,14 @@ export function SettingsScreen() {
           }
         />
         <SettingsRow to="/social" icon={<UsersIcon size={16} />} tone="violet" title={t("settings.social")} />
+        {isAuthenticated && (
+          <SettingsRow
+            to="/settings/daily-quiz"
+            icon={<FlameIcon size={16} />}
+            tone="gold"
+            title={t("dailyQuiz.settings.title")}
+          />
+        )}
         {isAuthenticated && (
           <SettingsRow
             to="/contributions"

@@ -56,6 +56,9 @@ import { QuizScreen } from "./screens/QuizScreen";
 import { RulesScreen } from "./screens/RulesScreen";
 import { SearchScreen } from "./screens/SearchScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
+import { SettingsDailyQuizScreen } from "./screens/SettingsDailyQuizScreen";
+import { DailyQuizQuestionScreen, DailyQuizScreen } from "./screens/DailyQuizScreen";
+import { DailyQuizArchiveScreen } from "./screens/DailyQuizArchiveScreen";
 import {
   SettingsAboutScreen,
   SettingsLanguageScreen,
@@ -164,6 +167,9 @@ function Shell() {
                   path="/games/:gameSlug/quizzes"
                   element={<GameQuizzesScreen />}
                 />
+                <Route path="/games/:gameSlug/daily-quiz" element={<DailyQuizScreen />} />
+                <Route path="/games/:gameSlug/daily-quiz/archives" element={<DailyQuizArchiveScreen />} />
+                <Route path="/games/:gameSlug/daily-quiz/:questionId" element={<DailyQuizQuestionScreen />} />
                 <Route path="/games/:gameSlug/social" element={<GameSocialScreen />} />
                 <Route path="/games/:gameSlug/meta" element={<GameMetaScreen />} />
                 <Route path="/games/:gameSlug/companion" element={<CompanionScreen />} />
@@ -291,6 +297,7 @@ function Shell() {
                 <Route path="/settings/theme" element={<SettingsThemeScreen />} />
                 <Route path="/settings/offline" element={<SettingsOfflineScreen />} />
                 <Route path="/settings/about" element={<SettingsAboutScreen />} />
+                <Route path="/settings/daily-quiz" element={<SettingsDailyQuizScreen />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>

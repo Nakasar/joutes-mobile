@@ -5294,6 +5294,362 @@ html.qr-scanning #root {
   min-width: 0;
 }
 
+/* ---- Quiz du jour ---- */
+
+.daily-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  background: var(--grad-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.daily-banner__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  flex: none;
+}
+
+.daily-banner__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-banner__kicker {
+  font-weight: 700;
+}
+
+.daily-banner__hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.daily-streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.daily-streak__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.daily-question {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.daily-question .quiz-question {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.daily-question__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.daily-question__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.daily-question__note {
+  font-size: 0.8rem;
+  margin: 0 0 8px;
+}
+
+.daily-question__situation {
+  margin-bottom: 12px;
+}
+
+.daily-part__prompt {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.daily-part__index {
+  flex: none;
+}
+
+.daily-part__text {
+  min-width: 0;
+}
+
+.daily-part__text .markdown > :first-child {
+  margin-top: 0;
+}
+
+.daily-part__text .markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.daily-part__yesno {
+  margin-top: 10px;
+}
+
+.quiz-option.daily-option--good,
+.segmented__item.daily-option--good {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.quiz-option.daily-option--bad {
+  border-color: var(--danger);
+}
+
+.daily-question__hint {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.daily-question__gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily-question__gate p {
+  margin: 0;
+  flex: 1 1 180px;
+}
+
+.daily-question__reveal {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.daily-question__subtitle {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.daily-question__rules,
+.daily-question__stats {
+  font-size: 0.85rem;
+}
+
+.daily-question__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.daily-question__reactions .btn {
+  flex: 1 1 auto;
+}
+
+.daily-question__reactions p {
+  margin: 0;
+}
+
+.daily-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.daily-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.daily-card--checked {
+  border-color: var(--primary);
+}
+
+.daily-card--good {
+  border-color: var(--accent);
+}
+
+.daily-card__image {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--chip);
+}
+
+.daily-card__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daily-card-search__chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--chip);
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.daily-card-search__thumb {
+  width: 34px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex: none;
+}
+
+.daily-card-search__results {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.daily-card-search__row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+
+.daily-card-search__row--checked {
+  background: var(--chip);
+}
+
+.daily-locked {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.daily-locked p {
+  margin: 0;
+}
+
+.daily-locked__title {
+  font-weight: 700;
+}
+
+.daily-empty {
+  text-align: center;
+  margin: 16px 0;
+}
+
+.daily-subscribe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.daily-subscribe--compact {
+  margin-bottom: 6px;
+}
+
+.daily-subscribe p {
+  margin: 0;
+}
+
+.daily-subscribe__title {
+  font-weight: 700;
+}
+
+.daily-subscribe .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.daily-subscribe .toggle-row__label {
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-subscribe .toggle-row__label .muted {
+  font-size: 0.75rem;
+}
+
+.daily-archive__icon--found {
+  color: var(--accent);
+}
+
+.daily-archive__icon--missed {
+  color: var(--danger);
+}
+
+.daily-settings__intro {
+  margin: 0 0 12px;
+}
+
+.daily-settings__item {
+  margin-bottom: 16px;
+}
+
+.daily-settings__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 0.85rem;
+}
+
+.daily-settings__link {
+  color: var(--primary);
+  font-weight: 600;
+}
+
 /* Note de bas de feuille (rappel de modération sur les contributions). */
 .form-sheet__note {
   font-size: 0.8rem;

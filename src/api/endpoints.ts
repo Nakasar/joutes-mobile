@@ -64,6 +64,16 @@ export const endpoints = {
     detail: (proposalId: string) => `/contributions/${proposalId}`,
     upload: "/contributions/upload",
   },
+  /** Quiz du jour : une question de règles par jeu et par jour. */
+  dailyQuiz: {
+    today: (gameIdOrSlug: string) => `/games/${gameIdOrSlug}/daily-quiz`,
+    archive: (gameIdOrSlug: string) => `/games/${gameIdOrSlug}/daily-quiz/archive`,
+    question: (questionId: string) => `/daily-quiz/questions/${questionId}`,
+    answer: (questionId: string) => `/daily-quiz/questions/${questionId}/answer`,
+    confirm: (questionId: string) => `/daily-quiz/questions/${questionId}/confirm`,
+    contest: (questionId: string) => `/daily-quiz/questions/${questionId}/contest`,
+    subscriptions: "/daily-quiz/subscriptions",
+  },
   quizzes: {
     detail: (quizId: string) => `/quizzes/${quizId}`,
     scores: (quizId: string) => `/quizzes/${quizId}/scores`,
