@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { appendJournal, type GameFeed } from "./game-feed";
 import { loadEngine, type BrowserEngine } from "../engine/browser";
 import type { BotLevel, EngineAction, EngineRecord, EngineTold, EngineUpdate } from "../engine/types";
+import { marksWithin, noteMove, opensMove, undoPoint } from "../engine/undo";
 
 /**
  * Une partie contre l'IA telle qu'elle est gardée dans le navigateur. `seat`
@@ -15,6 +16,8 @@ export type SoloSave = {
   record: EngineRecord;
   /** Le deck et l'IA choisis, pour l'accueil et l'historique. */
   meta?: SoloMeta;
+  /** Où commencent les coups du joueur dans le journal (`engine/undo.ts`). */
+  marks?: number[];
 };
 
 export const SOLO_STORAGE_KEY = "joutes.play.solo";
@@ -73,7 +76,15 @@ export function useSoloGame(
     store.current = options.onSave;
   });
   const table = useRef<Table | null>(null);
+  const engine = useRef<BrowserEngine | null>(null);
   const seen = useRef(0);
+  // Le journal tel que le moteur l'a rendu au dernier coup, et les débuts de coups du joueur.
+  const record = useRef<EngineRecord | null>(null);
+  const marks = useRef<number[]>([]);
+  const asked = useRef<unknown>(null);
+  const [undoAt, setUndoAt] = useState<number | null>(null);
+  // Change à chaque annulation : la table repart de l'état rouvert sans raconter.
+  const [epoch, setEpoch] = useState(0);
   const [status, setStatus] = useState<GameFeed["status"]>("loading");
   const [error, setError] = useState<string | null>(null);
   const [update, setUpdate] = useState<EngineUpdate | null>(null);
@@ -98,7 +109,12 @@ export function useSoloGame(
       seen.current = next.seq;
       setUpdate(next);
       setJournal((previous) => appendJournal(previous, next.events));
-      const kept = { ...save, record: JSON.parse(current.record()) as EngineRecord };
+      const written = JSON.parse(current.record()) as EngineRecord;
+      record.current = written;
+      asked.current = next.prompt?.kind ?? null;
+      // Pas d'annulation pour un spectateur, ni une fois la partie finie.
+      setUndoAt(seat === null || current.to_act() < 0 ? null : undoPoint(written.actions, seat, marks.current));
+      const kept = { ...save, record: written, marks: marks.current };
       if (store.current) store.current(kept);
       else writeSoloSave(kept);
       setTick((value) => value + 1);
@@ -112,9 +128,11 @@ export function useSoloGame(
     if (!save) return;
     let cancelled = false;
     loadEngine()
-      .then((engine) => {
+      .then((loaded) => {
         if (cancelled) return;
-        table.current = engine.Table.restore(JSON.stringify(save.record), JSON.stringify(save.bots));
+        engine.current = loaded;
+        table.current = loaded.Table.restore(JSON.stringify(save.record), JSON.stringify(save.bots));
+        marks.current = marksWithin(save.marks, save.record.actions.length);
         seen.current = 0;
         setJournal([]);
         setStatus("ready");
@@ -157,7 +175,9 @@ export function useSoloGame(
       const current = table.current;
       if (!current || seat === null) return;
       try {
+        const at = record.current?.actions.length ?? 0;
         current.act(seat, JSON.stringify(action));
+        marks.current = noteMove(marks.current, at, opensMove("riftbound", asked.current));
         setError(null);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : String(cause));
@@ -182,5 +202,39 @@ export function useSoloGame(
     refresh();
   }, [refresh]);
 
-  return { status, error, update, journal, seat, away: [], act, hold: setHeld, step };
+  // Annuler le dernier coup : rouvrir la partie depuis le journal coupé avant lui.
+  const undo = useCallback(() => {
+    const loaded = engine.current;
+    const written = record.current;
+    if (!loaded || !written || !save || undoAt === null) return;
+    const shorter: EngineRecord = { ...written, actions: written.actions.slice(0, undoAt) };
+    try {
+      const reopened = loaded.Table.restore(JSON.stringify(shorter), JSON.stringify(save.bots));
+      table.current?.free();
+      table.current = reopened;
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+      return;
+    }
+    marks.current = marksWithin(marks.current, undoAt);
+    seen.current = 0;
+    setJournal([]);
+    setError(null);
+    setEpoch((value) => value + 1);
+    refresh();
+  }, [save, undoAt, refresh]);
+
+  return {
+    status,
+    error,
+    update,
+    journal,
+    seat,
+    away: [],
+    act,
+    hold: setHeld,
+    step,
+    undo: undoAt === null ? undefined : undo,
+    epoch,
+  };
 }

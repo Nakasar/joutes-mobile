@@ -48,6 +48,7 @@ import {
   FlagIcon,
   ForwardIcon,
   GaugeIcon,
+  UndoIcon,
   JournalIcon,
   PauseIcon,
   PlayIcon,
@@ -55,6 +56,7 @@ import {
   TrashIcon,
   WifiOffIcon,
 } from "./icons";
+import { UndoNotice } from "./UndoNotice";
 import { PaymentPanel } from "./PaymentPanel";
 import { PlayCard, type CardSize } from "./PlayCard";
 import { usePlayT, type PlayT } from "./t";
@@ -849,10 +851,19 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
       <BackIcon />
     </button>
   );
+  // Annuler mon dernier coup : tout de suite contre l'IA, avec l'accord des autres en ligne.
+  const canUndo = feed.seat !== null && Boolean(feed.undo) && !feed.undoAsk;
   const settingsButton = (
-    <button type="button" className="pt-icon" aria-label={t("pace.settings")} onClick={() => setSheet("settings")}>
-      <GaugeIcon />
-    </button>
+    <>
+      {canUndo && (
+        <button type="button" className="pt-icon" aria-label={t("undo.action")} title={t("undo.hint")} onClick={feed.undo}>
+          <UndoIcon />
+        </button>
+      )}
+      <button type="button" className="pt-icon" aria-label={t("pace.settings")} onClick={() => setSheet("settings")}>
+        <GaugeIcon />
+      </button>
+    </>
   );
   const turnPlayer = view.players[view.turn_seat];
   const turnChip = turnPlayer && (
@@ -1018,6 +1029,13 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
           )}
         </Sheet>
       )}
+      <UndoNotice
+        seat={feed.seat}
+        ask={feed.undoAsk}
+        end={feed.undoEnd}
+        answer={feed.answerUndo}
+        names={view.players.map((player) => player.name)}
+      />
       {sheet === "journal" && (
         <Sheet title={t("journal.title")} onClose={() => setSheet(null)} className="pt-sheet--tall">
           {journalNode}

@@ -5,6 +5,8 @@ import { loadSwuEngine, type SwuBrowserEngine } from "../../engine/swu/browser";
 import type { SwuTableCards } from "../../engine/swu/cards";
 import { tellEvents, viewCodes, type SwuJournalEntry } from "../../engine/swu/table";
 import type { BotLevel, SwuAction, SwuRecord, SwuUpdate } from "../../engine/swu/types";
+import { marksWithin, noteMove, opensMove, undoPoint, type RecordedAction } from "../../engine/undo";
+import type { UndoAsk, UndoEnd } from "../useGameSocket";
 
 /**
  * Une partie de Star Wars: Unlimited contre l'IA telle qu'elle est gardée dans
@@ -16,6 +18,8 @@ export type SwuSave = {
   record: SwuRecord;
   /** Le deck et l'IA choisis, pour l'accueil et l'historique. */
   meta?: SoloMeta;
+  /** Où commencent les coups du joueur dans le journal (`engine/undo.ts`). */
+  marks?: number[];
 };
 
 export const SWU_SOLO_STORAGE_KEY = "joutes.play.swu.solo";
@@ -72,6 +76,18 @@ export type SwuFeed = {
   hold?: (busy: boolean) => void;
   /** Fait jouer tout de suite le coup suivant d'une IA (pas à pas d'une partie en pause). Absent en ligne. */
   step?: () => void;
+  /**
+   * Annule mon dernier coup : tout de suite contre l'IA, après l'accord des
+   * autres joueurs en ligne. Absent quand il n'y a rien à annuler.
+   */
+  undo?: () => void;
+  /** En ligne : la demande d'annulation en cours, et ma réponse à celle-ci. */
+  undoAsk?: UndoAsk | null;
+  answerUndo?: (accept: boolean) => void;
+  /** En ligne : la dernière demande close (coup annulé ou refusé). */
+  undoEnd?: UndoEnd | null;
+  /** Change à chaque annulation : le récit repart de l'état rouvert. */
+  epoch?: number;
 };
 
 const BOT_DELAY_MS = 350;
@@ -95,6 +111,13 @@ export function useSwuSoloGame(
   });
   const table = useRef<Table | null>(null);
   const seen = useRef(0);
+  const engine = useRef<SwuBrowserEngine | null>(null);
+  // Le journal rendu au dernier coup, et les débuts de coups du joueur (`lib/engine/undo.ts`).
+  const record = useRef<SwuRecord | null>(null);
+  const marks = useRef<number[]>([]);
+  const asked = useRef<unknown>(null);
+  const [undoAt, setUndoAt] = useState<number | null>(null);
+  const [epoch, setEpoch] = useState(0);
   const known = useRef(new Map<number, string>());
   const byDef = useRef(new Map<number, string>());
   const [status, setStatus] = useState<SwuFeed["status"]>("loading");
@@ -129,7 +152,16 @@ export function useSwuSoloGame(
         setJournal((previous) => (told.length === 0 ? previous : [...previous, ...told]));
         // Une partie reprise ne se raconte pas depuis le début.
         if (opening) setToldFrom(next.seq);
-        const kept = { ...save, record: JSON.parse(current.record()) as SwuRecord };
+        const written = JSON.parse(current.record()) as SwuRecord;
+        record.current = written;
+        asked.current = next.prompt?.kind ?? null;
+        // Pas d'annulation pour un spectateur, ni une fois la partie finie.
+        setUndoAt(
+          seat === null || current.to_act() < 0
+            ? null
+            : undoPoint(written.actions as RecordedAction[], seat, marks.current),
+        );
+        const kept = { ...save, record: written, marks: marks.current };
         if (store.current) store.current(kept);
         else writeSwuSave(kept);
         setTick((value) => value + 1);
@@ -144,9 +176,11 @@ export function useSwuSoloGame(
     if (!save) return;
     let cancelled = false;
     loadSwuEngine()
-      .then((engine) => {
+      .then((loaded) => {
         if (cancelled) return;
-        table.current = engine.SwuTable.restore(JSON.stringify(save.record), JSON.stringify(save.bots));
+        engine.current = loaded;
+        table.current = loaded.SwuTable.restore(JSON.stringify(save.record), JSON.stringify(save.bots));
+        marks.current = marksWithin(save.marks, save.record.actions.length);
         seen.current = 0;
         known.current = new Map();
         setJournal([]);
@@ -190,7 +224,9 @@ export function useSwuSoloGame(
       const current = table.current;
       if (!current || seat === null) return;
       try {
+        const at = record.current?.actions.length ?? 0;
         current.act(seat, JSON.stringify(action));
+        marks.current = noteMove(marks.current, at, opensMove("swu", asked.current));
         setError(null);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : String(cause));
@@ -214,5 +250,40 @@ export function useSwuSoloGame(
     refresh();
   }, [refresh]);
 
-  return { status, error, update, journal, toldFrom, seat, act, hold: setHeld, step };
+  // Annuler le dernier coup : rouvrir la partie depuis le journal coupé avant lui.
+  const undo = useCallback(() => {
+    const loaded = engine.current;
+    const written = record.current;
+    if (!loaded || !written || !save || undoAt === null) return;
+    const shorter: SwuRecord = { ...written, actions: written.actions.slice(0, undoAt) };
+    try {
+      const reopened = loaded.SwuTable.restore(JSON.stringify(shorter), JSON.stringify(save.bots));
+      table.current?.free();
+      table.current = reopened;
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+      return;
+    }
+    marks.current = marksWithin(marks.current, undoAt);
+    seen.current = 0;
+    known.current = new Map();
+    setJournal([]);
+    setError(null);
+    setEpoch((value) => value + 1);
+    refresh(true);
+  }, [save, undoAt, refresh]);
+
+  return {
+    status,
+    error,
+    update,
+    journal,
+    toldFrom,
+    seat,
+    act,
+    hold: setHeld,
+    step,
+    undo: undoAt === null ? undefined : undo,
+    epoch,
+  };
 }
