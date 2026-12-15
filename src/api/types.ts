@@ -216,6 +216,12 @@ export interface Game extends GameSummary {
     play?: boolean;
     /** La méta des decks de tournoi est ouverte : `GET /games/{id}/meta` répond. */
     meta?: boolean;
+    /** Fiches de personnage du jeu (jeux de rôle) : « Ma table » et l'entrée Personnages. */
+    characters?: boolean;
+    /** Campagnes des groupes de jeu sur ce jeu ; elles se consultent dans le groupe, sur le site. */
+    campaigns?: boolean;
+    /** Ressources de la librairie pour ce jeu (scénarios, aides de jeu, guides…). */
+    library?: boolean;
   };
   /** Types de booster réglés dans l'administration ; absent = liste livrée. */
   boosterTypes?: { key: string; label?: string }[];

@@ -8634,6 +8634,14 @@ html.qr-scanning #root {
   margin-top: 18px;
 }
 
+/* « Ma table » d'un jeu de rôle : mes fiches, puis de quoi en créer une. */
+.game-table {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .game-social__head {
   display: flex;
   align-items: baseline;

@@ -22,8 +22,11 @@ import {
   ScrollIcon,
   SwordsIcon,
   TrophyIcon,
+  UserIcon,
 } from "../components/icons";
 import { isPlayGame } from "../api/play";
+import { getMyCharacters } from "../api/characters";
+import { CharacterRow } from "./CharactersScreen";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { colorFor, initialOf, tintStyle } from "../lib/game-visuals";
@@ -101,6 +104,14 @@ export function GameScreen() {
     [socialEnabled, gameSlug],
   );
 
+  // « Ma table » : mes fiches de ce jeu, quand il ouvre les personnages.
+  const charactersEnabled = Boolean(current?.features?.characters) && isAuthenticated;
+  const characters = useApi(
+    () => (charactersEnabled ? getMyCharacters() : Promise.resolve([])),
+    [charactersEnabled],
+  );
+  const myCharacters = (characters.data ?? []).filter((character) => character.gameId === current?._id).slice(0, 3);
+
   const features = useMemo<FeatureLink[]>(() => {
     // Le jeu n'est pas encore chargé : rien à proposer. Une fois chargé, les
     // quizz sont toujours listés — eux seuls n'ont pas de drapeau côté backend.
@@ -120,6 +131,23 @@ export function GameScreen() {
         to: `/collection/${gameSlug}`,
         icon: <GridIcon size={21} />,
         label: t("gameHub.collection"),
+      });
+    }
+    // Les fiches et la librairie du jeu : les écrans de l'app, filtrés sur lui.
+    if (game.features?.characters) {
+      list.push({
+        key: "characters",
+        to: `/characters?game=${game._id}`,
+        icon: <UserIcon size={21} />,
+        label: t("gameHub.characters"),
+      });
+    }
+    if (game.features?.library) {
+      list.push({
+        key: "library",
+        to: `/library?gameId=${game._id}`,
+        icon: <BookIcon size={21} />,
+        label: t("gameHub.library"),
       });
     }
     if (game.features?.rules) {
@@ -291,6 +319,26 @@ export function GameScreen() {
               />
             </button>
           )}
+        </section>
+      )}
+
+      {charactersEnabled && (
+        <section className="game-table">
+          <div className="game-social__head">
+            <p className="section-label">{t("gameHub.myTable")}</p>
+            <Link to={`/characters?game=${current?._id}`} className="link-button">
+              {t("gameHub.social.viewAll")}
+            </Link>
+          </div>
+          {myCharacters.map((character) => (
+            <CharacterRow key={character.id} character={character} />
+          ))}
+          {!characters.loading && myCharacters.length === 0 && (
+            <p className="status muted">{t("gameHub.noCharacters")}</p>
+          )}
+          <Link to={`/characters?game=${current?._id}&new=1`} className="btn btn--grad btn--block">
+            {t("gameHub.newCharacter")}
+          </Link>
         </section>
       )}
 

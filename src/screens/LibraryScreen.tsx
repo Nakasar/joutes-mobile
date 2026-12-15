@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { listGames } from "../api/games";
 import {
@@ -37,7 +37,9 @@ export function LibraryScreen() {
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [gameId, setGameId] = useState(ALL);
+  // `?gameId=` : ouverte depuis l'écran d'un jeu, la librairie part filtrée sur lui.
+  const [initialParams] = useSearchParams();
+  const [gameId, setGameId] = useState(() => initialParams.get("gameId") || ALL);
   const [kind, setKind] = useState<ResourceKind | typeof ALL>(ALL);
   const [page, setPage] = useState(1);
   const [resources, setResources] = useState<LibraryResource[]>([]);

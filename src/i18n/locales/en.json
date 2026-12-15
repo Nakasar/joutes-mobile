@@ -117,6 +117,11 @@
     "unfollow": "Unfollow"
   },
   "gameHub": {
+    "characters": "Characters",
+    "library": "Library",
+    "myTable": "My table",
+    "noCharacters": "No character for this game yet.",
+    "newCharacter": "Create a character",
     "fallbackTitle": "Game",
     "cards": "Cards",
     "rules": "Rules",
