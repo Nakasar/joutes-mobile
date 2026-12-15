@@ -24,6 +24,7 @@ import {
   objectsOf,
   PACE_SPEEDS,
   revealsCard,
+  RUNE_LOOKS,
   TABLE_VIEWS,
   type Ack,
 } from "../engine/pacing";
@@ -71,7 +72,18 @@ const DOMAINS = ["fury", "calm", "mind", "body", "chaos", "order"] as const;
 type Inspected = { obj?: EngineObj; card?: TableCard; playable?: boolean };
 
 /** La carte que le joueur est en train de jouer : posée quelque part, ou en attente d'un emplacement. */
-type Intent = { card: number; loc: EngineLoc | null; armed: boolean; sent: boolean };
+type Intent = {
+  card: number;
+  loc: EngineLoc | null;
+  armed: boolean;
+  sent: boolean;
+  /**
+   * La carte telle qu'elle était dans la main, et sa place : pendant qu'on la déclare
+   * (emplacement, cibles, paiement), le moteur l'a déjà sortie de la main, la table
+   * l'y laisse, soulevée.
+   */
+  from?: { obj: EngineObj; at: number; champion: boolean };
+};
 
 /** L'état d'un emplacement pendant qu'on joue une carte. */
 type DropState = { key: string; state: "ok" | "hot" | "off" | null; onPick?: (event: { clientX: number; clientY: number }) => void };
@@ -182,7 +194,11 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
     const choice = playChoiceOf(card);
     setDropMenu(null);
     if (!choice) return;
-    setIntent({ card, loc, armed: false, sent: true });
+    const player = view?.players[me];
+    const at = (player?.hand ?? []).findIndex((obj) => obj.id === card);
+    const champion = player?.champion?.id === card;
+    const obj = champion ? player?.champion : player?.hand?.[at];
+    setIntent({ card, loc, armed: false, sent: true, from: obj ? { obj, at, champion } : undefined });
     act(choice.action);
   };
   const dropOn = (card: number, key: string, at: { clientX: number; clientY: number }) => {
@@ -495,7 +511,42 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
     ) : (
       handPlayCard(obj, handSize)
     );
+  // La carte en cours de déclaration reste dans la main, soulevée, jusqu'à la fin du paiement.
+  const declaring =
+    !spectator &&
+    intent?.sent &&
+    intent.from &&
+    asking !== null &&
+    asking !== "priority" &&
+    !myHand.some((obj) => obj.id === intent.card) &&
+    mine.champion?.id !== intent.card
+      ? intent.from
+      : null;
+  const declaringNode = declaring ? (
+    <div className="pt-declaring">
+      <PlayCard obj={declaring.obj} card={cardOf(declaring.obj)} size={handSize} />
+      <span className="pt-declaring__tag">{asking === "pay" ? t("hand.paying") : t("hand.declaring")}</span>
+    </div>
+  ) : null;
+  const handObjs = myHand.map((obj) => ({ key: obj.id as number | string, node: handCard(obj) as ReactNode }));
+  if (declaring && !declaring.champion) {
+    const at = Math.max(0, Math.min(declaring.at, handObjs.length));
+    handObjs.splice(at, 0, { key: `declaring-${declaring.obj.id}`, node: declaringNode });
+  }
   const handItems = [
+    ...(declaring?.champion
+      ? [
+          {
+            key: "champion",
+            node: (
+              <div className="pt-champion">
+                {declaringNode}
+                <span className="play-engrave">{t("zone.champion")}</span>
+              </div>
+            ),
+          },
+        ]
+      : []),
     ...(mine.champion && !spectator
       ? [
           {
@@ -509,7 +560,7 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
           },
         ]
       : []),
-    ...myHand.map((obj) => ({ key: obj.id, node: handCard(obj) })),
+    ...handObjs,
   ];
 
   const baseSize: CardSize = layout === "portrait" ? "sm" : "md";
@@ -525,7 +576,13 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
         >
           {view.bases[player.seat].filter((obj) => !isRune(obj)).map((obj) => renderObj(obj, baseSize))}
           {ghostsAt("base", player.seat).map((ghost) => renderGhost(ghost, "sm"))}
-          <Runes objs={view.bases[player.seat].filter(isRune)} cards={cards} choicesOn={choicesOn} onAct={act} />
+          <Runes
+            objs={view.bases[player.seat].filter(isRune)}
+            cards={cards}
+            choicesOn={choicesOn}
+            onAct={act}
+            look={paced.pace.runes}
+          />
           {spectator && player.hand && <SeenHand player={player} renderObj={renderObj} />}
         </BaseStrip>
       ))}
@@ -568,6 +625,8 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
           onAct={act}
           marks={runeMarks}
           onRune={onRune}
+          look={paced.pace.runes}
+          mine
         />
       </BaseStrip>
     </>
@@ -615,7 +674,7 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
         </button>
         {spectator ? (
           <div className="pt-hand__row">{(mine.hand ?? []).map((obj) => renderObj(obj, "sm"))}</div>
-        ) : myHand.length === 0 && !mine.champion ? (
+        ) : myHand.length === 0 && !mine.champion && !declaring ? (
           <p className="pt-muted pt-hand__empty">{t("zone.emptyHand")}</p>
         ) : (
           <div onClick={() => peeking && !handRaised && setHandUp(true)}>
@@ -882,7 +941,7 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
           {t("watch.paused")}
         </p>
       )}
-      <StepOverlay paced={paced} view={view} cards={cards} me={feed.seat} />
+      <StepOverlay paced={paced} />
     </>
   );
 
@@ -891,6 +950,7 @@ export function RiftboundTable({ feed, cards, home, afterResult, note, watch }: 
   const common = (
     <>
       <TableFx current={paced.current} journal={feed.journal} cards={cards} me={me} pace={paced.pace} />
+      <Spotlight paced={paced} view={view} cards={cards} me={feed.seat} told={told} />
       {drag && (
         <DragGhost card={cardOf(placingObj)} x={drag.x} y={drag.y} over={drag.target !== null} cost={hintOf(drag.card)?.cost} />
       )}
@@ -1400,10 +1460,17 @@ type RunesProps = {
   onAct: (action: EngineAction) => void;
   marks?: Record<number, RuneUse>;
   onRune?: (id: number) => void;
+  /** En cartes (par défaut) ou en pastilles. */
+  look?: "cards" | "dots";
+  /** Vos runes, plus grandes que celles des adversaires. */
+  mine?: boolean;
 };
 
-/** Les runes d'une base : une pastille par rune, à la couleur de son domaine. */
-function Runes({ objs, cards, choicesOn, onAct, marks = {}, onRune }: RunesProps) {
+/**
+ * Les runes d'une base : une petite carte par rune (épuisée, elle penche et pâlit),
+ * ou une pastille à la couleur de son domaine.
+ */
+function Runes({ objs, cards, choicesOn, onAct, marks = {}, onRune, look = "cards", mine = false }: RunesProps) {
   const t = usePlayT("Play");
   if (objs.length === 0) return null;
   const ready = objs.filter((obj) => !obj.exhausted).length;
@@ -1418,6 +1485,20 @@ function Runes({ objs, cards, choicesOn, onAct, marks = {}, onRune }: RunesProps
           const mark = marks[obj.id] && marks[obj.id] !== "none" ? marks[obj.id] : null;
           const dot = (
             <span className="pt-rune">
+              {look === "cards" ? (
+                <span
+                  className={cx(
+                    "pt-rune__card",
+                    mine && "pt-rune__card--mine",
+                    obj.exhausted && "pt-rune__card--off",
+                    (choices.length > 0 || onRune) && "pt-rune__dot--can",
+                    mark && `pt-rune__dot--${mark}`,
+                  )}
+                  style={{ background: DOMAIN_HEX[domain] ?? "#64748b" }}
+                >
+                  {card?.image && <img src={card.image} alt="" loading="lazy" draggable={false} />}
+                </span>
+              ) : (
               <span
                 className={cx(
                   "pt-rune__dot",
@@ -1427,6 +1508,7 @@ function Runes({ objs, cards, choicesOn, onAct, marks = {}, onRune }: RunesProps
                 )}
                 style={{ background: DOMAIN_HEX[domain] ?? "#64748b" }}
               />
+              )}
               {mark && mark !== "none" && (
                 <span className={cx("pt-rune__mark", mark === "recycle" && "pt-rune__mark--recycle")}>
                   {RUNE_MARK[mark as keyof typeof RUNE_MARK]}
@@ -1776,6 +1858,20 @@ function PaceSettings({
         </>
       )}
       <Toggle checked={paced.pace.effects} onChange={(effects) => set({ effects })} label={t("pace.effects")} hint={t("pace.effectsHint")} />
+      <p className="pt-subtitle">{t("pace.runes")}</p>
+      <div className="segmented" role="group" aria-label={t("pace.runes")}>
+        {RUNE_LOOKS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={paced.pace.runes === value}
+            className={cx("segmented__item", paced.pace.runes === value && "segmented__item--active")}
+            onClick={() => set({ runes: value })}
+          >
+            {t(`pace.runeLooks.${value}`)}
+          </button>
+        ))}
+      </div>
       {!watching && (
         <Toggle checked={paced.pace.autoPay} onChange={(autoPay) => set({ autoPay })} label={t("pace.autoPay")} hint={t("pace.autoPayHint")} />
       )}
@@ -1807,34 +1903,86 @@ function PaceSettings({
   );
 }
 
-/** Au centre de la table, le temps de l'évènement : la carte jouée par un adversaire, ou le nouveau tour. */
-function StepOverlay({ paced, view, cards, me }: { paced: PacedFeed; view: EngineView; cards: TableCards; me: number | null }) {
+/** Au centre de la table, le temps de l'évènement : le nouveau tour. */
+function StepOverlay({ paced }: { paced: PacedFeed }) {
   const step = paced.current;
-  if (!step) return null;
-  const type = eventType(step.entry);
-
-  if (type === "turn_started") {
-    return (
-      <div className="pt-step">
-        <p key={step.index} className="pt-step__banner play-banner">
-          {plain(step.entry.text)}
-        </p>
-      </div>
-    );
-  }
-
-  if (!revealsCard(step.entry, me)) return null;
-  const event = step.entry.event;
-  const id = typeof event.obj === "number" ? event.obj : typeof event.source === "number" ? event.source : null;
-  const code = id !== null ? codeOf(view, id) : null;
-  const card = code ? cards[code] : undefined;
-  if (!card) return null;
+  if (!step || eventType(step.entry) !== "turn_started") return null;
   return (
     <div className="pt-step">
-      <div key={step.index} className="pt-step__card play-enter">
-        <span className="pt-muted pt-small">{plain(step.entry.text)}</span>
-        <PlayCard card={card} size="lg" />
-      </div>
+      <p key={step.index} className="pt-step__banner play-banner">
+        {plain(step.entry.text)}
+      </p>
+    </div>
+  );
+}
+
+/** Une carte nommée par un évènement : par son objet, sinon par son numéro dans le moteur. */
+function spotCard(view: EngineView, cards: TableCards, entry: EngineTold | undefined): TableCard | undefined {
+  if (!entry) return undefined;
+  const event = entry.event;
+  const id = typeof event.obj === "number" ? event.obj : typeof event.source === "number" ? event.source : null;
+  const code = id !== null ? codeOf(view, id) : null;
+  if (code && cards[code]) return cards[code];
+  const def = typeof event.def === "number" ? event.def : null;
+  return def !== null ? Object.values(cards).find((card) => card.def === def) : undefined;
+}
+
+/**
+ * Au milieu de la table, en grand : la carte qu'un adversaire joue ou active, et toute
+ * capacité déclenchée, avec son texte. Elle reste le temps de l'évènement, ou jusqu'à
+ * « Continuer » quand la lecture s'y arrête (la toucher continue aussi).
+ */
+function Spotlight({
+  paced,
+  view,
+  cards,
+  me,
+  told,
+}: {
+  paced: PacedFeed;
+  view: EngineView;
+  cards: TableCards;
+  me: number | null;
+  told: (text: string) => ReactNode;
+}) {
+  const t = usePlayT("Play");
+  const ack = paced.ack?.kind === "card" ? paced.ack : null;
+  const step = paced.current;
+  let entry: EngineTold | undefined;
+  let key = "";
+  if (ack) {
+    entry = paced.journal[ack.at];
+    key = `ack-${ack.at}`;
+  } else if (step && (revealsCard(step.entry, me) || eventType(step.entry) === "triggered")) {
+    entry = step.entry;
+    key = `step-${step.index}`;
+  }
+  const card = entry ? spotCard(view, cards, entry) : undefined;
+  if (!entry || !card) return null;
+  const body = (
+    <>
+      {card.image && (
+        <img src={card.image} alt="" draggable={false} className={cx("pt-spot__img", card.landscape && "pt-spot__img--land")} />
+      )}
+      <span className="pt-spot__text">
+        <span className="pt-muted pt-small">{told(plain(ack ? ack.title : entry.text))}</span>
+        <b className="pt-spot__name">{card.name}</b>
+        {card.text && <span className="pt-spot__rules">{card.text}</span>}
+        {ack && <span className="pt-spot__hint">{t("pace.tapToContinue")}</span>}
+      </span>
+    </>
+  );
+  return (
+    <div className="pt-spot">
+      {ack ? (
+        <button key={key} type="button" className="pt-spot__panel play-enter" onClick={paced.proceed}>
+          {body}
+        </button>
+      ) : (
+        <div key={key} className="pt-spot__panel play-enter">
+          {body}
+        </div>
+      )}
     </div>
   );
 }

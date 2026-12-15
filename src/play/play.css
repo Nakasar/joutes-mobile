@@ -984,6 +984,31 @@
     inset 0 -2px 3px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(0, 0, 0, 0.5);
 }
+.pt-rune__card {
+  display: block;
+  width: 1.55rem;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.4s,
+    opacity 0.4s;
+}
+.pt-rune__card--mine {
+  width: 1.9rem;
+}
+.pt-rune__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pt-rune__card--off {
+  transform: rotate(24deg);
+  opacity: 0.45;
+  filter: saturate(0.35);
+}
 .pt-rune__dot--off {
   opacity: 0.35;
 }
@@ -1361,6 +1386,103 @@
   background: rgba(4, 18, 27, 0.88);
   text-align: center;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* La carte jouée, activée ou déclenchée, en grand au milieu de la table. */
+.pt-spot {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.pt-spot__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(26rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  padding: 0.9rem;
+  border: 1px solid rgba(201, 164, 90, 0.6);
+  border-radius: 18px;
+  background: rgba(4, 18, 27, 0.92);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+button.pt-spot__panel {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pt-spot__img {
+  width: min(13rem, 48vw);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.pt-spot__img--land {
+  width: min(20rem, 80vw);
+}
+.pt-spot__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.pt-spot__name {
+  font-size: 1.05rem;
+}
+.pt-spot__rules {
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.pt-spot__hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+@media (orientation: landscape) {
+  .pt-spot__panel {
+    flex-direction: row;
+    align-items: flex-start;
+    max-width: min(36rem, 100%);
+  }
+  .pt-spot__img {
+    width: min(12rem, 34vh);
+  }
+}
+
+/* La carte qu'on est en train de jouer reste dans la main, soulevée. */
+.pt-declaring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  transform: translateY(-0.6rem);
+}
+.pt-declaring > :first-child {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px #fbbf24,
+    0 0 0 4px rgba(0, 0, 0, 0.6);
+}
+.pt-declaring__tag {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #04121b;
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .pt-fx {

@@ -163,7 +163,13 @@
       "yourTurn": "À vous de jouer",
       "sinceLastTurn": "Depuis votre dernier tour :",
       "autoPay": "Payer sans confirmer",
-      "autoPayHint": "Le paiement proposé part aussitôt, sans le montrer."
+      "autoPayHint": "Le paiement proposé part aussitôt, sans le montrer.",
+      "runes": "Runes sur le plateau",
+      "runeLooks": {
+        "cards": "Cartes",
+        "dots": "Pastilles"
+      },
+      "tapToContinue": "Toucher pour continuer"
     },
     "concede": {
       "action": "Abandonner",
@@ -454,6 +460,8 @@
       "play": "Jouer",
       "playHere": "Jouer ici",
       "hideHere": "Cacher face cachée",
+      "paying": "Paiement…",
+      "declaring": "En cours",
       "cancel": "Annuler",
       "dropAnywhere": "Lâchez n'importe où sur la table",
       "where": "Où jouer {name} ? Cliquez un emplacement entouré.",

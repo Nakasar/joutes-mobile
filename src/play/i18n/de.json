@@ -163,7 +163,13 @@
       "yourTurn": "Du bist dran",
       "sinceLastTurn": "Seit deinem letzten Zug:",
       "autoPay": "Ohne Bestätigung bezahlen",
-      "autoPayHint": "Die vorgeschlagene Zahlung wird sofort ausgeführt."
+      "autoPayHint": "Die vorgeschlagene Zahlung wird sofort ausgeführt.",
+      "runes": "Runen auf dem Spielfeld",
+      "runeLooks": {
+        "cards": "Karten",
+        "dots": "Punkte"
+      },
+      "tapToContinue": "Tippen zum Fortfahren"
     },
     "concede": {
       "action": "Aufgeben",
@@ -454,6 +460,8 @@
       "play": "Spielen",
       "playHere": "Hier spielen",
       "hideHere": "Verdeckt verstecken",
+      "paying": "Bezahlen…",
+      "declaring": "Wird gespielt",
       "cancel": "Abbrechen",
       "dropAnywhere": "Irgendwo auf dem Tisch ablegen",
       "where": "Wo {name} spielen? Klicke auf einen markierten Platz.",
