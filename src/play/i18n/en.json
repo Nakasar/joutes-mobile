@@ -163,7 +163,13 @@
       "yourTurn": "Your turn",
       "sinceLastTurn": "Since your last turn:",
       "autoPay": "Pay without confirming",
-      "autoPayHint": "The suggested payment goes through right away, without showing it."
+      "autoPayHint": "The suggested payment goes through right away, without showing it.",
+      "runes": "Runes on the board",
+      "runeLooks": {
+        "cards": "Cards",
+        "dots": "Dots"
+      },
+      "tapToContinue": "Tap to continue"
     },
     "concede": {
       "action": "Concede",
@@ -454,6 +460,8 @@
       "play": "Play",
       "playHere": "Play here",
       "hideHere": "Hide face down",
+      "paying": "Paying…",
+      "declaring": "Declaring",
       "cancel": "Cancel",
       "dropAnywhere": "Drop anywhere on the table",
       "where": "Where to play {name}? Click a highlighted spot.",

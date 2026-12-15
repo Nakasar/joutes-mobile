@@ -19,6 +19,11 @@ export type TableView = "3d" | "flat";
 
 export const TABLE_VIEWS: TableView[] = ["3d", "flat"];
 
+/** Les runes sur le plateau : en cartes, ou en pastilles de couleur. */
+export type RuneLook = "cards" | "dots";
+
+export const RUNE_LOOKS: RuneLook[] = ["cards", "dots"];
+
 export type PaceSettings = {
   speed: PaceSpeed;
   /** S'arrêter sur « Continuer » aux moments clés. */
@@ -35,6 +40,8 @@ export type PaceSettings = {
   effects: boolean;
   /** Payer tout de suite ce que le moteur propose, sans montrer le paiement. */
   autoPay: boolean;
+  /** Les runes dessinées en cartes (par défaut) ou en pastilles. */
+  runes: RuneLook;
 };
 
 export const DEFAULT_PACE: PaceSettings = {
@@ -45,6 +52,7 @@ export const DEFAULT_PACE: PaceSettings = {
   watchStops: false,
   effects: true,
   autoPay: false,
+  runes: "cards",
 };
 
 const BASE_MS: Record<Weight, number> = { minor: 350, normal: 900, major: 1500 };
@@ -76,6 +84,8 @@ const MAJOR = new Set([
   "turn_started",
   "played",
   "activated",
+  // Une capacité déclenchée s'affiche en grand au centre : le temps de lire son texte.
+  "triggered",
   "combat_started",
   "scored",
   "countered",
