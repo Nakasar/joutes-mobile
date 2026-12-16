@@ -167,7 +167,14 @@ const fieldBase = {
 };
 
 export const fieldSchema = z.discriminatedUnion("type", [
-  z.object({ ...fieldBase, type: z.literal("text"), multiline: z.boolean().optional(), default: z.string().max(2000).optional() }).strict(),
+  z.object({
+    ...fieldBase,
+    type: z.literal("text"),
+    multiline: z.boolean().optional(),
+    default: z.string().max(2000).optional(),
+    /** Texte calculé, qui ne se saisit plus (attribut d'une caractéristique de Te Deum). */
+    formula: formulaSchema.optional(),
+  }).strict(),
   z
     .object({
       ...fieldBase,
@@ -428,7 +435,7 @@ function fieldFormulas(field: SheetField): { at: string; source: string }[] {
   if (field.type === "stat" && field.mod) found.push({ at: `${field.key}.mod`, source: field.mod });
   if (field.type === "gauge" && typeof field.max === "string") found.push({ at: `${field.key}.max`, source: field.max });
   if (field.type === "dots" && typeof field.count === "string") found.push({ at: `${field.key}.max`, source: field.count });
-  if (field.type === "dice" && field.formula) found.push({ at: field.key, source: field.formula });
+  if ((field.type === "dice" || field.type === "text") && field.formula) found.push({ at: field.key, source: field.formula });
   if (field.type === "skills" && field.total) found.push({ at: `${field.key}.*`, source: field.total });
   if (field.type === "skills") for (const row of field.rows) if (row.formula) found.push({ at: `${field.key}.${row.key}`, source: row.formula });
   if (field.type === "zones" && field.hit) found.push({ at: `${field.key}.*`, source: field.hit });

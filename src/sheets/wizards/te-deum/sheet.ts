@@ -4,7 +4,7 @@
 import type { SkillsValue } from "../../compute.ts";
 import { keyFromLabel } from "../../template.ts";
 import { TE_DEUM_DATA } from "./data.ts";
-import { formatPurse, skillStat, splitPurse, statDice, type TeDeumDraft, type TeDeumResult } from "./engine.ts";
+import { formatPurse, skillStat, splitPurse, type TeDeumDraft, type TeDeumResult } from "./engine.ts";
 
 export const TE_DEUM_TEMPLATE_ID = "official:te-deum";
 
@@ -150,11 +150,8 @@ export function teDeumSheetValues(draft: TeDeumDraft, result: TeDeumResult): { n
     competences: { ranks, ...(extra.length ? { extra } : {}) },
   };
   for (const [stat, value] of Object.entries(result.stats)) {
-    const key = STAT_KEYS[stat];
-    const [plus, minus] = statDice(value);
-    values[key] = value;
-    values[`de_${key}`] = plus.toLowerCase();
-    values[`de_negatif_${key}`] = minus.toLowerCase();
+    // Le dé, le dé négatif et l'attribut se calculent sur la fiche à partir du score.
+    values[STAT_KEYS[stat]] = value;
   }
   if (result.purse !== null) {
     const purse = splitPurse(result.purse);

@@ -98,13 +98,23 @@ export function resolveEntry(entry: SkillEntry, sex: Sex, picks: string[] | unde
  * connaissent les dés que de 1 à 6 : au-delà, la valeur reste telle quelle et
  * les dés sont laissés vides, à remplir sur la fiche.
  */
+/**
+ * Le palier d'un score dans la table du livre de base : 1, 2, 3, 4 à 6, 7 à 11,
+ * 12 et plus (le script d'origine lisait un palier par point, de 1 à 6).
+ */
+export function scoreStep(value: number): number {
+  if (value < 1) return -1;
+  const step = [2, 3, 4, 7, 12].findIndex((limit) => value < limit);
+  return step === -1 ? 5 : step;
+}
+
 export function statDice(value: number, data: TeDeumData = TE_DEUM_DATA): [string, string] {
-  const row = data.dice[value - 1];
+  const row = data.dice[scoreStep(value)];
   return row ? [row[0], row[1]] : ["", ""];
 }
 
 export function statLevel(stat: string, value: number, data: TeDeumData = TE_DEUM_DATA): string {
-  return data.statLevels[stat]?.[value - 1] ?? "";
+  return data.statLevels[stat]?.[scoreStep(value)] ?? "";
 }
 
 export type OptionCheck = { allowed: boolean; reason?: "cap" };
