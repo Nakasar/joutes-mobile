@@ -24,6 +24,7 @@ import {
 } from "../sheets/wizards/te-deum/engine.ts";
 import { teDeumSheetValues, TE_DEUM_TEMPLATE_ID } from "../sheets/wizards/te-deum/sheet.ts";
 import type { Sex, SkillEntry } from "../sheets/wizards/te-deum/types.ts";
+import { originCardSvg, portraitSvg, PORTRAIT_HAIRS, PORTRAIT_MARKS, PORTRAIT_SKINS, sceneSvg, vignetteSvg } from "../sheets/wizards/te-deum/art.ts";
 
 /**
  * L'assistant de création Te Deum : les questionnaires du livre, de la
@@ -36,6 +37,64 @@ import type { Sex, SkillEntry } from "../sheets/wizards/te-deum/types.ts";
 type SetDraft = (change: (draft: TeDeumDraft) => TeDeumDraft) => void;
 
 const STORAGE = (userId: string) => `joutes:wizard:te-deum:${userId}`;
+/** « simple » : l'assistant en formulaire ; sinon la mise en scène illustrée (par défaut). */
+const MODE_STORAGE = "joutes:wizard:te-deum:mode";
+const STAGE_FALLBACK = ["identity", "Collège", "Université"];
+
+/**
+ * Une illustration du module `art` : chaîne SVG produite par le code, sans texte du joueur.
+ * Un `span` pour pouvoir vivre dans un bouton ; décorative sauf si `label` la décrit.
+ */
+function Art({ svg, className, label }: { svg: string; className?: string; label?: string }) {
+  return <span className={className} style={{ display: "block" }} role={label ? "img" : undefined} aria-label={label} dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+
+/** Le portrait du personnage et ses finitions (teint, cheveux, signe distinctif). */
+function Portrait({ draft, setDraft, job }: { draft: TeDeumDraft; setDraft?: SetDraft; job?: string }) {
+  const { t } = useTranslation();
+  const look = draft.look ?? {};
+  const svg = useMemo(() => portraitSvg({ origin: draft.origin, job, sex: draft.sex, look: draft.look }), [draft.origin, job, draft.sex, draft.look]);
+  const set = (key: "skin" | "hair" | "mark", value: number) => setDraft?.((current) => ({ ...current, look: { ...current.look, [key]: value } }));
+  return (
+    <div className="tdw-portrait">
+      <Art svg={svg} className="tdw-portrait__art" label={t("characters.wizard.scene.portraitLabel", { name: draft.name.trim(), who: [result_origin(draft), job].filter(Boolean).join(", ") })} />
+      <p className="tdw-portrait__plate">
+        <strong>{draft.name.trim()}</strong>
+        <em>{[result_origin(draft), job].filter(Boolean).join(", ")}</em>
+      </p>
+      {setDraft && (
+        <div className="tdw-look">
+          {(["skin", "hair"] as const).map((key) => (
+            <div key={key} className="tdw-look__row" role="group" aria-label={t(key === "skin" ? "characters.wizard.scene.lookSkin" : "characters.wizard.scene.lookHair")}>
+              {(key === "skin" ? PORTRAIT_SKINS : PORTRAIT_HAIRS).map((color, k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={(look[key] ?? 1) === k}
+                  aria-label={`${t(key === "skin" ? "characters.wizard.scene.lookSkin" : "characters.wizard.scene.lookHair")} ${k + 1}`}
+                  className="tdw-swatch"
+                  style={{ background: color }}
+                  onClick={() => set(key, k)}
+                />
+              ))}
+            </div>
+          ))}
+          <div className="tdw-look__row" role="group" aria-label={t("characters.wizard.scene.lookMark")}>
+            {Array.from({ length: PORTRAIT_MARKS }, (_, k) => (
+              <button key={k} type="button" aria-pressed={(look.mark ?? 0) === k} className="tdw-mark" onClick={() => set("mark", k)}>
+                {t(`characters.wizard.scene.mark${k}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function result_origin(draft: TeDeumDraft): string | undefined {
+  return DATA.origins.find((origin) => origin.id === draft.origin)?.name;
+}
 const SHORT: Record<string, string> = { Savoir: "Sav", Sensibilité: "Sen", Entregent: "Ent", Complexion: "Com", Puissance: "Pui", Adresse: "Adr" };
 
 function loadDraft(userId: string): TeDeumDraft | null {
@@ -130,8 +189,37 @@ function IdentityStep({ draft, setDraft, resumed }: { draft: TeDeumDraft; setDra
   );
 }
 
-function OriginStep({ draft, setDraft }: { draft: TeDeumDraft; setDraft: SetDraft }) {
+function OriginStep({ draft, setDraft, staged }: { draft: TeDeumDraft; setDraft: SetDraft; staged: boolean }) {
   const { t } = useTranslation();
+  const choose = (id: string) => setDraft((value) => (value.origin === id ? value : { ...value, origin: id, stages: [], job: undefined, jobPicks: {}, bonus: {} }));
+  if (staged) {
+    const chosen = DATA.origins.find((origin) => origin.id === draft.origin);
+    return (
+      <>
+        <button type="button" className="btn btn--outline btn--sm" onClick={() => choose(DATA.origins[Math.floor(Math.random() * DATA.origins.length)].id)}>
+          <RefreshIcon size={16} /> {t("characters.wizard.scene.fate")}
+        </button>
+        {chosen && (
+          <div className="tdw-parchment">
+            <p className="tdw-option__title">{chosen.name}</p>
+            <p className="tdw-option__gain">{t("characters.wizard.plusOne", { stats: chosen.stats.join(", ") })}</p>
+            <p className="muted">{t("characters.wizard.purse", { purse: formatPurse(chosen.purse) })}</p>
+          </div>
+        )}
+        <div className="tdw-cards">
+          {DATA.origins.map((origin) => {
+            const on = draft.origin === origin.id;
+            return (
+              <button key={origin.id} type="button" aria-pressed={on} className={`tdw-card${on ? " tdw-card--on" : ""}`} onClick={() => choose(origin.id)}>
+                <Art svg={originCardSvg(origin.id)} className="tdw-card__art" />
+                <span className="tdw-card__name">{origin.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <p className="muted">{t("characters.wizard.originIntro", { count: DATA.commonSkills.length })}</p>
@@ -158,7 +246,25 @@ function OriginStep({ draft, setDraft }: { draft: TeDeumDraft; setDraft: SetDraf
   );
 }
 
-function StageStep({ index, question, setQuestion, draft, setDraft, result }: { index: number; question: number; setQuestion: (q: number) => void; draft: TeDeumDraft; setDraft: SetDraft; result: TeDeumResult }) {
+function StageStep({
+  index,
+  question,
+  setQuestion,
+  draft,
+  setDraft,
+  result,
+  staged,
+  onGain,
+}: {
+  index: number;
+  question: number;
+  setQuestion: (q: number) => void;
+  draft: TeDeumDraft;
+  setDraft: SetDraft;
+  result: TeDeumResult;
+  staged: boolean;
+  onGain: (text: string) => void;
+}) {
   const { t } = useTranslation();
   const stage = DATA.stages[index];
   const view = result.stages[index];
@@ -204,7 +310,10 @@ function StageStep({ index, question, setQuestion, draft, setDraft, result }: { 
                   answers[question] = { option: optionIndex };
                   return { ...value, answers };
                 });
-                if (!isPick(option.skill)) next();
+                if (!isPick(option.skill)) {
+                  onGain(`+1 ${entryLabel(option.skill, draft.sex)}`);
+                  next();
+                }
               }}
             >
               <span className="tdw-option__text">{option.text}</span>
@@ -259,13 +368,27 @@ function StageStep({ index, question, setQuestion, draft, setDraft, result }: { 
         {showIntro && <p className="tdw-prose">{stage.intro}</p>}
       </div>
       <p className="field__label">{t("characters.wizard.path")}</p>
-      <Chips>
-        {view.paths.map((item) => (
-          <Chip key={item.path} on={stageDraft?.path === item.path} disabled={!item.open} onClick={() => choosePath(item.path)}>
-            {item.path}
-          </Chip>
-        ))}
-      </Chips>
+      {staged ? (
+        <div className="tdw-paths">
+          {view.paths.map((item) => {
+            const on = stageDraft?.path === item.path;
+            return (
+              <button key={item.path} type="button" aria-pressed={on} disabled={!item.open} className={`tdw-card tdw-card--wide${on ? " tdw-card--on" : ""}`} onClick={() => choosePath(item.path)}>
+                <Art svg={sceneSvg(item.path)} className="tdw-card__art" />
+                <span className="tdw-card__name">{item.path}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <Chips>
+          {view.paths.map((item) => (
+            <Chip key={item.path} on={stageDraft?.path === item.path} disabled={!item.open} onClick={() => choosePath(item.path)}>
+              {item.path}
+            </Chip>
+          ))}
+        </Chips>
+      )}
       {view.paths.some((item) => !item.open) && <p className="muted">{t("characters.wizard.closedPaths")}</p>}
       {questionnaire && stageDraft && (
         <>
@@ -325,7 +448,7 @@ function StageStep({ index, question, setQuestion, draft, setDraft, result }: { 
   );
 }
 
-function JobStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: SetDraft; result: TeDeumResult }) {
+function JobStep({ draft, setDraft, result, staged }: { draft: TeDeumDraft; setDraft: SetDraft; result: TeDeumResult; staged: boolean }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const base = result.origin?.purse ?? 0;
@@ -337,6 +460,7 @@ function JobStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: Se
   return (
     <>
       <p className="tdw-kicker">{t("characters.wizard.jobAges")}</p>
+      {staged && <Portrait draft={draft} setDraft={setDraft} job={draft.job} />}
       <p className="muted">{t("characters.wizard.jobIntro")}</p>
       {job &&
         job.skills.map((entry, position) =>
@@ -458,7 +582,7 @@ function BonusStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: 
   );
 }
 
-function SheetStep({ draft, result, gameId }: { draft: TeDeumDraft; result: TeDeumResult; gameId: string | null }) {
+function SheetStep({ draft, result, gameId, staged }: { draft: TeDeumDraft; result: TeDeumResult; gameId: string | null; staged: boolean }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -479,6 +603,32 @@ function SheetStep({ draft, result, gameId }: { draft: TeDeumDraft; result: TeDe
   }
   return (
     <>
+      {staged && (
+        <>
+          <Portrait draft={draft} job={draft.job} />
+          <h2 className="tdw-title">{t("characters.wizard.scene.epilogue")}</h2>
+          {result.stages.map((stage, index) => {
+            if (!stage.path) return null;
+            return (
+              <section key={index} className="tdw-chapter">
+                <Art svg={vignetteSvg(index)} className="tdw-chapter__art" />
+                <div>
+                  <p className="tdw-option__title">
+                    {DATA.stages[index].title} · {stage.path}
+                  </p>
+                  {result.journal
+                    .filter((entry) => entry.question && entry.stage === DATA.stages[index].title)
+                    .map((entry, position) => (
+                      <p key={position} className="tdw-prose">
+                        <em className="muted">{entry.question}</em> — {entry.answer}
+                      </p>
+                    ))}
+                </div>
+              </section>
+            );
+          })}
+        </>
+      )}
       <div className="tdw-parchment">
         <p className="tdw-kicker">{[t(draft.sex === "H" ? "characters.wizard.male" : "characters.wizard.female"), result.origin?.name, draft.job].filter(Boolean).join(" · ")}</p>
         <h2 className="tdw-name">{draft.name.trim() || t("characters.unnamed")}</h2>
@@ -539,6 +689,27 @@ function Wizard({ userId }: { userId: string }) {
   // Dans un âge : -2 = le parcours et ses choix, puis une question par écran.
   const [question, setQuestion] = useState(-2);
   const setDraft: SetDraft = (change) => setDraftState((value) => change(value));
+  const [simple, setSimple] = useState(() => {
+    try {
+      return window.localStorage.getItem(MODE_STORAGE) === "simple";
+    } catch {
+      return false;
+    }
+  });
+  const switchMode = (value: boolean) => {
+    setSimple(value);
+    try {
+      window.localStorage.setItem(MODE_STORAGE, value ? "simple" : "scene");
+    } catch {
+      // Le choix vaut pour cette visite seulement.
+    }
+  };
+  const [gain, setGain] = useState<{ text: string; key: number } | null>(null);
+  useEffect(() => {
+    if (!gain) return;
+    const timer = window.setTimeout(() => setGain(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [gain]);
 
   useEffect(() => {
     try {
@@ -550,8 +721,13 @@ function Wizard({ userId }: { userId: string }) {
 
   // Chaque étape ou question repart du haut, quel que soit ce qui défile (page ou conteneur de l'app).
   const top = useRef<HTMLDivElement>(null);
+  // Le focus va au titre : le bouton qui l'avait vient de disparaître avec l'étape.
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start" });
+    const heading = top.current?.querySelector<HTMLElement>(".tdw-title, h2, h3");
+    if (heading && document.activeElement && document.activeElement !== document.body && top.current?.contains(document.activeElement) === false) return;
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
   }, [step, question]);
 
   const position = TE_DEUM_STEPS.indexOf(step);
@@ -575,9 +751,34 @@ function Wizard({ userId }: { userId: string }) {
   };
   const stageReady = stageIndex >= 0 && question === -2 && !!result.stages[stageIndex].questionnaire && result.stages[stageIndex].statsOk && result.stages[stageIndex].picksOk;
   const nextEnabled = canNext || (stageIndex >= 0 && (stageReady || question >= 0));
+  const staged = !simple;
+  // Le décor de la mise en scène : la scène du parcours choisi, sinon celle de l'étape.
+  const backdrop =
+    stageIndex >= 0
+      ? (draft.stages[stageIndex]?.path ?? STAGE_FALLBACK[stageIndex])
+      : step === "identity"
+        ? "identity"
+        : step === "origin"
+          ? "origin"
+          : step === "job" || step === "bonus"
+            ? "job"
+            : "epilogue";
 
   return (
-    <div className="tdw" ref={top}>
+    <div className={staged ? "tdw tdw--scene" : "tdw"} ref={top}>
+      {staged && (
+        <div className="tdw-hero">
+          <Art key={backdrop} svg={sceneSvg(backdrop)} className="tdw-hero__art" />
+          <span className="sr-only" aria-live="polite">
+            {gain?.text}
+          </span>
+          {gain && (
+            <span key={gain.key} className="tdw-gain" aria-hidden="true">
+              {gain.text}
+            </span>
+          )}
+        </div>
+      )}
       <div className="tdw-progress">
         <span>{t("characters.wizard.stepOf", { n: position + 1, total: TE_DEUM_STEPS.length, step: t(`characters.wizard.steps.${step}`) })}</span>
         <button
@@ -591,6 +792,9 @@ function Wizard({ userId }: { userId: string }) {
         >
           {t("characters.wizard.restart")}
         </button>
+        <button type="button" className="tdw-link" onClick={() => switchMode(staged)}>
+          {t(staged ? "characters.wizard.scene.simple" : "characters.wizard.scene.staged")}
+        </button>
       </div>
       <div className="tdw-bar" aria-hidden>
         <span style={{ width: `${((position + 1) / TE_DEUM_STEPS.length) * 100}%` }} />
@@ -600,24 +804,24 @@ function Wizard({ userId }: { userId: string }) {
       )}
 
       {step === "identity" && <IdentityStep draft={draft} setDraft={setDraft} resumed={!!saved} />}
-      {step === "origin" && <OriginStep draft={draft} setDraft={setDraft} />}
-      {stageIndex >= 0 && <StageStep index={stageIndex} question={question} setQuestion={setQuestion} draft={draft} setDraft={setDraft} result={result} />}
-      {step === "job" && <JobStep draft={draft} setDraft={setDraft} result={result} />}
+      {step === "origin" && <OriginStep draft={draft} setDraft={setDraft} staged={staged} />}
+      {stageIndex >= 0 && <StageStep index={stageIndex} question={question} setQuestion={setQuestion} draft={draft} setDraft={setDraft} result={result} staged={staged} onGain={(text) => setGain({ text, key: Date.now() })} />}
+      {step === "job" && <JobStep draft={draft} setDraft={setDraft} result={result} staged={staged} />}
       {step === "bonus" && <BonusStep draft={draft} setDraft={setDraft} result={result} />}
-      {step === "sheet" && <SheetStep draft={draft} result={result} gameId={gameId} />}
+      {step === "sheet" && <SheetStep draft={draft} result={result} gameId={gameId} staged={staged} />}
 
-      {step !== "sheet" && (
-        <div className="tdw-nav">
-          {(position > 0 || question >= 0) && (
-            <button type="button" className="btn btn--outline" onClick={back}>
-              {t("common.back")}
-            </button>
-          )}
+      <div className="tdw-nav">
+        {(position > 0 || question >= 0) && (
+          <button type="button" className="btn btn--outline" onClick={back}>
+            {t("common.back")}
+          </button>
+        )}
+        {step !== "sheet" && (
           <button type="button" className="btn btn--grad" disabled={!nextEnabled || (step === "identity" && !draft.name.trim())} onClick={next}>
             {t("characters.wizard.next")}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

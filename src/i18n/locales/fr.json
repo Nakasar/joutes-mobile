@@ -3088,6 +3088,20 @@
         "job": "Métier",
         "bonus": "Points bonus",
         "sheet": "Fiche"
+      },
+      "scene": {
+        "simple": "Mode simple",
+        "staged": "Mise en scène",
+        "fate": "Laisser le destin choisir",
+        "lookSkin": "Teint",
+        "lookHair": "Cheveux",
+        "lookMark": "Signe distinctif",
+        "mark0": "Aucun",
+        "mark1": "Balafre",
+        "mark2": "Grain de beauté",
+        "mark3": "Bandeau",
+        "epilogue": "Le livre de votre vie",
+        "portraitLabel": "Portrait de {{name}} : {{who}}"
       }
     }
   },

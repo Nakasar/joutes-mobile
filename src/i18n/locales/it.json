@@ -3088,6 +3088,20 @@
         "job": "Trade",
         "bonus": "Bonus points",
         "sheet": "Sheet"
+      },
+      "scene": {
+        "simple": "Modalità semplice",
+        "staged": "Messa in scena",
+        "fate": "Lascia decidere al destino",
+        "lookSkin": "Carnagione",
+        "lookHair": "Capelli",
+        "lookMark": "Segno particolare",
+        "mark0": "Nessuno",
+        "mark1": "Sfregio",
+        "mark2": "Neo",
+        "mark3": "Benda sull'occhio",
+        "epilogue": "Il libro della tua vita",
+        "portraitLabel": "Ritratto di {{name}}: {{who}}"
       }
     }
   },

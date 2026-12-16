@@ -3088,6 +3088,20 @@
         "job": "Trade",
         "bonus": "Bonus points",
         "sheet": "Sheet"
+      },
+      "scene": {
+        "simple": "Einfacher Modus",
+        "staged": "Inszenierung",
+        "fate": "Das Schicksal entscheiden lassen",
+        "lookSkin": "Teint",
+        "lookHair": "Haare",
+        "lookMark": "Besonderes Merkmal",
+        "mark0": "Keines",
+        "mark1": "Narbe",
+        "mark2": "Schönheitsfleck",
+        "mark3": "Augenklappe",
+        "epilogue": "Das Buch deines Lebens",
+        "portraitLabel": "Porträt von {{name}}: {{who}}"
       }
     }
   },

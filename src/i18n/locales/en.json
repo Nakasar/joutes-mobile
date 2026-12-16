@@ -3088,6 +3088,20 @@
         "job": "Trade",
         "bonus": "Bonus points",
         "sheet": "Sheet"
+      },
+      "scene": {
+        "simple": "Simple mode",
+        "staged": "Staged mode",
+        "fate": "Let fate decide",
+        "lookSkin": "Complexion",
+        "lookHair": "Hair",
+        "lookMark": "Distinctive mark",
+        "mark0": "None",
+        "mark1": "Scar",
+        "mark2": "Beauty mark",
+        "mark3": "Eye patch",
+        "epilogue": "The book of your life",
+        "portraitLabel": "Portrait of {{name}}: {{who}}"
       }
     }
   },
