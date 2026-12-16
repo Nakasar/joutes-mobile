@@ -19,6 +19,7 @@ import {
   GridIcon,
   LayersIcon,
   QuizIcon,
+  FlameIcon,
   ScrollIcon,
   SwordsIcon,
   TrophyIcon,
@@ -213,6 +214,15 @@ export function GameScreen() {
     }
     // Comme sur le web, chaque jeu a sa page de quizz, vide tant qu'aucun quizz
     // n'y est rattaché.
+    // Le quiz du jour suit le drapeau « Quizz » du jeu : le serveur le refuse sans lui.
+    if (game.features?.quizz) {
+      list.push({
+        key: "daily-quiz",
+        to: `/games/${gameSlug}/daily-quiz`,
+        icon: <FlameIcon size={21} />,
+        label: t("gameHub.dailyQuiz"),
+      });
+    }
     list.push({
       key: "quizzes",
       to: `/games/${gameSlug}/quizzes`,

@@ -4,7 +4,7 @@ import { getGame } from "../api/games";
 import { listGameQuizzes } from "../api/quizzes";
 import { BackHeader } from "../components/BackHeader";
 import { CachedImage } from "../components/CachedImage";
-import { ChevronIcon, QuizIcon } from "../components/icons";
+import { ChevronIcon, FlameIcon, QuizIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { quizCoverPosition, resolveQuizCover } from "../lib/quiz-cover";
@@ -40,6 +40,19 @@ export function GameQuizzesScreen() {
     <div className="screen">
       <BackHeader title={t("quizzes.title")} />
       {game.data?.name && <p className="screen-subtitle">{game.data.name}</p>}
+
+      {game.data?.features?.quizz && (
+        <Link to={`/games/${gameSlug}/daily-quiz`} className="daily-banner">
+          <span className="daily-banner__icon">
+            <FlameIcon size={20} />
+          </span>
+          <span className="daily-banner__body">
+            <span className="daily-banner__kicker">{t("dailyQuiz.bannerKicker")}</span>
+            <span className="daily-banner__hint">{t("dailyQuiz.bannerHint")}</span>
+          </span>
+          <ChevronIcon size={18} />
+        </Link>
+      )}
 
       <StatusView
         loading={loading}

@@ -29,6 +29,17 @@ const SUPPORTED_PREFIXES = [
 const SUPPORTED_EXACT = ["/events", "/games", "/trades", "/play", "/collection", "/notifications"];
 
 /**
+ * Les écrans dont le chemin diffère entre le site et l'application. Le quiz du
+ * jour est `/games/<jeu>/quizz/du-jour[/<question>]` sur le site,
+ * `/games/<jeu>/daily-quiz[/<question>]` ici.
+ */
+function siteToAppPath(path: string): string {
+  const quiz = /^\/games\/([^/]+)\/quizz\/du-jour(\/[^/]+)?\/?$/.exec(path);
+  if (quiz) return `/games/${quiz[1]}/daily-quiz${quiz[2] ?? ""}`;
+  return path;
+}
+
+/**
  * Route de l'application correspondant à un lien de notification, ou `null`
  * quand rien ici ne lui répond.
  *
@@ -45,7 +56,7 @@ export function toMobileRoute(link: string | null | undefined): string | null {
   // Mes contributions est un onglet du compte sur le site, un écran ici.
   if (link.startsWith("/account?tab=contributions")) return "/contributions";
 
-  const path = link.split(/[?#]/)[0];
+  const path = siteToAppPath(link.split(/[?#]/)[0]);
 
   if (SUPPORTED_EXACT.includes(path)) return path;
   if (SUPPORTED_PREFIXES.some((prefix) => path.startsWith(prefix) && path.length > prefix.length)) {
