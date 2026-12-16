@@ -37,6 +37,8 @@ export type TeDeumDraft = {
   jobPicks: Record<string, string[]>;
   /** Points bonus placés, par compétence. */
   bonus: Record<string, number>;
+  /** Finitions du portrait de la mise en scène (teint, cheveux, signe distinctif) : sans effet sur la fiche. */
+  look?: { skin?: number; hair?: number; mark?: number };
 };
 
 export const emptyDraft = (): TeDeumDraft => ({ v: 1, name: "", sex: "F", restricted: true, stages: [], jobPicks: {}, bonus: {} });
