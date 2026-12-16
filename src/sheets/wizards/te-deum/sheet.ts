@@ -4,7 +4,7 @@
 import type { SkillsValue } from "../../compute.ts";
 import { keyFromLabel } from "../../template.ts";
 import { TE_DEUM_DATA } from "./data.ts";
-import { formatPurse, splitPurse, statDice, type TeDeumDraft, type TeDeumResult } from "./engine.ts";
+import { formatPurse, skillStat, splitPurse, statDice, type TeDeumDraft, type TeDeumResult } from "./engine.ts";
 
 export const TE_DEUM_TEMPLATE_ID = "official:te-deum";
 
@@ -85,9 +85,6 @@ export const TE_DEUM_SHEET_ROWS: readonly (readonly [key: string, label: string]
 
 const norm = (label: string) => label.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
-/** Rang le plus haut d'une compétence personnelle (celui de la ligne de compétences du modèle). */
-export const CUSTOM_RANK_MAX = 20;
-
 /**
  * Pourquoi un nom de compétence personnelle est refusé : vide, déjà une compétence
  * du livre ou une ligne de la feuille, ou déjà ajouté. `null` s'il convient.
@@ -140,22 +137,9 @@ export function teDeumSheetValues(draft: TeDeumDraft, result: TeDeumResult): { n
     }
     const key = keyFromLabel(name, taken);
     taken.add(key);
-    extra.push({ key, label: name, stat: STAT_KEYS[TE_DEUM_DATA.skills[name].stat] });
+    // Compétence du livre absente de la feuille, ou compétence personnelle des points bonus.
+    extra.push({ key, label: name, stat: STAT_KEYS[skillStat(name, draft) ?? ""] });
     ranks[key] = rank;
-  }
-  // Les compétences personnelles du récapitulatif, sous leur caractéristique.
-  for (const item of draft.custom ?? []) {
-    const label = item.name.trim();
-    const stat = STAT_KEYS[item.stat];
-    if (!label || !stat || rowByLabel.has(norm(label)) || extra.some((row) => norm(row.label) === norm(label))) continue;
-    if (extra.length >= MAX_EXTRA) {
-      dropped.push(label);
-      continue;
-    }
-    const key = keyFromLabel(label, taken);
-    taken.add(key);
-    extra.push({ key, label, stat });
-    ranks[key] = Math.min(CUSTOM_RANK_MAX, Math.max(1, Math.round(item.rank) || 1));
   }
 
   const values: Record<string, unknown> = {

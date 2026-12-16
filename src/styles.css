@@ -14957,42 +14957,9 @@ a.settings-row:active,
   font: inherit;
 }
 
-/* Assistant Te Deum : compétences personnelles du récapitulatif */
+/* Assistant Te Deum : compétence personnelle ajoutée aux points bonus */
 .tdw-custom {
   display: grid;
   gap: 8px;
-  margin: 12px 0;
-}
-.tdw-custom__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.tdw-custom__row strong {
-  flex: 1 1 100%;
-}
-.tdw-custom__row select {
-  flex: 1 1 140px;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
-  color: inherit;
-  font: inherit;
-}
-.tdw-custom__row input {
-  width: 64px;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
-  color: inherit;
-  font: inherit;
-}
-.tdw-custom__add {
-  display: grid;
-  gap: 8px;
+  margin-top: 8px;
 }
