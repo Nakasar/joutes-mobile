@@ -499,7 +499,7 @@ function TableField({ field, values, computed }: FieldViewProps & { field: Field
   const rows = Array.isArray(values[field.key]) ? (values[field.key] as TableRow[]) : [];
   if (rows.length === 0) return <EmptyField field={field} />;
   const detail = field.detail ? field.columns.find((column) => column.key === field.detail) : undefined;
-  const [first, ...rest] = field.columns.filter((column) => column !== detail);
+  const [first, ...rest] = field.columns.filter((column) => column !== detail && !column.hidden);
   // Une colonne calculée se lit de la compétence nommée dans la ligne.
   const cellOf = (row: TableRow, column: FieldOf<"table">["columns"][number]) => {
     if (!column.from) return row[column.key];

@@ -3211,7 +3211,7 @@
       "closedJobsH_other": "{{count}} trades reserved to men",
       "closedJobsF_one": "{{count}} trade reserved to women",
       "closedJobsF_other": "{{count}} trades reserved to women",
-      "bonusIntro": "Each characteristic gives as many points as its value, to place in its skills, up to 5.",
+      "bonusIntro": "Each characteristic gives as many points as its base skill (Memorise, Perception, Charm, Effort, Endurance, Initiative), to place in its skills, up to 5.",
       "left_zero": "Everything is placed.",
       "left_one": "{{count}} point left to place.",
       "left_other": "{{count}} points left to place.",
