@@ -19,7 +19,33 @@ export function useOnlineGame(url: string | null, renew?: () => Promise<string |
     setUpdate(next);
   }, []);
 
-  const { status, error, seat, away, act } = useGameSocket<EngineUpdate>(url, onUpdate, renew);
+  // Un coup annulé : le serveur renvoie toute la partie, le récit repart de zéro.
+  const [epoch, setEpoch] = useState(0);
+  const onRewind = useCallback(() => {
+    setJournal([]);
+    setEpoch((value) => value + 1);
+  }, []);
 
-  return { status, error, update, journal, seat, away, act };
+  const { status, error, seat, away, act, undo, answerUndo, undoAsk, undoEnd } = useGameSocket<EngineUpdate>(
+    url,
+    onUpdate,
+    renew,
+    onRewind,
+  );
+  const over = update?.view.result != null;
+
+  return {
+    status,
+    error,
+    update,
+    journal,
+    seat,
+    away,
+    act,
+    undo: seat === null || over ? undefined : undo,
+    undoAsk,
+    answerUndo,
+    undoEnd,
+    epoch,
+  };
 }

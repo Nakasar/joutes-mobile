@@ -40,7 +40,34 @@ export function useSwuOnlineGame(
     setUpdate(next);
   }, []);
 
-  const { status, error, seat, away, act } = useGameSocket<SwuUpdate>(url, onUpdate, renew);
+  // Un coup annulé : le serveur renvoie toute la partie, le récit repart de zéro.
+  const [epoch, setEpoch] = useState(0);
+  const onRewind = useCallback(() => {
+    setJournal([]);
+    setEpoch((value) => value + 1);
+  }, []);
 
-  return { status, error, update, journal, toldFrom, seat, away, act };
+  const { status, error, seat, away, act, undo, answerUndo, undoAsk, undoEnd } = useGameSocket<SwuUpdate>(
+    url,
+    onUpdate,
+    renew,
+    onRewind,
+  );
+  const over = update?.view.result != null;
+
+  return {
+    status,
+    error,
+    update,
+    journal,
+    toldFrom,
+    seat,
+    away,
+    act,
+    undo: seat === null || over ? undefined : undo,
+    undoAsk,
+    answerUndo,
+    undoEnd,
+    epoch,
+  };
 }

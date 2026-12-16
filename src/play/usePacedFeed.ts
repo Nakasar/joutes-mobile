@@ -94,6 +94,7 @@ export function usePacedFeed(feed: GameFeed): PacedFeed {
   const journal = feed.journal;
   const [pace, setPaceState] = useState<PaceSettings>(DEFAULT_PACE);
   const [seen, setSeen] = useState<EngineUpdate | null>(null);
+  const [epoch, setEpoch] = useState(feed.epoch ?? 0);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   // `cursor` : entrées montrées ; `settled` : entrées dont le temps de lecture est passé.
   const [cursor, setCursor] = useState(0);
@@ -122,10 +123,13 @@ export function usePacedFeed(feed: GameFeed): PacedFeed {
   // le rendu, sans effet : https://react.dev/learn/you-might-not-need-an-effect).
   if (feed.update !== seen) {
     setSeen(feed.update);
+    // Un coup annulé : la partie rouverte ne se raconte pas.
+    const rewound = (feed.epoch ?? 0) !== epoch;
+    if (rewound) setEpoch(feed.epoch ?? 0);
     if (feed.update) {
       const end = journal.length;
       const last = snapshots[snapshots.length - 1];
-      const fresh = !last || end < cursor || end - cursor > CATCH_UP_LIMIT || pace.speed === "instant";
+      const fresh = rewound || !last || end < cursor || end - cursor > CATCH_UP_LIMIT || pace.speed === "instant";
       if (fresh) {
         // Ouverture de la table, partie recommencée, gros retard : on part d'ici.
         setSnapshots([{ start: end, end, update: feed.update }]);

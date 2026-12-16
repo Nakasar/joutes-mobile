@@ -177,6 +177,17 @@
       "yes": "Sì, mi arrendo",
       "no": "Continua"
     },
+    "undo": {
+      "action": "Annulla mossa",
+      "hint": "Torna a prima della tua ultima mossa",
+      "asked": "{name} chiede di annullare la sua ultima mossa.",
+      "accept": "Accetta",
+      "refuse": "Rifiuta",
+      "sent": "Richiesta inviata: in attesa di {names}.",
+      "pending": "{name} chiede di annullare la sua ultima mossa: in attesa di {names}.",
+      "done": "L'ultima mossa di {name} è stata annullata.",
+      "refused": "La richiesta di {name} è stata rifiutata."
+    },
     "result": {
       "won": "Vittoria!",
       "winner": "Vittoria di {names}",

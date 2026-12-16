@@ -177,6 +177,17 @@
       "yes": "Yes, concede",
       "no": "Keep playing"
     },
+    "undo": {
+      "action": "Undo move",
+      "hint": "Go back to before your last move",
+      "asked": "{name} asks to undo their last move.",
+      "accept": "Accept",
+      "refuse": "Refuse",
+      "sent": "Undo request sent: waiting for {names}.",
+      "pending": "{name} asks to undo their last move: waiting for {names}.",
+      "done": "{name}'s last move was undone.",
+      "refused": "{name}'s undo request was refused."
+    },
     "result": {
       "won": "Victory!",
       "winner": "{names} won",

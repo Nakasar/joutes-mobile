@@ -1,3 +1,4 @@
+import type { UndoAsk, UndoEnd } from "./useGameSocket";
 import type { EngineAction, EngineTold, EngineUpdate } from "../engine/types";
 
 /**
@@ -27,6 +28,18 @@ export type GameFeed = {
    * pas d'une partie entre IA mise en pause. Absent en ligne.
    */
   step?: () => void;
+  /**
+   * Annule mon dernier coup : tout de suite contre l'IA, après l'accord des
+   * autres joueurs en ligne. Absent quand il n'y a rien à annuler.
+   */
+  undo?: () => void;
+  /** En ligne : la demande d'annulation en cours, et ma réponse à celle-ci. */
+  undoAsk?: UndoAsk | null;
+  answerUndo?: (accept: boolean) => void;
+  /** En ligne : la dernière demande close (coup annulé ou refusé). */
+  undoEnd?: UndoEnd | null;
+  /** Change à chaque annulation : le récit repart de l'état rouvert. */
+  epoch?: number;
 };
 
 /** Le journal ne garde que ce qui se raconte. */

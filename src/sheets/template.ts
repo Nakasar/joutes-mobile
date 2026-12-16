@@ -117,6 +117,11 @@ const skillRowSchema = z
     group: z.string().trim().min(1).max(60).optional(),
     /** Ligne mise en avant (valeur dérivée de la caractéristique, Te Deum). */
     strong: z.boolean().optional(),
+    /**
+     * Valeur calculée de la ligne, qui ne se saisit plus (compétences de base
+     * de Te Deum). `@stat` (et `@stat.mod`) lit la caractéristique de la ligne.
+     */
+    formula: formulaSchema.optional(),
   })
   .strict();
 
@@ -425,6 +430,7 @@ function fieldFormulas(field: SheetField): { at: string; source: string }[] {
   if (field.type === "dots" && typeof field.count === "string") found.push({ at: `${field.key}.max`, source: field.count });
   if (field.type === "dice" && field.formula) found.push({ at: field.key, source: field.formula });
   if (field.type === "skills" && field.total) found.push({ at: `${field.key}.*`, source: field.total });
+  if (field.type === "skills") for (const row of field.rows) if (row.formula) found.push({ at: `${field.key}.${row.key}`, source: row.formula });
   if (field.type === "zones" && field.hit) found.push({ at: `${field.key}.*`, source: field.hit });
   return found;
 }

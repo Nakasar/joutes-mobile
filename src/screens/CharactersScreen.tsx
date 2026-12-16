@@ -123,6 +123,10 @@ function CharactersContent() {
   const gameId = params.get("game");
   const [game, setGame] = useState<string | null>(null);
   const [creating, setCreating] = useState(params.get("new") === "1");
+  // L'assistant Te Deum s'offre quand la liste n'est pas celle d'un autre jeu.
+  const templates = useApi(() => getSheetTemplates(), []);
+  const teDeumGame = templates.data?.find((template) => template.id === "official:te-deum")?.gameId;
+  const wizard = teDeumGame && (!gameId || gameId === teDeumGame) ? `/characters/wizard/te-deum?game=${teDeumGame}` : null;
   const games = useMemo(() => {
     const seen = new Map<string, string>();
     for (const character of data ?? []) {
@@ -156,6 +160,11 @@ function CharactersContent() {
         <PlusIcon size={18} />
         {t("characters.new")}
       </button>
+      {wizard && (
+        <Link to={wizard} className="btn btn--outline btn--block" style={{ marginTop: 10 }}>
+          {t("characters.wizard.entry")}
+        </Link>
+      )}
       {creating && <CreateCharacterSheet onClose={() => setCreating(false)} gameId={gameId} />}
     </>
   );
