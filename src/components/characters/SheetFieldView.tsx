@@ -536,8 +536,8 @@ function TableField({ field, values, computed }: FieldViewProps & { field: Field
   );
 }
 
-function TextField({ field, values }: FieldViewProps & { field: FieldOf<"text"> }) {
-  const value = typeof values[field.key] === "string" ? (values[field.key] as string) : "";
+function TextField({ field, computed, values }: FieldViewProps & { field: FieldOf<"text"> }) {
+  const value = field.formula ? String(computed.value(field.key) ?? "") : typeof values[field.key] === "string" ? (values[field.key] as string) : "";
   if (!value) return <EmptyField field={field} />;
   return (
     <div>

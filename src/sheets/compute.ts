@@ -242,6 +242,7 @@ export function computeSheet(
       case "select":
         return Array.isArray(raw) ? (raw as string[]) : typeof raw === "string" ? raw : "";
       case "text":
+        if (field.formula) return node(key, () => run(field.formula!));
         return typeof raw === "string" ? raw : "";
       case "dice":
         return field.formula ? node(key, () => run(field.formula!)) : typeof raw === "string" ? raw : "";
