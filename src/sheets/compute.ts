@@ -158,10 +158,24 @@ export function computeSheet(
       return { rank: total, total, half: Math.floor(total / 2), fifth: Math.floor(total / 5) };
     }
     const rank = Number.isNaN(stored) ? 0 : stored;
-    if (field.mode === "rank") return { rank, total: rank };
+    const derived = field.rows.find((candidate) => candidate.key === rowKey)?.formula;
+    if (field.mode === "rank" && !derived) return { rank, total: rank };
     const statField = row.stat ? fields.get(row.stat) : undefined;
     const statVal = statField?.type === "stat" ? statValue(statField) : statField ? formulaNumber(resolve([statField.key]) ?? 0) : 0;
     const statModVal = statField?.type === "stat" ? (statMod(statField) ?? statVal) : statVal;
+    if (derived) {
+      // Ligne calculée (compétence de base de Te Deum) : sa valeur suit la formule, jamais un rang saisi.
+      const value = formulaNumber(
+        node(`${fieldKey}.${rowKey}`, () =>
+          run(derived, (path) => {
+            if (path[0] === "rank") return rank;
+            if (path[0] === "stat") return path[1] === "mod" ? statModVal : statVal;
+            return undefined;
+          }),
+        ),
+      );
+      return { rank: value, total: value };
+    }
     if (field.mode === "pool") {
       // Réserve narrative (Star Wars) : autant de dés que le plus grand des
       // deux, dont autant de dés de maîtrise que le plus petit.

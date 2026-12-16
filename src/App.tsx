@@ -37,6 +37,7 @@ import { ProfileEditScreen } from "./screens/ProfileEditScreen";
 import { MySellListScreen } from "./screens/MySellListScreen";
 import { LoansScreen } from "./screens/LoansScreen";
 import { CharactersScreen } from "./screens/CharactersScreen";
+import { TeDeumWizardScreen } from "./screens/TeDeumWizardScreen";
 import { CharacterScreen } from "./screens/CharacterScreen";
 import { NewsDetailScreen } from "./screens/NewsDetailScreen";
 import { NewsScreen } from "./screens/NewsScreen";
@@ -184,6 +185,7 @@ function Shell() {
                 <Route path="/collection" element={<CollectionScreen />} />
                 <Route path="/collection/loans" element={<LoansScreen />} />
                 <Route path="/characters" element={<CharactersScreen />} />
+                <Route path="/characters/wizard/te-deum" element={<TeDeumWizardScreen />} />
                 <Route path="/characters/:characterId" element={<CharacterScreen />} />
                 <Route
                   path="/collection/:gameSlug"

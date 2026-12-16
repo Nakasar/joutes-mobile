@@ -13628,3 +13628,263 @@ a.settings-row:active,
   font: inherit;
   font-weight: 600;
 }
+
+/* Assistant de création Te Deum : une étape (ou une question) par écran. Les
+   textes du livre gardent un air de parchemin, le reste suit l'app. */
+.tdw {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.tdw-progress,
+.tdw-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tdw-progress {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tdw-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--chip);
+  overflow: hidden;
+}
+
+.tdw-bar span {
+  display: block;
+  height: 100%;
+  background: var(--grad);
+}
+
+.tdw-stats {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tdw-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tdw-title,
+.tdw-question {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.tdw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tdw-chips .chip-filter {
+  white-space: normal;
+  text-align: left;
+}
+
+.tdw-chips .chip-filter:disabled {
+  opacity: 0.45;
+}
+
+.tdw-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tdw-picks .muted {
+  margin: 0;
+}
+
+.tdw-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.tdw-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+
+.tdw-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--chip);
+  font-size: 0.88rem;
+}
+
+.tdw-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+}
+
+.tdw-option:disabled {
+  opacity: 0.5;
+}
+
+.tdw-option--on {
+  border: 2px solid var(--primary);
+  background: var(--chip);
+}
+
+.tdw-option__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 700;
+}
+
+.tdw-option__text,
+.tdw-prose {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.tdw-option__gain {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.tdw-warn {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--hot);
+}
+
+.tdw-parchment {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: #faf8f2;
+  color: #1c1a17;
+}
+
+.tdw-parchment .muted {
+  color: #5b554a;
+}
+
+.tdw-prose {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+
+.tdw-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.tdw-parchment .tdw-link {
+  color: #7a2f22;
+}
+
+.tdw-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.tdw-pool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tdw-skill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tdw-skill__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+}
+
+.tdw-skill__rank {
+  width: 44px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tdw-skill__rank small {
+  color: var(--primary);
+}
+
+.tdw-name {
+  margin: 2px 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+}
+
+.tdw-recap {
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid rgba(28, 26, 23, 0.12);
+}
+
+.tdw-recap p {
+  margin: 0;
+}
+
+.tdw-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.tdw-nav .btn {
+  flex: 1;
+}

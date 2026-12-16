@@ -97,6 +97,6 @@ export async function getSheetTemplates(): Promise<SheetTemplateInfo[]> {
   return result.templates;
 }
 
-export function createCharacter(input: { templateId: string; gameId?: string; name?: string }): Promise<{ id: string }> {
+export function createCharacter(input: { templateId: string; gameId?: string; name?: string; values?: Record<string, unknown> }): Promise<{ id: string }> {
   return api.post<{ id: string }>(endpoints.characters.list, input, undefined, localeHeader());
 }
