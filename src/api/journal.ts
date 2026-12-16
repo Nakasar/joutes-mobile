@@ -41,6 +41,8 @@ export interface JournalPage {
     isGm: boolean;
   };
   character?: { id: string; name: string };
+  /** Vrai quand les plus anciennes notes n'ont pas été chargées. */
+  truncated?: boolean;
 }
 
 export interface JournalChoices {

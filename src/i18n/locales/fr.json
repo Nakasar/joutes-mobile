@@ -3086,6 +3086,8 @@
     "removeLocked": "Rendez-le ou retirez-le de la vente avant de le retirer de la collection."
   },
   "journal": {
+    "search": "Rechercher",
+    "truncated": "Seules les 500 notes les plus récentes sont affichées : les plus anciennes séances peuvent paraître vides.",
     "notes": "Notes",
     "sheet": "Fiche",
     "journal": "Journal",

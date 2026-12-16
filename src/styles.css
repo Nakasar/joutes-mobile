@@ -14945,3 +14945,14 @@ a.settings-row:active,
   font-weight: 600;
   cursor: pointer;
 }
+
+.journal-search input {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  padding: 0 14px;
+  font: inherit;
+}

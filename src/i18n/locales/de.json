@@ -3086,6 +3086,8 @@
     "removeLocked": "Hol es zurück oder nimm es aus dem Verkauf, bevor du es aus der Sammlung entfernst."
   },
   "journal": {
+    "search": "Suchen",
+    "truncated": "Nur die 500 neuesten Notizen werden angezeigt: die ältesten Sitzungen können leer wirken.",
     "notes": "Notizen",
     "sheet": "Bogen",
     "journal": "Tagebuch",

@@ -3086,6 +3086,8 @@
     "removeLocked": "Get it back or take it off sale before removing it from your collection."
   },
   "journal": {
+    "search": "Search",
+    "truncated": "Only the 500 most recent notes are shown: the oldest sessions may look empty.",
     "notes": "Notes",
     "sheet": "Sheet",
     "journal": "Journal",

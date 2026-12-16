@@ -3086,6 +3086,8 @@
     "removeLocked": "Fattelo restituire o toglilo dalla vendita prima di rimuoverlo dalla collezione."
   },
   "journal": {
+    "search": "Cerca",
+    "truncated": "Sono mostrate solo le 500 note più recenti: le sessioni più vecchie possono sembrare vuote.",
     "notes": "Note",
     "sheet": "Scheda",
     "journal": "Diario",
