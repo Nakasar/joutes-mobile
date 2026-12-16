@@ -1,17 +1,18 @@
-import { useEffect, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getCharacter, type CharacterView } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
 import { NARROW_TYPES, SheetFieldView } from "../components/characters/SheetFieldView";
 import { useSheetState } from "../components/characters/useSheetState";
-import { ExternalLinkIcon, MoonIcon, SunIcon } from "../components/icons";
+import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, SunIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { Tabs } from "../components/Tabs";
 import { useApi } from "../hooks/useApi";
+import { useWakeLock } from "../hooks/useWakeLock";
 import { useSearchParam, useSearchParamState } from "../hooks/useSearchParamState";
 import { config } from "../config";
-import { computeSheet, fieldsShownIn, type ComputedSheet, type SheetValues } from "../sheets/compute";
+import { computeSheet, displayValue, fieldsShownIn, type ComputedSheet, type SheetValues } from "../sheets/compute";
 import type { SheetOp } from "../sheets/ops";
 import { embeddedKeys, templateFields, type SheetField } from "../sheets/template";
 
@@ -54,7 +55,10 @@ function FieldGrid({
 /** Ordre du mode séance : ce qu'on touche le plus en premier. */
 const SESSION_ORDER: SheetField["type"][] = ["gauge", "dots", "track", "zones", "stat", "number", "checkbox", "percent", "select", "dice", "cards", "skills", "table", "text", "image", "file", "note"];
 
-function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
+/** Les champs rappelés sur le tiroir Séance fermé : des valeurs courtes. */
+const SUMMARY_TYPES = new Set<SheetField["type"]>(["gauge", "number", "stat", "dots", "track", "percent", "select"]);
+
+function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: Mode; fullscreen: boolean; onExit: () => void }) {
   const { t } = useTranslation();
   const { character, body, access } = view;
   const writer = access.isOwner ? "owner" : "gm";
@@ -95,32 +99,26 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
     [body, character.extraFields],
   );
 
-  return (
-    <>
-      <div className="sheet-status" aria-live="polite">
-        {status === "saving" && <span className="muted">{t("characters.saving")}</span>}
-        {status === "saved" && <span className="muted">{t("characters.saved")}</span>}
-      </div>
-      {error && <p className="form-error">{error}</p>}
-
-      {access.isOwner && (body.rests ?? []).length > 0 && (
-        <div className="chip-set sheet-rests">
-          {(body.rests ?? []).map((rest) => (
-            <button key={rest.key} type="button" className="btn btn--outline sheet-rest" onClick={() => apply([{ op: "rest", rest: rest.key }])}>
-              {rest.key.includes("long") ? <MoonIcon size={16} /> : <SunIcon size={16} />}
-              {rest.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {mode === "session" ? (
-        sessionFields.length > 0 ? (
-          <FieldGrid fields={sessionFields} computed={computed} values={state.values} editable={editable} onOps={apply} big />
-        ) : (
-          <p className="muted">{t("characters.noSessionFields")}</p>
-        )
-      ) : (
+  const statusLine = (
+    <div className="sheet-status" aria-live="polite">
+      {status === "saving" && <span className="muted">{t("characters.saving")}</span>}
+      {status === "saved" && <span className="muted">{t("characters.saved")}</span>}
+    </div>
+  );
+  const rests = access.isOwner && (body.rests ?? []).length > 0 && (
+    <div className="chip-set sheet-rests">
+      {(body.rests ?? []).map((rest) => (
+        <button key={rest.key} type="button" className="btn btn--outline sheet-rest" onClick={() => apply([{ op: "rest", rest: rest.key }])}>
+          {rest.key.includes("long") ? <MoonIcon size={16} /> : <SunIcon size={16} />}
+          {rest.label}
+        </button>
+      ))}
+    </div>
+  );
+  const session = sessionFields.length > 0 ? (
+    <FieldGrid fields={sessionFields} computed={computed} values={state.values} editable={editable} onOps={apply} big />
+  ) : null;
+  const sheet = (
         <>
           {body.tabs.length > 1 && (
             <Tabs
@@ -154,8 +152,120 @@ function Sheet({ view, mode }: { view: CharacterView; mode: Mode }) {
           )}
           <p className="muted sheet-web-hint">{t("characters.editOnWeb")}</p>
         </>
-      )}
+  );
+
+  if (fullscreen) {
+    const summary = sessionFields
+      .filter((field) => SUMMARY_TYPES.has(field.type))
+      .slice(0, 3)
+      .map((field) => ({ key: field.key, label: field.label, value: displayValue(computed, field, state.values) }))
+      .filter((item) => item.value !== "");
+    return (
+      <FullscreenSheet
+        name={character.name || t("characters.unnamed")}
+        subtitle={character.subtitle}
+        status={statusLine}
+        error={error}
+        summary={summary}
+        onExit={onExit}
+        session={session || rests ? <>{rests}{session}</> : null}
+      >
+        {sheet}
+      </FullscreenSheet>
+    );
+  }
+
+  return (
+    <>
+      {statusLine}
+      {error && <p className="form-error">{error}</p>}
+      {rests}
+      {mode === "session" ? (session ?? <p className="muted">{t("characters.noSessionFields")}</p>) : sheet}
     </>
+  );
+}
+
+/**
+ * La fiche en plein écran : plus de barre d'onglets ni d'en-tête, une barre
+ * fine en haut, le panneau Séance en colonne à gauche en paysage, en tiroir en
+ * bas sinon. L'écran reste allumé là où l'appareil le permet.
+ */
+function FullscreenSheet({
+  name,
+  subtitle,
+  status,
+  error,
+  summary,
+  session,
+  onExit,
+  children,
+}: {
+  name: string;
+  subtitle?: string;
+  status: React.ReactNode;
+  error: string | null;
+  summary: { key: string; label: string; value: string }[];
+  session: React.ReactNode | null;
+  onExit: () => void;
+  children: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [panel, setPanel] = useState(true);
+  const [drawer, setDrawer] = useState(false);
+  useWakeLock(true);
+  return (
+    <div className="sheet-full" role="region" aria-label={t("characters.fullscreenLabel", { name })}>
+      <header className="sheet-full__bar">
+        <button type="button" className="back-header__button" onClick={onExit} aria-label={t("characters.exitFullscreen")}>
+          <MinimizeIcon size={18} />
+        </button>
+        <div className="sheet-full__title">
+          <strong>{name}</strong>
+          {subtitle && <span>{subtitle}</span>}
+        </div>
+        {status}
+        {session && (
+          <button
+            type="button"
+            className={`btn ${panel ? "btn--grad" : "btn--outline"} sheet-full__toggle`}
+            aria-pressed={panel}
+            onClick={() => setPanel((value) => !value)}
+          >
+            <PanelLeftIcon size={16} /> {t("characters.sessionPanel")}
+          </button>
+        )}
+      </header>
+      {error && <p className="form-error">{error}</p>}
+      <div className="sheet-full__body">
+        {session && panel && (
+          <aside className="sheet-full__panel" aria-label={t("characters.sessionPanel")}>
+            {session}
+          </aside>
+        )}
+        <main className={`sheet-full__main${session ? " sheet-full__main--drawer" : ""}`}>{children}</main>
+      </div>
+      {session && (
+        <div className="sheet-full__drawer-zone">
+          {drawer && <button type="button" className="sheet-full__backdrop" aria-label={t("characters.closeSession")} onClick={() => setDrawer(false)} />}
+          <section className={`sheet-full__drawer${drawer ? " sheet-full__drawer--open" : ""}`} aria-label={t("characters.sessionPanel")}>
+            <button type="button" className="sheet-full__handle" aria-expanded={drawer} onClick={() => setDrawer((value) => !value)}>
+              <span className="sheet-full__handle-label">{t("characters.sessionPanel")}</span>
+              <span className="sheet-full__summary">
+                {!drawer &&
+                  summary.map((item) => (
+                    <span key={item.key}>
+                      <span className="muted">{item.label}</span> <strong>{item.value}</strong>
+                    </span>
+                  ))}
+              </span>
+              <ChevronIcon size={18} className={drawer ? "sheet-full__chevron--down" : "sheet-full__chevron--up"} />
+              <span className="sr-only">{drawer ? t("characters.closeSession") : t("characters.openSession")}</span>
+            </button>
+            {drawer && <div className="sheet-full__drawer-body">{session}</div>}
+          </section>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -164,6 +274,21 @@ export function CharacterScreen() {
   const { t } = useTranslation();
   const { characterId = "" } = useParams();
   const [mode, setMode] = useSearchParamState<Mode>("mode", ["session", "sheet"], "session");
+  // Le plein écran vit dans l'URL : la barre d'onglets de l'app le lit aussi pour se cacher.
+  // On y entre par une nouvelle entrée d'historique : le geste retour d'Android en sort.
+  const [view, setView] = useSearchParam("view");
+  const fullscreen = view === "fullscreen";
+  const location = useLocation();
+  const navigate = useNavigate();
+  const enterFullscreen = () => {
+    const params = new URLSearchParams(location.search);
+    params.set("view", "fullscreen");
+    navigate({ search: params.toString() }, { state: { sheetFullscreen: true } });
+  };
+  const exitFullscreen = () => {
+    if ((location.state as { sheetFullscreen?: boolean } | null)?.sheetFullscreen) navigate(-1);
+    else setView(null);
+  };
   const { data, loading, error, reload } = useApi(() => getCharacter(characterId), [characterId]);
   const character = data?.character;
   const webUrl = `${config.webUrl.replace(/\/$/, "")}/characters/${encodeURIComponent(characterId)}`;
@@ -173,9 +298,16 @@ export function CharacterScreen() {
       <BackHeader
         title={character?.name || t("characters.title")}
         action={
-          <a href={webUrl} target="_blank" rel="noreferrer" className="back-header__button" aria-label={t("characters.openOnWeb")}>
-            <ExternalLinkIcon size={18} />
-          </a>
+          <span className="sheet-header-actions">
+            {data && (
+              <button type="button" className="back-header__button" onClick={enterFullscreen} aria-label={t("characters.fullscreen")}>
+                <MaximizeIcon size={18} />
+              </button>
+            )}
+            <a href={webUrl} target="_blank" rel="noreferrer" className="back-header__button" aria-label={t("characters.openOnWeb")}>
+              <ExternalLinkIcon size={18} />
+            </a>
+          </span>
         }
       />
       <StatusView loading={loading} error={error} onRetry={reload} />
@@ -222,7 +354,7 @@ export function CharacterScreen() {
               {t("characters.sheet")}
             </button>
           </div>
-          <Sheet key={character.id} view={data} mode={mode} />
+          <Sheet key={character.id} view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} />
         </>
       )}
     </div>
