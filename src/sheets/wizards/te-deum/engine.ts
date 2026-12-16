@@ -39,7 +39,12 @@ export type TeDeumDraft = {
   bonus: Record<string, number>;
   /** Finitions du portrait de la mise en scène (teint, cheveux, signe distinctif) : sans effet sur la fiche. */
   look?: { skin?: number; hair?: number; mark?: number };
+  /** Compétences personnelles ajoutées au récapitulatif, hors du livre : elles vont sur la fiche telles quelles. */
+  custom?: TeDeumCustomSkill[];
 };
+
+/** Une compétence inventée par le joueur : son nom, sa caractéristique (nom du livre) et son rang. */
+export type TeDeumCustomSkill = { name: string; stat: string; rank: number };
 
 export const emptyDraft = (): TeDeumDraft => ({ v: 1, name: "", sex: "F", restricted: true, stages: [], jobPicks: {}, bonus: {} });
 

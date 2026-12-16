@@ -85,6 +85,21 @@ export const TE_DEUM_SHEET_ROWS: readonly (readonly [key: string, label: string]
 
 const norm = (label: string) => label.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
+/** Rang le plus haut d'une compétence personnelle (celui de la ligne de compétences du modèle). */
+export const CUSTOM_RANK_MAX = 20;
+
+/**
+ * Pourquoi un nom de compétence personnelle est refusé : vide, déjà une compétence
+ * du livre ou une ligne de la feuille, ou déjà ajouté. `null` s'il convient.
+ */
+export function customSkillProblem(name: string, custom: TeDeumDraft["custom"] = [], ignore?: number): "empty" | "known" | "duplicate" | null {
+  const wanted = norm(name);
+  if (!wanted) return "empty";
+  if (Object.keys(TE_DEUM_DATA.skills).some((skill) => norm(skill) === wanted) || TE_DEUM_SHEET_ROWS.some(([, label]) => norm(label) === wanted)) return "known";
+  if (custom.some((item, position) => position !== ignore && norm(item.name) === wanted)) return "duplicate";
+  return null;
+}
+
 /** Le parcours, âge par âge, en texte pour la description de la fiche. */
 export function journalText(result: TeDeumResult): string {
   const lines: string[] = [];
@@ -127,6 +142,20 @@ export function teDeumSheetValues(draft: TeDeumDraft, result: TeDeumResult): { n
     taken.add(key);
     extra.push({ key, label: name, stat: STAT_KEYS[TE_DEUM_DATA.skills[name].stat] });
     ranks[key] = rank;
+  }
+  // Les compétences personnelles du récapitulatif, sous leur caractéristique.
+  for (const item of draft.custom ?? []) {
+    const label = item.name.trim();
+    const stat = STAT_KEYS[item.stat];
+    if (!label || !stat || rowByLabel.has(norm(label)) || extra.some((row) => norm(row.label) === norm(label))) continue;
+    if (extra.length >= MAX_EXTRA) {
+      dropped.push(label);
+      continue;
+    }
+    const key = keyFromLabel(label, taken);
+    taken.add(key);
+    extra.push({ key, label, stat });
+    ranks[key] = Math.min(CUSTOM_RANK_MAX, Math.max(1, Math.round(item.rank) || 1));
   }
 
   const values: Record<string, unknown> = {

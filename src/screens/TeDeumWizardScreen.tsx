@@ -22,7 +22,7 @@ import {
   type TeDeumStageDraft,
   type TeDeumStep,
 } from "../sheets/wizards/te-deum/engine.ts";
-import { teDeumSheetValues, TE_DEUM_TEMPLATE_ID } from "../sheets/wizards/te-deum/sheet.ts";
+import { CUSTOM_RANK_MAX, customSkillProblem, teDeumSheetValues, TE_DEUM_TEMPLATE_ID } from "../sheets/wizards/te-deum/sheet.ts";
 import type { Sex, SkillEntry } from "../sheets/wizards/te-deum/types.ts";
 import { originCardSvg, portraitSvg, PORTRAIT_HAIRS, PORTRAIT_MARKS, PORTRAIT_SKINS, sceneSvg, vignetteSvg } from "../sheets/wizards/te-deum/art.ts";
 
@@ -582,7 +582,7 @@ function BonusStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: 
   );
 }
 
-function SheetStep({ draft, result, gameId, staged }: { draft: TeDeumDraft; result: TeDeumResult; gameId: string | null; staged: boolean }) {
+function SheetStep({ draft, setDraft, result, gameId, staged }: { draft: TeDeumDraft; setDraft: SetDraft; result: TeDeumResult; gameId: string | null; staged: boolean }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -647,7 +647,9 @@ function SheetStep({ draft, result, gameId, staged }: { draft: TeDeumDraft; resu
                   {plus} / {minus}
                 </span>
               </p>
-              <p className="tdw-prose">{skills.map(([name, rank]) => `${name} ${rank}`).join(" · ")}</p>
+              <p className="tdw-prose">
+                {[...skills.map(([name, rank]) => `${name} ${rank}`), ...(draft.custom ?? []).filter((item) => item.stat === stat && item.name.trim()).map((item) => `${item.name.trim()} ${item.rank}`)].join(" · ")}
+              </p>
             </div>
           );
         })}
@@ -669,12 +671,88 @@ function SheetStep({ draft, result, gameId, staged }: { draft: TeDeumDraft; resu
           </p>
         )}
       </div>
+      <CustomSkills draft={draft} setDraft={setDraft} />
       <p className="muted">{t("characters.wizard.mapping")}</p>
       {error && <p className="form-error">{error}</p>}
       <button type="button" className="btn btn--grad btn--block" disabled={saving || !draft.name.trim()} onClick={create}>
         {saving ? t("common.saving") : t("characters.wizard.create", { name: draft.name.trim() })}
       </button>
     </>
+  );
+}
+
+/** Les compétences personnelles : hors du livre, ajoutées à la main avant de créer la fiche. */
+function CustomSkills({ draft, setDraft }: { draft: TeDeumDraft; setDraft: SetDraft }) {
+  const { t } = useTranslation();
+  const custom = draft.custom ?? [];
+  const [name, setName] = useState("");
+  const [stat, setStat] = useState<string>(DATA.stats[0]);
+  const [rank, setRank] = useState(1);
+  const problem = name.trim() ? customSkillProblem(name, custom) : null;
+  const clamp = (value: number) => Math.min(CUSTOM_RANK_MAX, Math.max(1, Math.round(value) || 1));
+  const change = (position: number, patch: Partial<{ stat: string; rank: number }>) =>
+    setDraft((value) => ({ ...value, custom: (value.custom ?? []).map((item, k) => (k === position ? { ...item, ...patch } : item)) }));
+  function add() {
+    if (customSkillProblem(name, custom)) return;
+    setDraft((value) => ({ ...value, custom: [...(value.custom ?? []), { name: name.trim(), stat, rank: clamp(rank) }] }));
+    setName("");
+    setRank(1);
+  }
+  return (
+    <section className="tdw-custom">
+      <p className="field__label">{t("characters.wizard.customTitle")}</p>
+      <p className="muted">{t("characters.wizard.customHint")}</p>
+      {custom.map((item, position) => (
+        <div key={`${item.name}-${position}`} className="tdw-custom__row">
+          <strong>{item.name}</strong>
+          <select aria-label={t("characters.wizard.customStat")} value={item.stat} onChange={(event) => change(position, { stat: event.currentTarget.value })}>
+            {DATA.stats.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </select>
+          <input
+            aria-label={t("characters.wizard.customRank")}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={CUSTOM_RANK_MAX}
+            value={item.rank}
+            onChange={(event) => change(position, { rank: clamp(Number(event.currentTarget.value)) })}
+          />
+          <button
+            type="button"
+            className="btn btn--outline btn--sm"
+            aria-label={t("characters.wizard.customRemove", { name: item.name })}
+            onClick={() => setDraft((value) => ({ ...value, custom: (value.custom ?? []).filter((_, k) => k !== position) }))}
+          >
+            <MinusIcon size={16} />
+          </button>
+        </div>
+      ))}
+      <form
+        className="tdw-custom__add"
+        onSubmit={(event) => {
+          event.preventDefault();
+          add();
+        }}
+      >
+        <label className="field">
+          <input placeholder={t("characters.wizard.customName")} aria-label={t("characters.wizard.customName")} maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} aria-invalid={!!problem} />
+        </label>
+        {problem && <p className="form-error">{t(problem === "known" ? "characters.wizard.customKnown" : "characters.wizard.customDuplicate")}</p>}
+        <div className="tdw-custom__row">
+          <select aria-label={t("characters.wizard.customStat")} value={stat} onChange={(event) => setStat(event.currentTarget.value)}>
+            {DATA.stats.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </select>
+          <input aria-label={t("characters.wizard.customRank")} type="number" inputMode="numeric" min={1} max={CUSTOM_RANK_MAX} value={rank} onChange={(event) => setRank(clamp(Number(event.currentTarget.value)))} />
+          <button type="submit" className="btn btn--outline btn--sm" disabled={!name.trim() || !!problem}>
+            <PlusIcon size={16} /> {t("characters.wizard.customAdd")}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -808,7 +886,7 @@ function Wizard({ userId }: { userId: string }) {
       {stageIndex >= 0 && <StageStep index={stageIndex} question={question} setQuestion={setQuestion} draft={draft} setDraft={setDraft} result={result} staged={staged} onGain={(text) => setGain({ text, key: Date.now() })} />}
       {step === "job" && <JobStep draft={draft} setDraft={setDraft} result={result} staged={staged} />}
       {step === "bonus" && <BonusStep draft={draft} setDraft={setDraft} result={result} />}
-      {step === "sheet" && <SheetStep draft={draft} result={result} gameId={gameId} staged={staged} />}
+      {step === "sheet" && <SheetStep draft={draft} setDraft={setDraft} result={result} gameId={gameId} staged={staged} />}
 
       <div className="tdw-nav">
         {(position > 0 || question >= 0) && (
