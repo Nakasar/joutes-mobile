@@ -759,3 +759,28 @@ export function SunIcon(p: IconProps) {
     </Icon>
   );
 }
+
+export function MaximizeIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </Icon>
+  );
+}
+
+export function MinimizeIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+    </Icon>
+  );
+}
+
+export function PanelLeftIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16" />
+    </Icon>
+  );
+}

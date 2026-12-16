@@ -108,7 +108,9 @@ function Shell() {
     // Un scellé ou un draft tient sa propre barre d'action au bas de l'écran.
     matchPath("/play/:gameSlug/limited", location.pathname) !== null ||
     matchPath("/play/:gameSlug/limited/events/:eventId", location.pathname) !== null ||
-    matchPath("/play/:gameSlug/limited/new", location.pathname) !== null;
+    matchPath("/play/:gameSlug/limited/new", location.pathname) !== null ||
+    // Une fiche de personnage en plein écran, pour la séance.
+    (matchPath("/characters/:characterId", location.pathname) !== null && new URLSearchParams(location.search).get("view") === "fullscreen");
 
   if (!ready) {
     return (
