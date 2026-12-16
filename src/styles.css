@@ -14956,3 +14956,10 @@ a.settings-row:active,
   padding: 0 14px;
   font: inherit;
 }
+
+/* Assistant Te Deum : compétence personnelle ajoutée aux points bonus */
+.tdw-custom {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}

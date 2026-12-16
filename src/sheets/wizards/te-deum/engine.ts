@@ -39,7 +39,17 @@ export type TeDeumDraft = {
   bonus: Record<string, number>;
   /** Finitions du portrait de la mise en scène (teint, cheveux, signe distinctif) : sans effet sur la fiche. */
   look?: { skin?: number; hair?: number; mark?: number };
+  /** Compétences personnelles, hors du livre, ajoutées aux points bonus : elles prennent les points de leur caractéristique. */
+  custom?: TeDeumCustomSkill[];
 };
+
+/** Une compétence inventée par le joueur : son nom et sa caractéristique (nom du livre). */
+export type TeDeumCustomSkill = { name: string; stat: string };
+
+/** La caractéristique d'une compétence, du livre ou personnelle. */
+export function skillStat(name: string, draft: Pick<TeDeumDraft, "custom">, data: TeDeumData = TE_DEUM_DATA): string | undefined {
+  return data.skills[name]?.stat ?? draft.custom?.find((item) => item.name === name)?.stat;
+}
 
 export const emptyDraft = (): TeDeumDraft => ({ v: 1, name: "", sex: "F", restricted: true, stages: [], jobPicks: {}, bonus: {} });
 
@@ -260,9 +270,9 @@ export function evaluateDraft(draft: TeDeumDraft, data: TeDeumData = TE_DEUM_DAT
   const bonusPools: Record<string, { points: number; used: number }> = Object.fromEntries(data.stats.map((stat) => [stat, { points: job && jobPicksOk ? stats[stat] : 0, used: 0 }]));
   if (job && jobPicksOk) {
     for (const [name, wanted] of Object.entries(draft.bonus)) {
-      const info = data.skills[name];
-      if (!info || !Number.isInteger(wanted) || wanted <= 0) continue;
-      const pool = bonusPools[info.stat];
+      const stat = skillStat(name, draft, data);
+      const pool = stat ? bonusPools[stat] : undefined;
+      if (!pool || !Number.isInteger(wanted) || wanted <= 0) continue;
       const base = skills[name] ?? 0;
       const room = Math.max(0, BONUS_CAP - base);
       const given = Math.min(wanted, room, pool.points - pool.used);

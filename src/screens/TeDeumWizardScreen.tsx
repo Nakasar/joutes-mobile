@@ -15,6 +15,7 @@ import {
   randomStage,
   resolveEntry,
   skillsOfStat,
+  skillStat,
   statDice,
   TE_DEUM_STEPS,
   type TeDeumDraft,
@@ -22,7 +23,7 @@ import {
   type TeDeumStageDraft,
   type TeDeumStep,
 } from "../sheets/wizards/te-deum/engine.ts";
-import { teDeumSheetValues, TE_DEUM_TEMPLATE_ID } from "../sheets/wizards/te-deum/sheet.ts";
+import { customSkillProblem, teDeumSheetValues, TE_DEUM_TEMPLATE_ID } from "../sheets/wizards/te-deum/sheet.ts";
 import type { Sex, SkillEntry } from "../sheets/wizards/te-deum/types.ts";
 import { originCardSvg, portraitSvg, PORTRAIT_HAIRS, PORTRAIT_MARKS, PORTRAIT_SKINS, sceneSvg, vignetteSvg } from "../sheets/wizards/te-deum/art.ts";
 
@@ -534,7 +535,8 @@ function BonusStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: 
       {DATA.stats.map((stat) => {
         const pool = result.bonusPools[stat];
         const all = skillsOfStat(stat);
-        const shown = all.filter((name) => (result.beforeBonus[name] ?? 0) > 0 || draft.bonus[name]);
+        const custom = (draft.custom ?? []).filter((item) => item.stat === stat).map((item) => item.name);
+        const shown = [...all.filter((name) => (result.beforeBonus[name] ?? 0) > 0 || draft.bonus[name]), ...custom];
         shown.sort((a, b) => (result.skills[b] ?? 0) - (result.skills[a] ?? 0) || a.localeCompare(b, "fr"));
         const others = all.filter((name) => !shown.includes(name));
         const full = pool.used >= pool.points;
@@ -551,7 +553,10 @@ function BonusStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: 
               const added = rank - (result.beforeBonus[name] ?? 0);
               return (
                 <div key={name} className="tdw-skill">
-                  <span className="tdw-skill__name">{name}</span>
+                  <span className="tdw-skill__name">
+                    {name}
+                    {custom.includes(name) && <small className="muted"> · {t("characters.wizard.customTag")}</small>}
+                  </span>
                   <button type="button" className="btn btn--outline btn--sm" aria-label={t("characters.wizard.removePoint", { skill: name })} disabled={!draft.bonus[name]} onClick={() => setPoints(name, -1)}>
                     <MinusIcon size={14} />
                   </button>
@@ -562,6 +567,22 @@ function BonusStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: 
                   <button type="button" className="btn btn--outline btn--sm" aria-label={t("characters.wizard.addPoint", { skill: name })} disabled={full || rank >= BONUS_CAP} onClick={() => setPoints(name, 1)}>
                     <PlusIcon size={14} />
                   </button>
+                  {custom.includes(name) && (
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      aria-label={t("characters.wizard.customRemove", { skill: name })}
+                      onClick={() =>
+                        setDraft((value) => {
+                          const bonus = { ...value.bonus };
+                          delete bonus[name];
+                          return { ...value, bonus, custom: (value.custom ?? []).filter((item) => item.name !== name) };
+                        })
+                      }
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -575,10 +596,51 @@ function BonusStep({ draft, setDraft, result }: { draft: TeDeumDraft; setDraft: 
                 ))}
               </select>
             )}
+            {!full && <CustomSkillForm stat={stat} draft={draft} setDraft={setDraft} />}
           </section>
         );
       })}
     </>
+  );
+}
+
+/** Ajoute une compétence personnelle (hors du livre) à une caractéristique, avec un premier point bonus. */
+function CustomSkillForm({ stat, draft, setDraft }: { stat: string; draft: TeDeumDraft; setDraft: SetDraft }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const problem = name.trim() ? customSkillProblem(name, draft.custom) : null;
+  if (!open)
+    return (
+      <button type="button" className="tdw-link" onClick={() => setOpen(true)}>
+        + {t("characters.wizard.customAdd", { stat })}
+      </button>
+    );
+  return (
+    <form
+      className="tdw-custom"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const label = name.trim();
+        if (customSkillProblem(label, draft.custom)) return;
+        setDraft((value) => ({ ...value, custom: [...(value.custom ?? []), { name: label, stat }], bonus: { ...value.bonus, [label]: 1 } }));
+        setName("");
+        setOpen(false);
+      }}
+    >
+      <label className="field">
+        <input autoFocus placeholder={t("characters.wizard.customName")} aria-label={t("characters.wizard.customName")} maxLength={80} value={name} onChange={(event) => setName(event.currentTarget.value)} aria-invalid={!!problem} />
+      </label>
+      {problem && <p className="form-error">{t(problem === "known" ? "characters.wizard.customKnown" : "characters.wizard.customDuplicate")}</p>}
+      <div className="tdw-row">
+        <button type="submit" className="btn btn--grad btn--sm" disabled={!name.trim() || !!problem}>
+          {t("characters.wizard.customConfirm")}
+        </button>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(false)}>
+          {t("characters.wizard.customCancel")}
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -635,7 +697,7 @@ function SheetStep({ draft, result, gameId, staged }: { draft: TeDeumDraft; resu
         {DATA.stats.map((stat) => {
           const [plus, minus] = statDice(result.stats[stat]);
           const skills = Object.entries(result.skills)
-            .filter(([name, rank]) => rank > 0 && DATA.skills[name]?.stat === stat)
+            .filter(([name, rank]) => rank > 0 && skillStat(name, draft) === stat)
             .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
           return (
             <div key={stat} className="tdw-recap">
@@ -647,7 +709,9 @@ function SheetStep({ draft, result, gameId, staged }: { draft: TeDeumDraft; resu
                   {plus} / {minus}
                 </span>
               </p>
-              <p className="tdw-prose">{skills.map(([name, rank]) => `${name} ${rank}`).join(" · ")}</p>
+              <p className="tdw-prose">
+                {skills.map(([name, rank]) => `${name} ${rank}`).join(" · ")}
+              </p>
             </div>
           );
         })}

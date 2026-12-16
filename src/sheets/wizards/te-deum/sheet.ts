@@ -4,7 +4,7 @@
 import type { SkillsValue } from "../../compute.ts";
 import { keyFromLabel } from "../../template.ts";
 import { TE_DEUM_DATA } from "./data.ts";
-import { formatPurse, splitPurse, statDice, type TeDeumDraft, type TeDeumResult } from "./engine.ts";
+import { formatPurse, skillStat, splitPurse, statDice, type TeDeumDraft, type TeDeumResult } from "./engine.ts";
 
 export const TE_DEUM_TEMPLATE_ID = "official:te-deum";
 
@@ -85,6 +85,18 @@ export const TE_DEUM_SHEET_ROWS: readonly (readonly [key: string, label: string]
 
 const norm = (label: string) => label.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
+/**
+ * Pourquoi un nom de compétence personnelle est refusé : vide, déjà une compétence
+ * du livre ou une ligne de la feuille, ou déjà ajouté. `null` s'il convient.
+ */
+export function customSkillProblem(name: string, custom: TeDeumDraft["custom"] = [], ignore?: number): "empty" | "known" | "duplicate" | null {
+  const wanted = norm(name);
+  if (!wanted) return "empty";
+  if (Object.keys(TE_DEUM_DATA.skills).some((skill) => norm(skill) === wanted) || TE_DEUM_SHEET_ROWS.some(([, label]) => norm(label) === wanted)) return "known";
+  if (custom.some((item, position) => position !== ignore && norm(item.name) === wanted)) return "duplicate";
+  return null;
+}
+
 /** Le parcours, âge par âge, en texte pour la description de la fiche. */
 export function journalText(result: TeDeumResult): string {
   const lines: string[] = [];
@@ -125,7 +137,8 @@ export function teDeumSheetValues(draft: TeDeumDraft, result: TeDeumResult): { n
     }
     const key = keyFromLabel(name, taken);
     taken.add(key);
-    extra.push({ key, label: name, stat: STAT_KEYS[TE_DEUM_DATA.skills[name].stat] });
+    // Compétence du livre absente de la feuille, ou compétence personnelle des points bonus.
+    extra.push({ key, label: name, stat: STAT_KEYS[skillStat(name, draft) ?? ""] });
     ranks[key] = rank;
   }
 
