@@ -396,4 +396,11 @@ export const endpoints = {
     /** Modèles de fiche proposés à la création. */
     templates: "/sheet-templates",
   },
+  journal: {
+    /** Le carnet d'un personnage (`?characterId=`) ou le journal d'une campagne (`?campaignId=`) ; POST écrit une note. */
+    list: "/journal",
+    note: (noteId: string) => `/journal/${encodeURIComponent(noteId)}`,
+    /** Ce qu'on peut ouvrir à côté d'une fiche : son carnet et les journaux des campagnes de mes groupes. */
+    choices: "/journal/choices",
+  },
 } as const;

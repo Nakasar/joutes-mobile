@@ -5,8 +5,9 @@ import { getCharacter, type CharacterView } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
 import { NARROW_TYPES, SheetFieldView } from "../components/characters/SheetFieldView";
 import { useSheetState } from "../components/characters/useSheetState";
-import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, SunIcon } from "../components/icons";
+import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, SunIcon, XIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
+import { JournalPanel, JournalPicker, JournalProvider, JournalView, NoteComposer, useOptionalJournal } from "../components/characters/Journal";
 import { Tabs } from "../components/Tabs";
 import { useApi } from "../hooks/useApi";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -16,7 +17,7 @@ import { computeSheet, displayValue, fieldsShownIn, type ComputedSheet, type She
 import type { SheetOp } from "../sheets/ops";
 import { embeddedKeys, templateFields, type SheetField } from "../sheets/template";
 
-type Mode = "session" | "sheet";
+type Mode = "session" | "sheet" | "journal";
 
 /** Un texte d'une ligne (nom, espèce) tient dans une demi-largeur. */
 function isNarrow(field: SheetField): boolean {
@@ -180,7 +181,7 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
       {statusLine}
       {error && <p className="form-error">{error}</p>}
       {rests}
-      {mode === "session" ? (session ?? <p className="muted">{t("characters.noSessionFields")}</p>) : sheet}
+      {mode === "journal" && access.isOwner ? <JournalView /> : mode === "session" ? (session ?? <p className="muted">{t("characters.noSessionFields")}</p>) : sheet}
     </>
   );
 }
@@ -210,9 +211,48 @@ function FullscreenSheet({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
+  const journal = useOptionalJournal();
   const [panel, setPanel] = useState(true);
   const [drawer, setDrawer] = useState(false);
+  const [view, setView] = useState<"sheet" | "journal">("sheet");
+  const [tab, setTab] = useState<"session" | "notes">(session ? "session" : "notes");
+  const [noteSheet, setNoteSheet] = useState(false);
+  const [focusNotes, setFocusNotes] = useState(0);
   useWakeLock(true);
+  /** Nouvelle note : dans le panneau Notes en paysage, dans une feuille par-dessus la fiche sinon. */
+  const newNote = () => {
+    if (window.matchMedia("(orientation: landscape) and (min-width: 44rem)").matches && view === "sheet") {
+      setPanel(true);
+      setTab("notes");
+      setFocusNotes((value) => value + 1);
+    } else {
+      setDrawer(false);
+      setNoteSheet(true);
+    }
+  };
+  const showPanel = view === "sheet" && panel && (session || journal);
+  const panelContent =
+    session && journal ? (
+      <>
+        <div className="segmented sheet-full__tabs" role="tablist">
+          {(["session", "notes"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              className={`segmented__item${tab === value ? " segmented__item--active" : ""}`}
+              onClick={() => setTab(value)}
+            >
+              {value === "session" ? t("characters.sessionPanel") : t("journal.notes")}
+            </button>
+          ))}
+        </div>
+        {tab === "session" ? session : <JournalPanel key={focusNotes} autoFocus={focusNotes > 0} />}
+      </>
+    ) : (
+      session ?? <JournalPanel key={focusNotes} autoFocus={focusNotes > 0} />
+    );
   return (
     <div className="sheet-full" role="region" aria-label={t("characters.fullscreenLabel", { name })}>
       <header className="sheet-full__bar">
@@ -224,27 +264,69 @@ function FullscreenSheet({
           {subtitle && <span>{subtitle}</span>}
         </div>
         {status}
-        {session && (
+        {journal && (
+          <div className="segmented sheet-full__switch" role="group" aria-label={t("journal.switch")}>
+            {(["sheet", "journal"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={view === value}
+                className={`segmented__item${view === value ? " segmented__item--active" : ""}`}
+                onClick={() => setView(value)}
+              >
+                {value === "sheet" ? t("journal.sheet") : t("journal.journal")}
+              </button>
+            ))}
+          </div>
+        )}
+        {(session || journal) && view === "sheet" && (
           <button
             type="button"
             className={`btn ${panel ? "btn--grad" : "btn--outline"} sheet-full__toggle`}
             aria-pressed={panel}
+            aria-label={t("journal.panel")}
             onClick={() => setPanel((value) => !value)}
           >
-            <PanelLeftIcon size={16} /> {t("characters.sessionPanel")}
+            <PanelLeftIcon size={16} />
           </button>
         )}
       </header>
       {error && <p className="form-error">{error}</p>}
       <div className="sheet-full__body">
-        {session && panel && (
-          <aside className="sheet-full__panel" aria-label={t("characters.sessionPanel")}>
-            {session}
+        {showPanel && (
+          <aside className="sheet-full__panel" aria-label={t("journal.panel")}>
+            {panelContent}
           </aside>
         )}
-        <main className={`sheet-full__main${session ? " sheet-full__main--drawer" : ""}`}>{children}</main>
+        <main className={`sheet-full__main${session && view === "sheet" ? " sheet-full__main--drawer" : ""}`}>
+          {view === "journal" && journal ? <JournalView /> : children}
+        </main>
       </div>
-      {session && (
+      {journal && !noteSheet && view === "sheet" && (
+        <button
+          type="button"
+          className={`btn btn--grad sheet-full__note${session && view === "sheet" ? " sheet-full__note--raised" : ""}`}
+          onClick={newNote}
+        >
+          <PencilIcon size={18} /> {t("journal.newNote")}
+        </button>
+      )}
+      {journal && noteSheet && (
+        <div className="sheet-full__note-zone">
+          <button type="button" className="sheet-full__backdrop" aria-label={t("journal.closeNote")} onClick={() => setNoteSheet(false)} />
+          <section className="sheet-full__drawer sheet-full__drawer--open sheet-full__note-sheet" role="dialog" aria-modal="true" aria-label={t("journal.newNote")}>
+            <div className="sheet-full__note-head">
+              <strong>{t("journal.newNote")}</strong>
+              <button type="button" className="back-header__button" onClick={() => setNoteSheet(false)} aria-label={t("journal.closeNote")}>
+                <XIcon size={18} />
+              </button>
+            </div>
+            <JournalPicker />
+            <NoteComposer autoFocus onSaved={() => setNoteSheet(false)} />
+          </section>
+        </div>
+      )}
+      {session && view === "sheet" && !noteSheet && (
         <div className="sheet-full__drawer-zone">
           {drawer && <button type="button" className="sheet-full__backdrop" aria-label={t("characters.closeSession")} onClick={() => setDrawer(false)} />}
           <section className={`sheet-full__drawer${drawer ? " sheet-full__drawer--open" : ""}`} aria-label={t("characters.sessionPanel")}>
@@ -273,7 +355,7 @@ function FullscreenSheet({
 export function CharacterScreen() {
   const { t } = useTranslation();
   const { characterId = "" } = useParams();
-  const [mode, setMode] = useSearchParamState<Mode>("mode", ["session", "sheet"], "session");
+  const [mode, setMode] = useSearchParamState<Mode>("mode", ["session", "sheet", "journal"], "session");
   // Le plein écran vit dans l'URL : la barre d'onglets de l'app le lit aussi pour se cacher.
   // On y entre par une nouvelle entrée d'historique : le geste retour d'Android en sort.
   const [view, setView] = useSearchParam("view");
@@ -353,8 +435,23 @@ export function CharacterScreen() {
             >
               {t("characters.sheet")}
             </button>
+            {data.access.isOwner && (
+              <button
+                type="button"
+                className={`segmented__item${mode === "journal" ? " segmented__item--active" : ""}`}
+                onClick={() => setMode("journal")}
+              >
+                {t("journal.journal")}
+              </button>
+            )}
           </div>
-          <Sheet key={character.id} view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} />
+          {data.access.isOwner ? (
+            <JournalProvider key={character.id} characterId={character.id} campaignId={character.campaignId}>
+              <Sheet view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} />
+            </JournalProvider>
+          ) : (
+            <Sheet key={character.id} view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} />
+          )}
         </>
       )}
     </div>
