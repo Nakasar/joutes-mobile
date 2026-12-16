@@ -1363,6 +1363,17 @@
       "title": "Quiz und Minispiele",
       "intro": "Deine täglichen Termine. Abonnieren kannst du im Tagesquiz eines Spiels.",
       "empty": "Noch kein Abonnement."
+    },
+    "errors": {
+      "expertOnly": "Diese Frage ist Joutes Expert vorbehalten.",
+      "notAnswered": "Beantworte zuerst die Frage.",
+      "confirmed": "Du hast diese Antwort bereits bestätigt.",
+      "contested": "Du hast diese Antwort bereits angefochten.",
+      "empty": "Beantworte jede Frage.",
+      "notFound": "Diese Frage gibt es nicht mehr.",
+      "signIn": "Deine Sitzung ist abgelaufen: Melde dich erneut an.",
+      "invalid": "Ungültige Antwort, prüfe die Felder.",
+      "number": "Gib eine Zahl ein (zum Beispiel 3 oder 1,5)."
     }
   },
   "wishlists": {

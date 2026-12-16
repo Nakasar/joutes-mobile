@@ -6,7 +6,10 @@ import {
   answerDailyQuestion,
   confirmDailyQuestion,
   contestDailyQuestion,
+  dailyQuizErrorKey,
   isPartAnswered,
+  parseNumberAnswer,
+  toServerAnswers,
   type DailyAnswerResponse,
   type DailyAnswerValue,
   type DailyCard,
@@ -14,7 +17,6 @@ import {
   type DailyPart,
   type DailyQuestion,
 } from "../api/dailyQuiz";
-import { ApiError } from "../api/client";
 import { useAuth } from "../store/auth";
 import { AnnotatedMarkdown } from "./AnnotatedMarkdown";
 import { CachedImage } from "./CachedImage";
@@ -28,7 +30,7 @@ type Props = {
   /** Réponse enregistrée : l'écran reprend la question corrigée, la série et les cartes. */
   onAnswered: (response: DailyAnswerResponse) => void;
   /** Confirmation ou contestation enregistrée. */
-  onReaction: (mine: NonNullable<DailyQuestion["mine"]>) => void;
+  onReaction: (mine: NonNullable<DailyQuestion["mine"]>, reveal?: DailyQuestion["reveal"]) => void;
   onCardClick: (cardId: string, name: string) => void;
 };
 
@@ -72,9 +74,9 @@ export function DailyQuestionCard({
     setSending(true);
     setError(null);
     try {
-      onAnswered(await answerDailyQuestion(question.id, answers));
+      onAnswered(await answerDailyQuestion(question.id, toServerAnswers(question.parts, answers)));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("dailyQuiz.error"));
+      setError(t(dailyQuizErrorKey(err)));
     } finally {
       setSending(false);
     }
@@ -85,10 +87,13 @@ export function DailyQuestionCard({
     setConfirming(true);
     setError(null);
     try {
-      await confirmDailyQuestion(question.id);
-      onReaction({ ...question.mine, confirmed: true });
+      const { created } = await confirmDailyQuestion(question.id);
+      onReaction(
+        { ...question.mine, confirmed: true },
+        created && reveal ? { ...reveal, confirmations: reveal.confirmations + 1 } : undefined,
+      );
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("dailyQuiz.error"));
+      setError(t(dailyQuizErrorKey(err)));
     } finally {
       setConfirming(false);
     }
@@ -245,6 +250,9 @@ function PartView({
 }) {
   const { t } = useTranslation();
   const correctOptions = correction?.correctOptionIds ?? [];
+  // Un nombre illisible serait écarté par le serveur : on le signale avant l'envoi, qui est définitif.
+  const numberInvalid =
+    part.type === "number" && !disabled && typeof value === "string" && value.trim() !== "" && parseNumberAnswer(value) === null;
 
   return (
     <div className="quiz-question daily-part">
@@ -290,12 +298,14 @@ function PartView({
         <div className="segmented daily-part__yesno">
           {[true, false].map((choice) => {
             const good = correction?.correctBoolean === choice;
+            const result = correction ? (good ? " daily-option--good" : value === choice ? " daily-option--bad" : "") : "";
             return (
               <button
                 key={String(choice)}
                 type="button"
                 disabled={disabled}
-                className={`segmented__item${value === choice ? " segmented__item--active" : ""}${correction && good ? " daily-option--good" : ""}`}
+                aria-pressed={value === choice}
+                className={`segmented__item${value === choice ? " segmented__item--active" : ""}${result}`}
                 onClick={() => onChange(choice)}
               >
                 {t(choice ? "dailyQuiz.yes" : "dailyQuiz.no")}
@@ -315,7 +325,14 @@ function PartView({
           maxLength={300}
           onChange={(e) => onChange(e.currentTarget.value)}
           placeholder={t("quizzes.answerPlaceholder")}
+          aria-invalid={numberInvalid || undefined}
+          aria-describedby={numberInvalid ? `${part.id}-error` : undefined}
         />
+      )}
+      {numberInvalid && (
+        <p id={`${part.id}-error`} className="daily-question__field-error">
+          {t("dailyQuiz.errors.number")}
+        </p>
       )}
 
       {part.type === "card" && (
@@ -436,12 +453,14 @@ function CardChoice({
         {selection.map((id) => {
           const card = cards[id];
           const good = correct ? correctSet.has(id) : false;
+          const bad = !!correct && !good && value === id;
           return (
             <button
               key={id}
               type="button"
               disabled={disabled}
-              className={`daily-card${value === id ? " daily-card--checked" : ""}${good ? " daily-card--good" : ""}`}
+              aria-pressed={value === id}
+              className={`daily-card${value === id ? " daily-card--checked" : ""}${good ? " daily-card--good" : ""}${bad ? " daily-card--bad" : ""}`}
               onClick={() => onChange(id)}
             >
               {card?.image ? <CachedImage src={card.image} alt="" className="daily-card__image" /> : <span className="daily-card__image" />}
@@ -513,6 +532,19 @@ function ContestSheet({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const valid = reason.trim().length >= 10;
+  const titleId = `contest-title-${questionId}`;
+  // Pendant l'envoi, la feuille reste ouverte : sa réponse (ou son erreur) doit se voir.
+  const close = () => {
+    if (!saving) onClose();
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !saving) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [saving, onClose]);
 
   function submit() {
     if (!valid || saving) return;
@@ -523,16 +555,16 @@ function ContestSheet({
       ...(proposed.trim() ? { proposed: proposed.trim() } : {}),
     })
       .then(onSent)
-      .catch((err: unknown) => setError(err instanceof ApiError ? err.message : t("dailyQuiz.error")))
+      .catch((err: unknown) => setError(t(dailyQuizErrorKey(err))))
       .finally(() => setSaving(false));
   }
 
   return (
-    <div className="sheet-overlay" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+    <div className="sheet-overlay" onClick={close}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
         <div className="sheet__handle" />
         <div className="sheet__body form-sheet">
-          <h2 className="form-sheet__title">{t("dailyQuiz.contest.title")}</h2>
+          <h2 id={titleId} className="form-sheet__title">{t("dailyQuiz.contest.title")}</h2>
           <p className="muted">{t("dailyQuiz.contest.intro")}</p>
           <label className="field">
             <span className="field__label">{t("dailyQuiz.contest.reason")}</span>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { listDailyArchive, type DailyArchiveItem } from "../api/dailyQuiz";
+import { listDailyArchive, type DailyArchiveItem, dailyQuizErrorKey } from "../api/dailyQuiz";
 import { BackHeader } from "../components/BackHeader";
 import { CheckIcon, ChevronIcon, CrossIcon, LockIcon, QuizIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
@@ -45,7 +45,7 @@ export function DailyQuizArchiveScreen() {
         setNext(page.next);
         setTotal(page.total);
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("dailyQuiz.error"));
+        setError(t(dailyQuizErrorKey(err)));
       } finally {
         loadingRef.current = false;
         setLoading(false);

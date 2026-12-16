@@ -1,4 +1,4 @@
-import { api } from "./client";
+import { api, ApiError } from "./client";
 import { endpoints } from "./endpoints";
 import { currentLocale } from "../i18n";
 
@@ -165,8 +165,8 @@ export function answerDailyQuestion(
   });
 }
 
-export function confirmDailyQuestion(questionId: string): Promise<{ confirmed: true }> {
-  return api.post<{ confirmed: true }>(endpoints.dailyQuiz.confirm(questionId));
+export function confirmDailyQuestion(questionId: string): Promise<{ confirmed: true; created?: boolean }> {
+  return api.post<{ confirmed: true; created?: boolean }>(endpoints.dailyQuiz.confirm(questionId));
 }
 
 export function contestDailyQuestion(
@@ -183,9 +183,12 @@ export function listDailySubscriptions(): Promise<{ items: DailySubscriptionItem
 export function saveDailySubscription(
   input: Omit<DailySubscription, "kind">,
 ): Promise<{ subscription: DailySubscription }> {
+  // La langue de l'application : celle des notifications et des messages privés envoyés ensuite.
+  const locale = lang();
   return api.put<{ subscription: DailySubscription }>(endpoints.dailyQuiz.subscriptions, {
     kind: "daily-rules-quiz",
     ...input,
+    ...(["fr", "en", "de", "it"].includes(locale) ? { lang: locale } : {}),
   });
 }
 
@@ -196,11 +199,61 @@ export function deleteDailySubscription(gameId: string): Promise<{ deleted: bool
   });
 }
 
+/**
+ * Lit une réponse « nombre » comme le serveur : espaces retirés, virgule
+ * décimale admise. `null` si ce n'est pas un nombre (le serveur l'écarterait).
+ */
+export function parseNumberAnswer(value: DailyAnswerValue | undefined): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().replace(",", ".");
+  if (trimmed === "") return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 /** Une sous-question a-t-elle reçu une réponse exploitable ? */
 export function isPartAnswered(part: DailyPart, value: DailyAnswerValue | undefined): boolean {
   if (value === undefined || value === null) return false;
   if (part.type === "multiple") return Array.isArray(value) && value.length > 0;
   if (part.type === "boolean") return typeof value === "boolean";
+  if (part.type === "number") return parseNumberAnswer(value) !== null;
   if (typeof value === "string") return value.trim().length > 0;
   return true;
+}
+
+/** Les réponses telles que le serveur les attend : les nombres en nombres. */
+export function toServerAnswers(parts: DailyPart[], answers: Record<string, DailyAnswerValue>): Record<string, DailyAnswerValue> {
+  const out: Record<string, DailyAnswerValue> = { ...answers };
+  for (const part of parts) {
+    if (part.type !== "number" || out[part.id] === undefined) continue;
+    const parsed = parseNumberAnswer(out[part.id]);
+    if (parsed === null) delete out[part.id];
+    else out[part.id] = parsed;
+  }
+  return out;
+}
+
+/** La clé de traduction d'une erreur du quiz du jour (le serveur répond en français). */
+export function dailyQuizErrorKey(err: unknown): string {
+  if (!(err instanceof ApiError)) return "dailyQuiz.error";
+  const code = (err.body as { code?: unknown } | null | undefined)?.code;
+  switch (code) {
+    case "expert-only":
+      return "dailyQuiz.errors.expertOnly";
+    case "not-answered":
+      return "dailyQuiz.errors.notAnswered";
+    case "confirmed":
+      return "dailyQuiz.errors.confirmed";
+    case "contested":
+      return "dailyQuiz.errors.contested";
+    case "empty":
+      return "dailyQuiz.errors.empty";
+    case "not-found":
+    case "game-not-found":
+      return "dailyQuiz.errors.notFound";
+  }
+  if (err.status === 401) return "dailyQuiz.errors.signIn";
+  if (err.status === 400) return "dailyQuiz.errors.invalid";
+  return "dailyQuiz.error";
 }

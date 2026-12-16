@@ -1363,6 +1363,17 @@
       "title": "Quizzes and mini-games",
       "intro": "Your daily appointments. Subscribe from a game's daily quiz.",
       "empty": "No subscription yet."
+    },
+    "errors": {
+      "expertOnly": "This question is for Joutes Expert members.",
+      "notAnswered": "Answer the question first.",
+      "confirmed": "You have already confirmed this answer.",
+      "contested": "You have already disputed this answer.",
+      "empty": "Give an answer to every question.",
+      "notFound": "This question no longer exists.",
+      "signIn": "Your session has expired: sign in again.",
+      "invalid": "Invalid answer, check the fields.",
+      "number": "Enter a number (for example 3 or 1.5)."
     }
   },
   "wishlists": {

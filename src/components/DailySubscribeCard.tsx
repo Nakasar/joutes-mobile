@@ -5,8 +5,8 @@ import {
   saveDailySubscription,
   type DailySubscription,
   type DailySubscriptionChannels,
+  dailyQuizErrorKey,
 } from "../api/dailyQuiz";
-import { ApiError } from "../api/client";
 import { BellIcon } from "./icons";
 
 const DEFAULT_HOUR = 9;
@@ -46,7 +46,7 @@ export function DailySubscribeCard({
         onChange({ channels: saved.channels, hour: saved.hour });
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("dailyQuiz.error"));
+      setError(t(dailyQuizErrorKey(err)));
     } finally {
       setSaving(false);
     }

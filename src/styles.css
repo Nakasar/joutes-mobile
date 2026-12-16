@@ -5422,7 +5422,8 @@ html.qr-scanning #root {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.quiz-option.daily-option--bad {
+.quiz-option.daily-option--bad,
+.segmented__item.daily-option--bad {
   border-color: var(--danger);
 }
 
@@ -5500,6 +5501,16 @@ html.qr-scanning #root {
 
 .daily-card--good {
   border-color: var(--accent);
+}
+
+.daily-card--bad {
+  border-color: var(--danger);
+}
+
+.daily-question__field-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  margin: 0.25rem 0 0;
 }
 
 .daily-card__image {

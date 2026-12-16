@@ -1363,6 +1363,17 @@
       "title": "Quiz e minigiochi",
       "intro": "I tuoi appuntamenti quotidiani. Ti iscrivi dal quiz del giorno di un gioco.",
       "empty": "Nessuna iscrizione per ora."
+    },
+    "errors": {
+      "expertOnly": "Questa domanda è riservata a Joutes Expert.",
+      "notAnswered": "Rispondi prima alla domanda.",
+      "confirmed": "Hai già confermato questa risposta.",
+      "contested": "Hai già contestato questa risposta.",
+      "empty": "Rispondi a ogni domanda.",
+      "notFound": "Questa domanda non esiste più.",
+      "signIn": "La sessione è scaduta: accedi di nuovo.",
+      "invalid": "Risposta non valida, controlla i campi.",
+      "number": "Inserisci un numero (per esempio 3 o 1,5)."
     }
   },
   "wishlists": {

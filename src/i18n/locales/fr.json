@@ -1363,6 +1363,17 @@
       "title": "Quiz et mini-jeux",
       "intro": "Vos rendez-vous quotidiens. On s'abonne depuis le quiz du jour d'un jeu.",
       "empty": "Aucun abonnement pour l'instant."
+    },
+    "errors": {
+      "expertOnly": "Cette question est réservée à Joutes Expert.",
+      "notAnswered": "Répondez d'abord à la question.",
+      "confirmed": "Vous avez déjà confirmé cette réponse.",
+      "contested": "Vous avez déjà contesté cette réponse.",
+      "empty": "Donnez une réponse à chaque question.",
+      "notFound": "Cette question n'existe plus.",
+      "signIn": "Votre session a expiré : reconnectez-vous.",
+      "invalid": "Réponse invalide, vérifiez les champs.",
+      "number": "Entrez un nombre (par exemple 3 ou 1,5)."
     }
   },
   "wishlists": {

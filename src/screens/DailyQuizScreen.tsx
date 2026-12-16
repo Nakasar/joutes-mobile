@@ -80,7 +80,7 @@ export function DailyQuizScreen() {
       cardIdByName={cardIdByName}
       gameSlug={gameSlug}
       onAnswered={(response) => replaceQuestion(response.question, response)}
-      onReaction={(mine) => replaceQuestion({ ...question, mine })}
+      onReaction={(mine, reveal) => replaceQuestion({ ...question, mine, ...(reveal ? { reveal } : {}) })}
       onCardClick={(cardId, name) => setPreview({ cardId, name })}
     />
   );
@@ -199,7 +199,9 @@ export function DailyQuizQuestionScreen() {
               cardIdByName: { ...(current?.cardIdByName ?? {}), ...(response.cardIdByName ?? {}) },
             }))
           }
-          onReaction={(mine) => setState((current) => (current ? { ...current, question: { ...current.question, mine } } : current))}
+          onReaction={(mine, reveal) =>
+            setState((current) => (current ? { ...current, question: { ...current.question, mine, ...(reveal ? { reveal } : {}) } } : current))
+          }
           onCardClick={(cardId, name) => setPreview({ cardId, name })}
         />
       )}
