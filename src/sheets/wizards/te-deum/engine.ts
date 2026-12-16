@@ -81,14 +81,18 @@ export function resolveEntry(entry: SkillEntry, sex: Sex, picks: string[] | unde
   return chosen.length === entry.pick ? chosen : null;
 }
 
-/** Dé positif et dé négatif d'une valeur de caractéristique (1 à 6). */
+/**
+ * Dé positif et dé négatif d'une valeur de caractéristique. Les scripts ne
+ * connaissent les dés que de 1 à 6 : au-delà, la valeur reste telle quelle et
+ * les dés sont laissés vides, à remplir sur la fiche.
+ */
 export function statDice(value: number, data: TeDeumData = TE_DEUM_DATA): [string, string] {
-  const row = data.dice[Math.min(Math.max(value, 1), 6) - 1];
-  return [row[0], row[1]];
+  const row = data.dice[value - 1];
+  return row ? [row[0], row[1]] : ["", ""];
 }
 
 export function statLevel(stat: string, value: number, data: TeDeumData = TE_DEUM_DATA): string {
-  return data.statLevels[stat]?.[Math.min(Math.max(value, 1), 6) - 1] ?? "";
+  return data.statLevels[stat]?.[value - 1] ?? "";
 }
 
 export type OptionCheck = { allowed: boolean; reason?: "cap" };
