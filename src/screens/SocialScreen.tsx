@@ -24,6 +24,7 @@ import {
   ChevronIcon,
   PinIcon,
   RepeatIcon,
+  ScrollIcon,
   SwordsIcon,
   PlusIcon,
   UserPlusIcon,
@@ -387,6 +388,18 @@ function GroupsTab() {
           <span className="roll-door__text">
             <span className="roll-door__title">{t("social.explore.title")}</span>
             <span className="roll-door__sub">{t("social.explore.entrySub")}</span>
+          </span>
+          <span className="roll-door__go" aria-hidden>
+            <ChevronIcon size={16} />
+          </span>
+        </Link>
+        {/* Les campagnes de jeu de rôle se jouent avec les mêmes gens : entre
+            amis ou dans un groupe. Leur porte est donc ici, sous celle du rôle. */}
+        <Link to="/campaigns" className="roll-door">
+          <ScrollIcon size={17} />
+          <span className="roll-door__text">
+            <span className="roll-door__title">{t("campaigns.title")}</span>
+            <span className="roll-door__sub">{t("campaigns.subtitle")}</span>
           </span>
           <span className="roll-door__go" aria-hidden>
             <ChevronIcon size={16} />
