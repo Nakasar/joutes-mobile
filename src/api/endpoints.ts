@@ -396,6 +396,21 @@ export const endpoints = {
     /** Modèles de fiche proposés à la création. */
     templates: "/sheet-templates",
   },
+  campaigns: {
+    /** Mes campagnes (entre amis et de mes groupes) et mes invitations ; POST crée une campagne entre amis. */
+    list: "/campaigns",
+    detail: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}`,
+    respond: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/respond`,
+    invitations: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/invitations`,
+    invitation: (campaignId: string, invitationId: string) => `/campaigns/${encodeURIComponent(campaignId)}/invitations/${encodeURIComponent(invitationId)}`,
+    remind: (campaignId: string, invitationId: string) => `/campaigns/${encodeURIComponent(campaignId)}/invitations/${encodeURIComponent(invitationId)}/remind`,
+    /** Un joueur de la campagne ; `me` pour la quitter. */
+    member: (campaignId: string, userId: string) => `/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(userId)}`,
+    link: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/link`,
+    closeSession: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/close-session`,
+    /** Un lien d'invitation : GET le montre, POST y entre. */
+    join: (token: string) => `/campaigns/join/${encodeURIComponent(token)}`,
+  },
   journal: {
     /** Le carnet d'un personnage (`?characterId=`) ou le journal d'une campagne (`?campaignId=`) ; POST écrit une note. */
     list: "/journal",

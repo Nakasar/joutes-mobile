@@ -160,6 +160,9 @@ function CharactersContent() {
         <PlusIcon size={18} />
         {t("characters.new")}
       </button>
+      <Link to="/campaigns" className="btn btn--outline btn--block" style={{ marginTop: 10 }}>
+        {t("campaigns.title")}
+      </Link>
       {wizard && (
         <Link to={wizard} className="btn btn--outline btn--block" style={{ marginTop: 10 }}>
           {t("characters.wizard.entry")}

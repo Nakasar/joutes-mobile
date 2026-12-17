@@ -36,6 +36,8 @@ import { CompanionScreen } from "./screens/CompanionScreen";
 import { ProfileEditScreen } from "./screens/ProfileEditScreen";
 import { MySellListScreen } from "./screens/MySellListScreen";
 import { LoansScreen } from "./screens/LoansScreen";
+import { CampaignJoinScreen, CampaignScreen } from "./screens/CampaignScreen";
+import { CampaignsScreen } from "./screens/CampaignsScreen";
 import { CharactersScreen } from "./screens/CharactersScreen";
 import { TeDeumWizardScreen } from "./screens/TeDeumWizardScreen";
 import { CharacterScreen } from "./screens/CharacterScreen";
@@ -193,6 +195,9 @@ function Shell() {
                 <Route path="/collection" element={<CollectionScreen />} />
                 <Route path="/collection/loans" element={<LoansScreen />} />
                 <Route path="/characters" element={<CharactersScreen />} />
+                <Route path="/campaigns" element={<CampaignsScreen />} />
+                <Route path="/campaigns/join/:token" element={<CampaignJoinScreen />} />
+                <Route path="/campaigns/:campaignId" element={<CampaignScreen />} />
                 <Route path="/characters/wizard/te-deum" element={<TeDeumWizardScreen />} />
                 <Route path="/characters/:characterId" element={<CharacterScreen />} />
                 <Route

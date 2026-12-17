@@ -20,7 +20,8 @@ type Draft = { text: string; kind: JournalKind; visibility: JournalVisibility };
 const EMPTY: Draft = { text: "", kind: "note", visibility: "private" };
 
 type JournalState = {
-  characterId: string;
+  /** Absent sur l'écran d'une campagne entre amis : seul le journal de la campagne s'ouvre. */
+  characterId?: string;
   choices: JournalChoices | null;
   source: JournalSource;
   setSource: (source: JournalSource) => void;
@@ -83,15 +84,17 @@ function tryLock(key: string): boolean {
  * texte du brouillon reste sur le téléphone si le réseau coupe : la note
  * suivante repart toujours privée.
  */
-export function JournalProvider({ characterId, campaignId, children }: { characterId: string; campaignId?: string; children: ReactNode }) {
-  const fallback: JournalSource = campaignId ? { type: "campaign", id: campaignId } : { type: "character", id: characterId };
+export function JournalProvider({ characterId, campaignId, children }: { characterId?: string; campaignId?: string; children: ReactNode }) {
+  const fallback: JournalSource = campaignId ? { type: "campaign", id: campaignId } : { type: "character", id: characterId ?? "" };
+  // Ce que l'appareil retient (journal choisi, brouillon) : par personnage, ou par campagne sans personnage.
+  const storeKey = characterId ?? `campaign:${campaignId ?? ""}`;
   const [source, setSourceState] = useState<JournalSource>(fallback);
   const [choices, setChoices] = useState<JournalChoices | null>(null);
   // La page est rangée avec le journal qui l'a produite : pendant un changement de
   // journal, on n'affiche pas les notes de l'ancien comme si elles étaient du nouveau.
   const [loaded, setLoaded] = useState<{ source: JournalSource; page: JournalPage } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [rawDraft, setDraftState] = useState<Draft>(() => ({ ...EMPTY, text: readJson<{ text?: string }>(draftKey(characterId))?.text ?? "" }));
+  const [rawDraft, setDraftState] = useState<Draft>(() => ({ ...EMPTY, text: readJson<{ text?: string }>(draftKey(storeKey))?.text ?? "" }));
   const [saving, setSaving] = useState(false);
   const current = useRef(source);
   const lockKey = useId();
@@ -107,6 +110,7 @@ export function JournalProvider({ characterId, campaignId, children }: { charact
   }, []);
 
   useEffect(() => {
+    if (!characterId) return;
     let cancelled = false;
     getJournalChoices(characterId)
       .then((next) => {
@@ -114,7 +118,7 @@ export function JournalProvider({ characterId, campaignId, children }: { charact
         setChoices(next);
         // Le journal retenu n'est repris qu'une fois les choix connus ; s'il n'est plus
         // ouvert (groupe quitté), on reste sur le choix par défaut (campagne liée ou carnet).
-        const stored = readJson<JournalSource>(sourceKey(characterId));
+        const stored = readJson<JournalSource>(sourceKey(storeKey));
         if (stored && (stored.type === "character" ? stored.id === characterId : stored.type === "campaign" && next.campaigns.some((campaign) => campaign.id === stored.id))) {
           setSourceState((value) => (value.type === stored.type && value.id === stored.id ? value : stored));
         }
@@ -147,19 +151,19 @@ export function JournalProvider({ characterId, campaignId, children }: { charact
     (next: Draft) => {
       setDraftState(next);
       // Seul le texte est gardé : ni l'étiquette ni le partage ne survivent à un redémarrage.
-      writeJson(draftKey(characterId), next.text ? { text: next.text } : null);
+      writeJson(draftKey(storeKey), next.text ? { text: next.text } : null);
     },
-    [characterId],
+    [storeKey],
   );
 
   const setSource = useCallback(
     (next: JournalSource) => {
       setSourceState(next);
-      writeJson(sourceKey(characterId), next);
+      writeJson(sourceKey(storeKey), next);
       // Chaque journal repart d'une note privée : rien n'est partagé sans le choisir là.
       setDraftState((value) => ({ ...value, visibility: "private", kind: value.kind === "recap" ? "note" : value.kind }));
     },
-    [characterId],
+    [storeKey],
   );
 
   const save = useCallback(
@@ -171,7 +175,7 @@ export function JournalProvider({ characterId, campaignId, children }: { charact
       const target = current.current;
       try {
         const note = await addJournalNote({
-          characterId,
+          ...(characterId ? { characterId } : {}),
           ...(target.type === "campaign" ? { campaignId: target.id, ...(session ? { session } : {}) } : {}),
           kind: draft.kind,
           text,
@@ -181,7 +185,7 @@ export function JournalProvider({ characterId, campaignId, children }: { charact
         // La note suivante repart privée ; ce qu'on a tapé pendant l'envoi est gardé.
         setDraftState((value) => {
           const next = value.text.trim() === text ? EMPTY : { ...value, kind: "note" as const, visibility: "private" as const };
-          writeJson(draftKey(characterId), next.text ? { text: next.text } : null);
+          writeJson(draftKey(storeKey), next.text ? { text: next.text } : null);
           return next;
         });
         setError(null);
@@ -194,7 +198,7 @@ export function JournalProvider({ characterId, campaignId, children }: { charact
         setSaving(false);
       }
     },
-    [characterId, draft, setPage, lockKey],
+    [characterId, storeKey, draft, setPage, lockKey],
   );
 
   const update = useCallback<JournalState["update"]>(
@@ -253,6 +257,8 @@ export function JournalPicker() {
   const { t } = useTranslation();
   const { choices, source, setSource, page, characterId } = useJournal();
   const name = choices?.character?.name || page?.character?.name || "…";
+  // Sans personnage (écran d'une campagne), il n'y a qu'un journal : rien à choisir.
+  if (!characterId) return null;
   return (
     <label className="journal-picker">
       <span className="sr-only">{t("journal.picker")}</span>
