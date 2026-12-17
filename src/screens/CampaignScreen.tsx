@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { closeCampaignSession, getCampaignPage, placeCharacter, previewInviteLink, type CampaignPage, type TableCharacter } from "../api/campaigns";
 import { BackHeader } from "../components/BackHeader";
@@ -12,6 +12,7 @@ import { LockIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../store/auth";
+import { config } from "../config";
 
 type Member = Extract<CampaignPage, { kind: "member" }>;
 type Pane = "table" | "journal" | "players";
@@ -248,7 +249,10 @@ function Gate() {
 export function CampaignScreen() {
   const { t } = useTranslation();
   const { campaignId = "" } = useParams();
+  const location = useLocation();
   const { isAuthenticated, user } = useAuth();
+  // Le message laissé par l'entrée (lien, invitation) : la fiche n'a pas pu être posée.
+  const [joinNotice, setJoinNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
   const { data, loading, error, reload } = useApi(() => (isAuthenticated ? getCampaignPage(campaignId) : Promise.resolve(null)), [campaignId, isAuthenticated]);
   const title = data?.kind === "member" ? data.campaign.name : data?.kind === "invited" ? data.invitation.campaign.name : t("campaigns.title");
   return (
@@ -259,8 +263,27 @@ export function CampaignScreen() {
       ) : (
         <>
           <StatusView loading={loading && !data} error={error} onRetry={reload} />
-          {data?.kind === "invited" && <JoinCard campaign={data.invitation.campaign} invitation={data.invitation} onDone={reload} />}
-          {data?.kind === "member" && <MemberView data={data} userId={user.id} reload={reload} />}
+          {joinNotice && <p className="form-error">{joinNotice}</p>}
+          {data?.kind === "invited" && (
+            <JoinCard
+              campaign={data.invitation.campaign}
+              invitation={data.invitation}
+              onDone={(notice) => {
+                setJoinNotice(notice ?? null);
+                reload();
+              }}
+            />
+          )}
+          {data?.kind === "member" && !data.campaign.friends && (
+            // Une campagne de groupe se tient dans son groupe, sur le site.
+            <section className="card">
+              <p className="muted">{t("campaigns.page.groupCampaign")}</p>
+              <a className="btn btn--grad btn--block" href={`${config.webUrl}/play-groups/${data.campaign.playGroupId}?view=characters&campaign=${data.campaign.id}`} target="_blank" rel="noreferrer">
+                {t("campaigns.page.openGroup")}
+              </a>
+            </section>
+          )}
+          {data?.kind === "member" && data.campaign.friends && <MemberView data={data} userId={user.id} reload={reload} />}
         </>
       )}
     </div>

@@ -65,13 +65,22 @@ export function PlayersView({ data, userId, onChange }: { data: Member; userId: 
   }
 
   async function invite() {
-    await act(async () => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
       const result = await inviteToCampaign(campaign.id, invitees.map((item) => item.key), message.trim() || undefined);
       setInvitees([]);
       setMessage("");
+      if (result.invited.length) setNotice(t("campaigns.players.invited", { count: result.invited.length }));
       const refused = result.refused.map((item) => `${item.identifier} : ${item.reason}`).join("\n");
       if (refused) setError(refused);
-    }, t("campaigns.players.invited", { count: invitees.length }));
+      onChange();
+    } catch (reason) {
+      setError((reason as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

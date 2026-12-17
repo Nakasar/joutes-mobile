@@ -8,7 +8,18 @@ import { CharacterChoice, MemberAvatar, type CharacterPick } from "./CampaignBit
  * L'invitation à une campagne entre amis, reçue (`invitation`) ou ouverte par
  * un lien (`token`) : qui invite, avec qui, et la fiche à amener.
  */
-export function JoinCard({ campaign, invitation, token, onDone }: { campaign: CampaignPreview; invitation?: { invitedByName: string; message?: string }; token?: string; onDone?: () => void }) {
+export function JoinCard({
+  campaign,
+  invitation,
+  token,
+  onDone,
+}: {
+  campaign: CampaignPreview;
+  invitation?: { invitedByName: string; message?: string };
+  token?: string;
+  /** Entré : `notice` dit, s'il y a lieu, que la fiche n'a pas pu être posée. */
+  onDone?: (notice?: string) => void;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [pick, setPick] = useState<CharacterPick>("later");
@@ -23,10 +34,10 @@ export function JoinCard({ campaign, invitation, token, onDone }: { campaign: Ca
     try {
       const characterId = pick !== "new" && pick !== "later" ? pick : undefined;
       const result = token ? await joinByLink(token, characterId) : await respondToInvitation(campaign.id, true, characterId);
-      if (characterId && !result.attached) setError(t("campaigns.join.notAttached"));
+      const notice = characterId && !result.attached ? t("campaigns.join.notAttached") : undefined;
       if (pick === "new") navigate(campaign.gameId ? `/characters?new=1&game=${campaign.gameId}` : "/characters?new=1");
-      else if (token) navigate(`/campaigns/${campaign.id}`, { replace: true });
-      else onDone?.();
+      else if (token) navigate(`/campaigns/${campaign.id}`, { replace: true, state: notice ? { notice } : undefined });
+      else onDone?.(notice);
     } catch (reason) {
       setError((reason as Error).message);
     } finally {
