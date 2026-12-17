@@ -12,7 +12,6 @@ import {
   LayersIcon,
   LockIcon,
   ScrollIcon,
-  UsersIcon,
   TagIcon,
 } from "../components/icons";
 import { StatusView } from "../components/StatusView";
@@ -99,18 +98,6 @@ function CollectionContent() {
         </span>
         <div className="list-row__body">
           <p className="list-row__title">{t("collection.charactersAction")}</p>
-        </div>
-        <span className="chevron">
-          <ChevronIcon size={18} />
-        </span>
-      </Link>
-      {/* Les campagnes de jeu de rôle : celles entre amis s'y jouent, les invitations y attendent. */}
-      <Link to="/campaigns" className="list-row list-row--link">
-        <span className="list-row__icon" style={{ background: "var(--chip)" }}>
-          <UsersIcon size={20} style={{ color: "var(--primary)" }} />
-        </span>
-        <div className="list-row__body">
-          <p className="list-row__title">{t("campaigns.title")}</p>
         </div>
         <span className="chevron">
           <ChevronIcon size={18} />
