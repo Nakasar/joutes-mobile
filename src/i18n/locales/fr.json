@@ -35,7 +35,16 @@
       "events_one": "{{count}} événement cette semaine",
       "events_other": "{{count}} événements cette semaine",
       "lives_one": "{{count}} direct",
-      "lives_other": "{{count}} directs"
+      "lives_other": "{{count}} directs",
+      "quiz_one": "{{count}} quiz du jour à faire",
+      "quiz_other": "{{count}} quiz du jour à faire"
+    },
+    "dailyQuiz": {
+      "title": "Quiz du jour",
+      "toDo_one": "{{count}} à faire",
+      "toDo_other": "{{count}} à faire",
+      "bonus": "+ bonus Expert",
+      "bonusOnly": "Question bonus Expert"
     },
     "games": {
       "all": "Tous",

@@ -133,7 +133,21 @@ export interface DailySubscriptionItem extends DailySubscription {
   streak: { current: number; best: number } | null;
 }
 
+/** Un jeu abonné dont le quiz du jour attend encore une réponse. */
+export interface DailyPendingItem {
+  game: { id: string; slug: string | null; name: string; icon?: string };
+  /** La question du jour et, pour un abonné Expert, la bonus, si elles ne sont pas encore répondues. */
+  questions: { id: string; title: string; difficulty: 1 | 2 | 3; expert: boolean }[];
+  /** La série en cours, qui tombe si la journée passe sans réponse. */
+  streak: number;
+}
+
 const lang = () => currentLocale().slice(0, 2);
+
+/** Les quiz du jour à faire pour les abonnements du joueur (l'accueil les met en avant). */
+export function listDailyPending(): Promise<{ day: string; items: DailyPendingItem[] }> {
+  return api.get<{ day: string; items: DailyPendingItem[] }>(endpoints.dailyQuiz.pending, { lang: lang() });
+}
 
 export function getDailyToday(gameIdOrSlug: string): Promise<DailyToday> {
   return api.get<DailyToday>(endpoints.dailyQuiz.today(gameIdOrSlug), { lang: lang() });

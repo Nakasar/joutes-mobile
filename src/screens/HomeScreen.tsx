@@ -2,11 +2,13 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getHomeFeed } from "../api/feed";
+import { listDailyPending } from "../api/dailyQuiz";
 import type { FeedEntry, HomeLive } from "../api/types";
 import { CachedImage } from "../components/CachedImage";
 import { DeckRow } from "../components/DeckRow";
 import { EventCard } from "../components/EventCard";
 import { CampaignSessionCard } from "../components/campaigns/CampaignSessionCard";
+import { DailyPendingSection } from "../components/DailyPendingSection";
 import { mergeAgenda } from "../lib/campaign-session";
 import { FeedCard, feedGenre, type FeedGenre } from "../components/FeedCard";
 import { LairCard } from "../components/LairCard";
@@ -117,6 +119,13 @@ export function HomeScreen() {
     [gameParam, place?.latitude, place?.longitude, place?.radiusKm, lang, user?.id],
   );
   const data = feed.data;
+  // Les quiz du jour à faire : une requête à part, pour ne pas retenir le fil.
+  // Un échec ne gêne rien : la section ne s'affiche simplement pas.
+  const pending = useApi(
+    () => (user?.id ? listDailyPending() : Promise.resolve({ day: "", items: [] })),
+    [user?.id, lang],
+  );
+  const pendingQuiz = pending.data?.items ?? [];
 
   const gameNames = useMemo(
     () => new Map((data?.games.games ?? []).map((game) => [game.id, game.name])),
@@ -161,6 +170,7 @@ export function HomeScreen() {
                 ? [
                     t("home.summary.events", { count: data.agenda.length + (data.campaignSessions?.length ?? 0) }),
                     data.lives.length > 0 ? t("home.summary.lives", { count: data.lives.length }) : null,
+                    pendingQuiz.length > 0 ? t("home.summary.quiz", { count: pendingQuiz.length }) : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")
@@ -255,6 +265,9 @@ export function HomeScreen() {
               ))}
             </div>
           )}
+
+          {/* Avant l'agenda : c'est la seule section qui expire ce soir. */}
+          <DailyPendingSection items={pendingQuiz} />
 
           <section className="home-section">
             <Movement
