@@ -35,7 +35,16 @@
       "events_one": "{{count}} Veranstaltung diese Woche",
       "events_other": "{{count}} Veranstaltungen diese Woche",
       "lives_one": "{{count}} Live",
-      "lives_other": "{{count}} Lives"
+      "lives_other": "{{count}} Lives",
+      "quiz_one": "{{count}} Tagesquiz offen",
+      "quiz_other": "{{count}} Tagesquiz offen"
+    },
+    "dailyQuiz": {
+      "title": "Tagesquiz",
+      "toDo_one": "{{count}} offen",
+      "toDo_other": "{{count}} offen",
+      "bonus": "+ Expert-Bonus",
+      "bonusOnly": "Expert-Bonusfrage"
     },
     "games": {
       "all": "Alle",

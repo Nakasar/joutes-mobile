@@ -73,6 +73,7 @@ export const endpoints = {
     confirm: (questionId: string) => `/daily-quiz/questions/${questionId}/confirm`,
     contest: (questionId: string) => `/daily-quiz/questions/${questionId}/contest`,
     subscriptions: "/daily-quiz/subscriptions",
+    pending: "/daily-quiz/pending",
   },
   quizzes: {
     detail: (quizId: string) => `/quizzes/${quizId}`,
