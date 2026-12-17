@@ -1,6 +1,7 @@
 import { api } from "./client";
 import { endpoints } from "./endpoints";
 import type { EventsListResponse, JoutesEvent } from "./types";
+import type { CampaignSessionItem } from "./campaigns";
 import { withCache } from "../lib/response-cache";
 
 export interface ListEventsParams {
@@ -45,6 +46,16 @@ export function listEvents(
     });
     return response.events;
   });
+}
+
+/**
+ * Les événements et, pour un compte, les séances de ses campagnes dans la
+ * même fenêtre — l'agenda « Mes événements ». Pas de cache hors ligne : une
+ * séance déplacée doit se voir tout de suite.
+ */
+export async function listAgenda(params: ListEventsParams = {}): Promise<{ events: JoutesEvent[]; campaignSessions: CampaignSessionItem[] }> {
+  const response = await api.get<EventsListResponse>(endpoints.events.list, { ...params });
+  return { events: response.events, campaignSessions: response.campaignSessions ?? [] };
 }
 
 export function getEvent(eventId: string): Promise<JoutesEvent> {

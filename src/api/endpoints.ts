@@ -408,6 +408,8 @@ export const endpoints = {
     member: (campaignId: string, userId: string) => `/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(userId)}`,
     link: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/link`,
     closeSession: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/close-session`,
+    /** La prochaine séance : PUT la fixe ou la déplace, DELETE l'efface. */
+    nextSession: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}/next-session`,
     /** Un lien d'invitation : GET le montre, POST y entre. */
     join: (token: string) => `/campaigns/join/${encodeURIComponent(token)}`,
   },

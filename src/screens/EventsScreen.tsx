@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { listEvents } from "../api/events";
+import { listAgenda, listEvents } from "../api/events";
+import type { CampaignSessionItem } from "../api/campaigns";
 import { listGames } from "../api/games";
 import { getMyGames } from "../api/users";
 import type { JoutesEvent } from "../api/types";
 import { EventCard } from "../components/EventCard";
+import { CampaignSessionCard } from "../components/campaigns/CampaignSessionCard";
+import { mergeAgenda } from "../lib/campaign-session";
 import { LocationSheet } from "../components/LocationSheet";
 import { PlacePill } from "../components/PlacePill";
 import { PinIcon } from "../components/icons";
@@ -75,11 +78,14 @@ export function EventsScreen() {
     : {};
   const nearKey = near ? `${near.latitude}|${near.longitude}|${near.radiusKm}` : "";
 
+  // « Mes événements » montre aussi les séances de mes campagnes ; « Autour de moi », les événements seuls.
   const upcoming = useApi(
     () =>
-      ready
-        ? listEvents({ afterDate: now, ...(gameId ? { gameId } : {}), ...nearParams })
-        : Promise.resolve([]),
+      !ready
+        ? Promise.resolve({ events: [] as JoutesEvent[], campaignSessions: [] as CampaignSessionItem[] })
+        : mode === "mine" && isAuthenticated
+          ? listAgenda({ afterDate: now, ...(gameId ? { gameId } : {}) })
+          : listEvents({ afterDate: now, ...(gameId ? { gameId } : {}), ...nearParams }).then((events) => ({ events, campaignSessions: [] as CampaignSessionItem[] })),
     [ready, now, gameId, nearKey, mode],
   );
   const past = useApi(
@@ -98,7 +104,7 @@ export function EventsScreen() {
   // Filet : tant que la production n'honore pas `afterDate` sur la branche
   // anonyme géolocalisée, on trie ici ce qui est passé.
   const upcomingEvents = sortAscending(
-    (upcoming.data ?? []).filter((event) => event.startDateTime >= now),
+    (upcoming.data?.events ?? []).filter((event) => event.startDateTime >= now),
   );
   const pastEvents = sortDescending(
     (past.data ?? []).filter((event) => event.startDateTime < now),
@@ -189,7 +195,7 @@ export function EventsScreen() {
           error={upcoming.error}
           onRetry={upcoming.reload}
           empty={
-            upcoming.data && upcomingEvents.length === 0
+            upcoming.data && upcomingEvents.length + upcoming.data.campaignSessions.length === 0
               ? near
                 ? t("events.emptyNear", {
                     radius: near.radiusKm,
@@ -201,7 +207,7 @@ export function EventsScreen() {
         />
       )}
 
-      {ready && upcoming.data && upcomingEvents.length === 0 && near && nextRadius && (
+      {ready && upcoming.data && upcomingEvents.length + upcoming.data.campaignSessions.length === 0 && near && nextRadius && (
         <button
           className="btn btn--outline btn--block"
           onClick={() => save({ ...near, radiusKm: nextRadius })}
@@ -209,7 +215,7 @@ export function EventsScreen() {
           {t("events.widen", { radius: nextRadius })}
         </button>
       )}
-      {ready && upcoming.data && upcomingEvents.length === 0 && mode === "mine" && (
+      {ready && upcoming.data && upcomingEvents.length + upcoming.data.campaignSessions.length === 0 && mode === "mine" && (
         <div className="events-empty-actions">
           <Link to="/lairs" className="btn btn--outline btn--block">
             {t("events.findLairs")}
@@ -220,9 +226,13 @@ export function EventsScreen() {
         </div>
       )}
 
-      {upcomingEvents.map((event) => (
-        <EventCard key={event.id} event={event} myUserId={user?.id} onChanged={reloadAll} />
-      ))}
+      {mergeAgenda(upcomingEvents, upcoming.data?.campaignSessions ?? []).map((item) =>
+        item.kind === "session" ? (
+          <CampaignSessionCard key={`session-${item.session.campaignId}`} session={item.session} />
+        ) : (
+          <EventCard key={item.event.id} event={item.event} myUserId={user?.id} onChanged={reloadAll} />
+        ),
+      )}
 
       {ready &&
         (!showPast ? (

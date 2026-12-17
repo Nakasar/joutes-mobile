@@ -1,3 +1,4 @@
+import type { CampaignSessionItem } from "./campaigns";
 import type { CardFilterFacet } from "../lib/search-syntax";
 
 /**
@@ -127,6 +128,8 @@ export interface HomeFeed {
   position: { latitude: number; longitude: number; radiusKm: number; name?: string } | null;
   lives: HomeLive[];
   agenda: JoutesEvent[];
+  /** Les séances de mes campagnes des sept prochains jours : absent d'un serveur plus ancien. */
+  campaignSessions?: CampaignSessionItem[];
   /** « À ne pas manquer » : absent d'un serveur antérieur à la mise en avant. */
   highlights?: JoutesEvent[];
   feed: FeedEntry[];
@@ -741,6 +744,8 @@ export interface EventWaitlistStatus {
 
 export interface EventsListResponse {
   events: JoutesEvent[];
+  /** Les séances de mes campagnes dans la même fenêtre (compte connecté, hors agenda d'un lieu). */
+  campaignSessions?: CampaignSessionItem[];
 }
 
 // ---- Social (amis, groupes) ----
