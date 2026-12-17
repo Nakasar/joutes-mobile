@@ -391,6 +391,8 @@ const experienceSchema = z
   })
   .strict();
 export type ExperienceRules = z.infer<typeof experienceSchema>;
+/** Les colonnes du journal d'expérience : les quatre premières se lisent, les autres servent à annuler. */
+export const EXPERIENCE_LOG_COLUMNS = ["quand", "quoi", "cout", "reserve", "cible", "de", "a", "vide", "lot", "pool"] as const;
 
 export const templateBodySchema = z
   .object({
@@ -598,6 +600,11 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
     if (rules.skills) need(rules.skills, ["skills"], "Compétences");
     if (rules.graces) need(rules.graces.count, ["number"], "Grâces");
     need(rules.log, ["table"], "Journal");
+    const log = byKey.get(rules.log);
+    if (log?.type === "table") {
+      const missing = EXPERIENCE_LOG_COLUMNS.filter((key) => !log.columns.some((column) => column.key === key));
+      if (missing.length) issues.push({ path: "experience", message: `Journal : colonnes manquantes (${missing.join(", ")})` });
+    }
   }
   for (const key of body.subtitleFields ?? []) {
     const field = byKey.get(key);
