@@ -23,10 +23,11 @@ const SUPPORTED_PREFIXES = [
   "/games/",
   "/news/",
   "/users/",
+  "/campaigns/",
 ];
 
 /** Les écrans sans identifiant, à comparer entiers. */
-const SUPPORTED_EXACT = ["/events", "/games", "/trades", "/play", "/collection", "/notifications"];
+const SUPPORTED_EXACT = ["/events", "/games", "/trades", "/play", "/collection", "/notifications", "/campaigns", "/characters"];
 
 /**
  * Les écrans dont le chemin diffère entre le site et l'application. Le quiz du

@@ -17,4 +17,9 @@ describe("liens des notifications", () => {
     assert.equal(notificationDestination("/lairs/abc"), "/notifications");
     assert.equal(toMobileRoute("https://joutes.app/events/abc"), null);
   });
+
+  it("mène aux campagnes entre amis", () => {
+    assert.equal(toMobileRoute("/campaigns/0123456789abcdef01234567"), "/campaigns/0123456789abcdef01234567");
+    assert.equal(toMobileRoute("/campaigns"), "/campaigns");
+  });
 });
