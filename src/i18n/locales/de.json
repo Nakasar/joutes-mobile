@@ -3388,7 +3388,8 @@
       "full": "Der Tisch ist voll.",
       "byTag": "per Kennung",
       "add": "Hinzufügen",
-      "noFriends": "Noch keine Freunde auf Joutes: lade per name#1234 oder Link ein."
+      "noFriends": "Noch keine Freunde auf Joutes: lade per name#1234 oder Link ein.",
+      "refused": "{{name}}: {{reason}}"
     },
     "create": {
       "title": "Neue Kampagne",
@@ -3416,7 +3417,9 @@
       "invited_one": "{{count}} Einladung gesendet",
       "invited_other": "{{count}} Einladungen gesendet",
       "createAndInvite_one": "Erstellen und {{count}} Spieler einladen",
-      "createAndInvite_other": "Erstellen und {{count}} Spieler einladen"
+      "createAndInvite_other": "Erstellen und {{count}} Spieler einladen",
+      "createdWithRefusals": "Die Kampagne ist erstellt, aber einige Einladungen wurden abgelehnt:",
+      "openCampaign": "Kampagne öffnen"
     },
     "characters": {
       "label": "Mitzubringender Bogen",
@@ -3426,7 +3429,8 @@
       "inCampaign": "In „{{name}}“",
       "new": "Charakter erstellen",
       "newFor": "Charakter für {{game}} erstellen",
-      "later": "Später"
+      "later": "Später",
+      "loadFailed": "Deine Charaktere konnten nicht geladen werden."
     },
     "join": {
       "title": "Einladung",
@@ -3443,7 +3447,8 @@
       "notAttached": "Du bist der Kampagne beigetreten, aber der Bogen konnte nicht an den Tisch gelegt werden.",
       "expired": "Dieser Link ist nicht mehr gültig",
       "expiredHelp": "Er ist abgelaufen oder wurde deaktiviert. Bitte die SL um einen neuen.",
-      "myCampaigns": "Meine Kampagnen"
+      "myCampaigns": "Meine Kampagnen",
+      "message": "„{{message}}“ — {{name}}"
     },
     "page": {
       "back": "Meine Kampagnen",
@@ -3472,7 +3477,9 @@
       "sessionLabel": "Titel der Sitzung (optional)",
       "sessionDefault": "Sitzung {{session}}",
       "xp": "Zu vergebende Erfahrung (optional)",
-      "sessionClosed": "Sitzung {{session}} abgeschlossen ({{count}} Bögen)."
+      "sessionClosed_one": "Sitzung {{session}} abgeschlossen ({{count}} Bogen).",
+      "sessionClosed_other": "Sitzung {{session}} abgeschlossen ({{count}} Bögen).",
+      "xpInvalid": "Eine ganze Zahl, 0 oder mehr."
     },
     "players": {
       "atTable": "Am Tisch ({{count}})",
@@ -3515,14 +3522,14 @@
       "delete": "Kampagne löschen",
       "deleteButton": "Löschen",
       "leave": "Kampagne verlassen",
-      "leaveHelp": "Dein Bogen wird gelöst und wieder privat. Deine mit dem Tisch geteilten Notizen bleiben, mit deinem Namen.",
+      "leaveHelp": "Dein Bogen wird gelöst und wieder privat. Deine mit dem Tisch geteilten Notizen bleiben, mit deinem Namen; deine privaten Notizen folgen deinem Bogen in sein Notizbuch (ohne Bogen am Tisch werden sie gelöscht).",
       "confirmRemove": "{{name}} aus der Kampagne entfernen?",
-      "confirmRemoveHelp": "Der Bogen wird gelöst und wieder privat. Geteilte Notizen bleiben im Journal.",
+      "confirmRemoveHelp": "Der Bogen wird gelöst und wieder privat. Geteilte Notizen bleiben im Journal; private Notizen folgen dem Bogen (ohne Bogen am Tisch werden sie gelöscht).",
       "confirmGm": "Die SL-Rolle an {{name}} übergeben?",
       "confirmGmHelp": "Du bleibst als Spieler am Tisch. Nur die neue SL kann sie dir zurückgeben.",
       "confirmLeave": "Kampagne verlassen?",
       "confirmDelete": "Kampagne löschen?",
-      "confirmDeleteHelp": "Die Bögen werden gelöst und wieder privat. Das ist endgültig.",
+      "confirmDeleteHelp": "Die Bögen werden gelöst und wieder privat. Private Notizen folgen dem Bogen ihres Autors; der Rest des Journals wird gelöscht. Das ist endgültig.",
       "removed": "{{name}} wurde aus der Kampagne entfernt.",
       "gmPassed": "{{name}} ist jetzt SL.",
       "back": "Zurück",
@@ -3531,6 +3538,14 @@
       "linkInfo_one": "Gültig bis {{date}} · {{count}} Mal benutzt",
       "linkInfo_other": "Gültig bis {{date}} · {{count}} Mal benutzt",
       "invitedByOn": "Eingeladen von {{name}} am {{date}}"
+    },
+    "joinLink": {
+      "button": "Ich habe einen Einladungslink",
+      "title": "Per Link beitreten",
+      "help": "Füge den Einladungslink ein, den dir die SL geschickt hat.",
+      "label": "Einladungslink",
+      "invalid": "Das ist kein Einladungslink zu einer Kampagne.",
+      "open": "Einladung ansehen"
     }
   }
 }

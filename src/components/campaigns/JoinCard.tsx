@@ -38,9 +38,9 @@ export function JoinCard({
       if (pick === "new") navigate(campaign.gameId ? `/characters?new=1&game=${campaign.gameId}` : "/characters?new=1");
       else if (token) navigate(`/campaigns/${campaign.id}`, { replace: true, state: notice ? { notice } : undefined });
       else onDone?.(notice);
+      // Les boutons restent désactivés pendant que la page se recharge : l'invitation est déjà consommée.
     } catch (reason) {
       setError((reason as Error).message);
-    } finally {
       setBusy(null);
     }
   }
@@ -69,9 +69,7 @@ export function JoinCard({
       </div>
       {others.length > 0 && <p className="muted">{t("campaigns.join.with", { names: others.map((player) => player.name).join(", ") })}</p>}
       {invitation?.message && (
-        <blockquote className="campaign-join__message">
-          « {invitation.message} » — {invitation.invitedByName}
-        </blockquote>
+        <blockquote className="campaign-join__message">{t("campaigns.join.message", { message: invitation.message, name: invitation.invitedByName })}</blockquote>
       )}
       <h3 className="section-label">{t("campaigns.join.character")}</h3>
       <CharacterChoice gameId={campaign.gameId} campaignId={campaign.id} value={pick} onChange={setPick} />

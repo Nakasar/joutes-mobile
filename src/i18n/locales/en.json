@@ -3388,7 +3388,8 @@
       "full": "The table is full.",
       "byTag": "by tag",
       "add": "Add",
-      "noFriends": "No friends on Joutes yet: invite by name#1234 or by link."
+      "noFriends": "No friends on Joutes yet: invite by name#1234 or by link.",
+      "refused": "{{name}}: {{reason}}"
     },
     "create": {
       "title": "New campaign",
@@ -3416,7 +3417,9 @@
       "invited_one": "{{count}} invitation sent",
       "invited_other": "{{count}} invitations sent",
       "createAndInvite_one": "Create and invite {{count}} player",
-      "createAndInvite_other": "Create and invite {{count}} players"
+      "createAndInvite_other": "Create and invite {{count}} players",
+      "createdWithRefusals": "The campaign is created, but some invitations were refused:",
+      "openCampaign": "Open the campaign"
     },
     "characters": {
       "label": "Sheet to bring",
@@ -3426,7 +3429,8 @@
       "inCampaign": "In “{{name}}”",
       "new": "Create a character",
       "newFor": "Create a character for {{game}}",
-      "later": "Later"
+      "later": "Later",
+      "loadFailed": "Your characters could not be loaded."
     },
     "join": {
       "title": "Invitation",
@@ -3443,7 +3447,8 @@
       "notAttached": "You joined the campaign, but the sheet could not be placed at the table.",
       "expired": "This link is no longer valid",
       "expiredHelp": "It expired or was disabled. Ask the GM for a new one.",
-      "myCampaigns": "My campaigns"
+      "myCampaigns": "My campaigns",
+      "message": "“{{message}}” — {{name}}"
     },
     "page": {
       "back": "My campaigns",
@@ -3472,7 +3477,9 @@
       "sessionLabel": "Session title (optional)",
       "sessionDefault": "Session {{session}}",
       "xp": "Experience to grant (optional)",
-      "sessionClosed": "Session {{session}} ended ({{count}} sheets)."
+      "sessionClosed_one": "Session {{session}} closed ({{count}} sheet).",
+      "sessionClosed_other": "Session {{session}} closed ({{count}} sheets).",
+      "xpInvalid": "A whole number, 0 or more."
     },
     "players": {
       "atTable": "At the table ({{count}})",
@@ -3515,14 +3522,14 @@
       "delete": "Delete the campaign",
       "deleteButton": "Delete",
       "leave": "Leave the campaign",
-      "leaveHelp": "Your sheet is detached and becomes private again. The notes you shared with the table stay there, signed with your name.",
+      "leaveHelp": "Your sheet is detached and becomes private again. The notes you shared with the table stay there, signed with your name; your private notes follow your sheet into its notebook (without a sheet at the table, they are deleted).",
       "confirmRemove": "Remove {{name}} from the campaign?",
-      "confirmRemoveHelp": "Their sheet is detached and becomes private again. Their shared notes stay in the journal.",
+      "confirmRemoveHelp": "Their sheet is detached and becomes private again. Their shared notes stay in the journal; their private notes follow their sheet (without a sheet at the table, they are deleted).",
       "confirmGm": "Hand the GM role to {{name}}?",
       "confirmGmHelp": "You stay at the table as a player. Only the new GM can hand it back.",
       "confirmLeave": "Leave the campaign?",
       "confirmDelete": "Delete the campaign?",
-      "confirmDeleteHelp": "Sheets are detached and become private again. This cannot be undone.",
+      "confirmDeleteHelp": "Sheets are detached and become private again. Private notes follow their author's sheet; the rest of the journal is deleted. This cannot be undone.",
       "removed": "{{name}} was removed from the campaign.",
       "gmPassed": "{{name}} is now the GM.",
       "back": "Back",
@@ -3531,6 +3538,14 @@
       "linkInfo_one": "Valid until {{date}} · used once",
       "linkInfo_other": "Valid until {{date}} · used {{count}} times",
       "invitedByOn": "Invited by {{name}} on {{date}}"
+    },
+    "joinLink": {
+      "button": "I have an invitation link",
+      "title": "Join with a link",
+      "help": "Paste the invitation link the GM sent you.",
+      "label": "Invitation link",
+      "invalid": "This is not a campaign invitation link.",
+      "open": "See the invitation"
     }
   }
 }

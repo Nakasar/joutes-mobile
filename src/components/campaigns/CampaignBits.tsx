@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { getMyCharacters, type CharacterSummary } from "../../api/characters";
 import { listFriends } from "../../api/social";
 import type { PublicUser } from "../../api/types";
@@ -102,6 +103,14 @@ export function InvitePicker({ value, onChange, max }: { value: Invitee[]; onCha
   );
 }
 
+/**
+ * La ligne d'un refus d'invitation : le serveur renvoie la clé envoyée (l'identifiant
+ * d'un ami, ou le pseudo#1234 tapé) ; on montre le nom que le joueur a choisi.
+ */
+export function refusedLine(t: TFunction, invitees: Invitee[], refused: { identifier: string; reason: string }): string {
+  return t("campaigns.invite.refused", { name: invitees.find((item) => item.key === refused.identifier)?.label ?? refused.identifier, reason: refused.reason });
+}
+
 /** « new » : créer un personnage ensuite ; « later » : rien pour l'instant ; sinon l'id d'une fiche. */
 export type CharacterPick = string;
 
@@ -109,6 +118,7 @@ export type CharacterPick = string;
 export function CharacterChoice({ gameId, campaignId, value, onChange }: { gameId?: string; campaignId: string; value: CharacterPick; onChange: (pick: CharacterPick) => void }) {
   const { t } = useTranslation();
   const [characters, setCharacters] = useState<CharacterSummary[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -117,9 +127,13 @@ export function CharacterChoice({ gameId, campaignId, value, onChange }: { gameI
         if (cancelled) return;
         const kept = list.filter((character) => character.campaignId !== campaignId && (!gameId || !character.gameId || character.gameId === gameId));
         kept.sort((a, b) => Number(Boolean(a.campaignId)) - Number(Boolean(b.campaignId)));
-        setCharacters(kept.slice(0, 8));
+        setCharacters(kept);
       })
-      .catch(() => setCharacters([]));
+      .catch(() => {
+        if (cancelled) return;
+        setCharacters([]);
+        setFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -138,6 +152,7 @@ export function CharacterChoice({ gameId, campaignId, value, onChange }: { gameI
   return (
     <div role="radiogroup" aria-label={t("campaigns.characters.label")} className="campaign-choice">
       {characters === null && <p className="muted">{t("common.loading")}</p>}
+      {failed && <p className="form-error">{t("campaigns.characters.loadFailed")}</p>}
       {options.map((option) => (
         <button key={option.key} type="button" role="radio" aria-checked={value === option.key} className={`campaign-choice__item${value === option.key ? " campaign-choice__item--active" : ""}`} onClick={() => onChange(option.key)}>
           <span className="list-row__title">{option.label}</span>

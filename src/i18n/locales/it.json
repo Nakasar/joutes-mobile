@@ -3388,7 +3388,8 @@
       "full": "Il tavolo è al completo.",
       "byTag": "tramite nome",
       "add": "Aggiungi",
-      "noFriends": "Ancora nessun amico su Joutes: invita con nome#1234 o con un link."
+      "noFriends": "Ancora nessun amico su Joutes: invita con nome#1234 o con un link.",
+      "refused": "{{name}}: {{reason}}"
     },
     "create": {
       "title": "Nuova campagna",
@@ -3416,7 +3417,9 @@
       "invited_one": "{{count}} invito inviato",
       "invited_other": "{{count}} inviti inviati",
       "createAndInvite_one": "Crea e invita {{count}} giocatore",
-      "createAndInvite_other": "Crea e invita {{count}} giocatori"
+      "createAndInvite_other": "Crea e invita {{count}} giocatori",
+      "createdWithRefusals": "La campagna è creata, ma alcuni inviti sono stati rifiutati:",
+      "openCampaign": "Apri la campagna"
     },
     "characters": {
       "label": "Scheda da portare",
@@ -3426,7 +3429,8 @@
       "inCampaign": "In «{{name}}»",
       "new": "Crea un personaggio",
       "newFor": "Crea un personaggio per {{game}}",
-      "later": "Più tardi"
+      "later": "Più tardi",
+      "loadFailed": "Non è stato possibile caricare i tuoi personaggi."
     },
     "join": {
       "title": "Invito",
@@ -3443,7 +3447,8 @@
       "notAttached": "Ti sei unito alla campagna, ma la scheda non è stata posata al tavolo.",
       "expired": "Questo link non è più valido",
       "expiredHelp": "È scaduto o è stato disattivato. Chiedine uno nuovo al master.",
-      "myCampaigns": "Le mie campagne"
+      "myCampaigns": "Le mie campagne",
+      "message": "«{{message}}» — {{name}}"
     },
     "page": {
       "back": "Le mie campagne",
@@ -3472,7 +3477,9 @@
       "sessionLabel": "Titolo della sessione (facoltativo)",
       "sessionDefault": "Sessione {{session}}",
       "xp": "Esperienza da assegnare (facoltativo)",
-      "sessionClosed": "Sessione {{session}} chiusa ({{count}} schede)."
+      "sessionClosed_one": "Sessione {{session}} chiusa ({{count}} scheda).",
+      "sessionClosed_other": "Sessione {{session}} chiusa ({{count}} schede).",
+      "xpInvalid": "Un numero intero, 0 o più."
     },
     "players": {
       "atTable": "Al tavolo ({{count}})",
@@ -3515,14 +3522,14 @@
       "delete": "Elimina la campagna",
       "deleteButton": "Elimina",
       "leave": "Lascia la campagna",
-      "leaveHelp": "La tua scheda viene staccata e torna privata. Le note condivise col tavolo restano, firmate col tuo nome.",
+      "leaveHelp": "La tua scheda viene staccata e torna privata. Le note condivise col tavolo restano, firmate col tuo nome; le note private seguono la tua scheda nel suo taccuino (senza scheda al tavolo vengono cancellate).",
       "confirmRemove": "Rimuovere {{name}} dalla campagna?",
-      "confirmRemoveHelp": "La sua scheda viene staccata e torna privata. Le note condivise restano nel diario.",
+      "confirmRemoveHelp": "La sua scheda viene staccata e torna privata. Le note condivise restano nel diario; le note private seguono la sua scheda (senza scheda al tavolo vengono cancellate).",
       "confirmGm": "Passare il ruolo di master a {{name}}?",
       "confirmGmHelp": "Resti al tavolo come giocatore. Solo il nuovo master potrà restituirtelo.",
       "confirmLeave": "Lasciare la campagna?",
       "confirmDelete": "Eliminare la campagna?",
-      "confirmDeleteHelp": "Le schede vengono staccate e tornano private. È definitivo.",
+      "confirmDeleteHelp": "Le schede vengono staccate e tornano private. Le note private seguono la scheda del loro autore; il resto del diario viene cancellato. È definitivo.",
       "removed": "{{name}} è stato rimosso dalla campagna.",
       "gmPassed": "{{name}} ora è il master.",
       "back": "Indietro",
@@ -3531,6 +3538,14 @@
       "linkInfo_one": "Valido fino al {{date}} · usato {{count}} volta",
       "linkInfo_other": "Valido fino al {{date}} · usato {{count}} volte",
       "invitedByOn": "Invitato da {{name}} il {{date}}"
+    },
+    "joinLink": {
+      "button": "Ho un link d'invito",
+      "title": "Unisciti con un link",
+      "help": "Incolla il link d'invito che ti ha mandato il master.",
+      "label": "Link d'invito",
+      "invalid": "Non è un link d'invito a una campagna.",
+      "open": "Vedi l'invito"
     }
   }
 }

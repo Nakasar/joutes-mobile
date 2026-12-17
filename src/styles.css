@@ -15123,6 +15123,8 @@ a.settings-row:active,
   flex-direction: column;
   gap: 6px;
   margin-bottom: 8px;
+  max-height: 22rem;
+  overflow-y: auto;
 }
 
 .campaign-choice__item {

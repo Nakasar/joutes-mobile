@@ -15,7 +15,7 @@ import {
 } from "../../api/campaigns";
 import { currentLocale } from "../../i18n";
 import { CopyIcon } from "../icons";
-import { InvitePicker, MemberAvatar, type Invitee } from "./CampaignBits";
+import { InvitePicker, MemberAvatar, refusedLine, type Invitee } from "./CampaignBits";
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString(currentLocale(), { day: "numeric", month: "short", year: "numeric" });
 
@@ -70,10 +70,11 @@ export function PlayersView({ data, userId, onChange }: { data: Member; userId: 
     setNotice(null);
     try {
       const result = await inviteToCampaign(campaign.id, invitees.map((item) => item.key), message.trim() || undefined);
+      // Les noms choisis, lus avant de vider la liste : le serveur ne rend que la clé envoyée.
+      const refused = result.refused.map((item) => refusedLine(t, invitees, item)).join("\n");
       setInvitees([]);
       setMessage("");
       if (result.invited.length) setNotice(t("campaigns.players.invited", { count: result.invited.length }));
-      const refused = result.refused.map((item) => `${item.identifier} : ${item.reason}`).join("\n");
       if (refused) setError(refused);
       onChange();
     } catch (reason) {
@@ -131,11 +132,14 @@ export function PlayersView({ data, userId, onChange }: { data: Member; userId: 
               <div className="campaign-member__body">
                 <p className="list-row__title">{invitation.tag ?? invitation.name}</p>
                 <p className="list-row__sub">{t("campaigns.players.invitedByOn", { name: invitation.invitedByName, date: formatDate(invitation.createdAt) })}</p>
-                {role.canInvite && (
+                {/* Relancer demande le droit d'inviter ; annuler reste permis au MJ et à qui a envoyé l'invitation. */}
+                {(role.canInvite || role.isGm || invitation.invitedById === userId) && (
                   <div className="chip-set">
-                    <button type="button" className="chip" disabled={busy} onClick={() => act(() => remindInvitation(campaign.id, invitation.id), t("campaigns.players.reminded"))}>
-                      {t("campaigns.players.remind")}
-                    </button>
+                    {role.canInvite && (
+                      <button type="button" className="chip" disabled={busy} onClick={() => act(() => remindInvitation(campaign.id, invitation.id), t("campaigns.players.reminded"))}>
+                        {t("campaigns.players.remind")}
+                      </button>
+                    )}
                     {(role.isGm || invitation.invitedById === userId) && (
                       <button type="button" className="chip" disabled={busy} onClick={() => act(() => cancelInvitation(campaign.id, invitation.id))}>
                         {t("campaigns.players.cancel")}

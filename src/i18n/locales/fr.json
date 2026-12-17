@@ -3388,7 +3388,8 @@
       "full": "La table est complète.",
       "byTag": "par son pseudo",
       "add": "Ajouter",
-      "noFriends": "Pas encore d'amis sur Joutes : invitez par pseudo#1234 ou par lien."
+      "noFriends": "Pas encore d'amis sur Joutes : invitez par pseudo#1234 ou par lien.",
+      "refused": "{{name}} : {{reason}}"
     },
     "create": {
       "title": "Nouvelle campagne",
@@ -3416,7 +3417,9 @@
       "invited_one": "{{count}} invitation envoyée",
       "invited_other": "{{count}} invitations envoyées",
       "createAndInvite_one": "Créer et inviter {{count}} joueur",
-      "createAndInvite_other": "Créer et inviter {{count}} joueurs"
+      "createAndInvite_other": "Créer et inviter {{count}} joueurs",
+      "createdWithRefusals": "La campagne est créée, mais certaines invitations ont été refusées :",
+      "openCampaign": "Ouvrir la campagne"
     },
     "characters": {
       "label": "Fiche à amener",
@@ -3426,7 +3429,8 @@
       "inCampaign": "Dans « {{name}} »",
       "new": "Créer un personnage",
       "newFor": "Créer un personnage pour {{game}}",
-      "later": "Plus tard"
+      "later": "Plus tard",
+      "loadFailed": "Vos personnages n'ont pas pu être chargés."
     },
     "join": {
       "title": "Invitation",
@@ -3443,7 +3447,8 @@
       "notAttached": "Vous avez rejoint la campagne, mais la fiche n'a pas pu y être posée.",
       "expired": "Ce lien n'est plus valable",
       "expiredHelp": "Il a expiré ou a été désactivé. Demandez-en un nouveau au MJ.",
-      "myCampaigns": "Mes campagnes"
+      "myCampaigns": "Mes campagnes",
+      "message": "« {{message}} » — {{name}}"
     },
     "page": {
       "back": "Mes campagnes",
@@ -3472,7 +3477,9 @@
       "sessionLabel": "Titre de la séance (facultatif)",
       "sessionDefault": "Séance {{session}}",
       "xp": "Expérience à donner (facultatif)",
-      "sessionClosed": "Séance {{session}} close ({{count}} fiches)."
+      "sessionClosed_one": "Séance {{session}} close ({{count}} fiche).",
+      "sessionClosed_other": "Séance {{session}} close ({{count}} fiches).",
+      "xpInvalid": "Un nombre entier, 0 ou plus."
     },
     "players": {
       "atTable": "À la table ({{count}})",
@@ -3515,14 +3522,14 @@
       "delete": "Supprimer la campagne",
       "deleteButton": "Supprimer",
       "leave": "Quitter la campagne",
-      "leaveHelp": "Votre fiche est détachée et redevient privée. Vos notes partagées à la table y restent, signées de votre nom.",
+      "leaveHelp": "Votre fiche est détachée et redevient privée. Vos notes partagées à la table y restent, signées de votre nom ; vos notes privées suivent votre fiche dans son carnet (sans fiche à la table, elles sont effacées).",
       "confirmRemove": "Retirer {{name}} de la campagne ?",
-      "confirmRemoveHelp": "Sa fiche est détachée et redevient privée. Ses notes partagées restent dans le journal.",
+      "confirmRemoveHelp": "Sa fiche est détachée et redevient privée. Ses notes partagées restent dans le journal ; ses notes privées suivent sa fiche (sans fiche à la table, elles sont effacées).",
       "confirmGm": "Passer le rôle de MJ à {{name}} ?",
       "confirmGmHelp": "Vous restez à la table comme joueur. Seul le nouveau MJ pourra vous le rendre.",
       "confirmLeave": "Quitter la campagne ?",
       "confirmDelete": "Supprimer la campagne ?",
-      "confirmDeleteHelp": "Les fiches sont détachées et redeviennent privées. C'est définitif.",
+      "confirmDeleteHelp": "Les fiches sont détachées et redeviennent privées. Les notes privées suivent la fiche de leur auteur ; le reste du journal est effacé. C'est définitif.",
       "removed": "{{name}} a été retiré de la campagne.",
       "gmPassed": "{{name}} est maintenant MJ.",
       "back": "Retour",
@@ -3531,6 +3538,14 @@
       "linkInfo_one": "Valable jusqu'au {{date}} · utilisé {{count}} fois",
       "linkInfo_other": "Valable jusqu'au {{date}} · utilisé {{count}} fois",
       "invitedByOn": "Invité par {{name}} le {{date}}"
+    },
+    "joinLink": {
+      "button": "J'ai un lien d'invitation",
+      "title": "Rejoindre par un lien",
+      "help": "Collez le lien d'invitation que le MJ vous a envoyé.",
+      "label": "Lien d'invitation",
+      "invalid": "Ce n'est pas un lien d'invitation à une campagne.",
+      "open": "Voir l'invitation"
     }
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { closeCampaignSession, getCampaignPage, placeCharacter, previewInviteLink, type CampaignPage, type TableCharacter } from "../api/campaigns";
@@ -74,6 +74,7 @@ function PlaceSheet({ data, onClose, onDone }: { data: Member; onClose: () => vo
       return;
     }
     setBusy(true);
+    setError(null);
     try {
       await placeCharacter(pick, campaign.id);
       onDone();
@@ -108,10 +109,16 @@ function CloseSessionSheet({ data, onClose, onDone }: { data: Member; onClose: (
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Le serveur veut un entier positif ou nul : on le vérifie avant d'envoyer.
+  const xpValue = xp.trim() ? Number(xp) : 0;
+  const xpValid = Number.isInteger(xpValue) && xpValue >= 0 && xpValue <= 1_000_000;
+
   async function submit() {
+    if (!xpValid) return;
     setBusy(true);
+    setError(null);
     try {
-      const result = await closeCampaignSession(data.campaign.id, { ...(xp ? { xp: Number(xp) } : {}), ...(label.trim() ? { label: label.trim() } : {}) });
+      const result = await closeCampaignSession(data.campaign.id, { ...(xpValue ? { xp: xpValue } : {}), ...(label.trim() ? { label: label.trim() } : {}) });
       onDone(t("campaigns.page.sessionClosed", { session: result.session, count: result.characters }));
     } catch (reason) {
       setError((reason as Error).message);
@@ -132,10 +139,11 @@ function CloseSessionSheet({ data, onClose, onDone }: { data: Member; onClose: (
           </label>
           <label className="field">
             <span className="field__label">{t("campaigns.page.xp")}</span>
-            <input type="number" min={0} inputMode="numeric" value={xp} onChange={(event) => setXp(event.currentTarget.value)} />
+            <input type="number" min={0} step={1} inputMode="numeric" value={xp} aria-invalid={!xpValid} onChange={(event) => setXp(event.currentTarget.value)} />
           </label>
+          {!xpValid && <p className="form-error">{t("campaigns.page.xpInvalid")}</p>}
           {error && <p className="form-error">{error}</p>}
-          <button type="button" className="btn btn--grad btn--block" disabled={busy} onClick={submit}>
+          <button type="button" className="btn btn--grad btn--block" disabled={busy || !xpValid} onClick={submit}>
             {t("campaigns.page.confirmClose")}
           </button>
         </div>
@@ -247,12 +255,22 @@ function Gate() {
 
 /** Une campagne entre amis : la tablée, le journal commun, les joueurs ; ou l'invitation qui y mène. */
 export function CampaignScreen() {
-  const { t } = useTranslation();
   const { campaignId = "" } = useParams();
+  // Une autre campagne (ouverte par une notification) repart de zéro : rien de la précédente ne reste affiché.
+  return <CampaignBody key={campaignId} campaignId={campaignId} />;
+}
+
+function CampaignBody({ campaignId }: { campaignId: string }) {
+  const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   // Le message laissé par l'entrée (lien, invitation) : la fiche n'a pas pu être posée.
   const [joinNotice, setJoinNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
+  // Lu une fois : on l'ôte de l'historique pour qu'il ne revienne pas au retour sur la campagne.
+  useEffect(() => {
+    if ((location.state as { notice?: string } | null)?.notice) navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [location.pathname, location.search, location.state, navigate]);
   const { data, loading, error, reload } = useApi(() => (isAuthenticated ? getCampaignPage(campaignId) : Promise.resolve(null)), [campaignId, isAuthenticated]);
   const title = data?.kind === "member" ? data.campaign.name : data?.kind === "invited" ? data.invitation.campaign.name : t("campaigns.title");
   return (

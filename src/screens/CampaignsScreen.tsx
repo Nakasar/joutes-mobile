@@ -3,12 +3,13 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { createCampaign, getMyCampaigns, type Campaign } from "../api/campaigns";
 import { BackHeader } from "../components/BackHeader";
-import { InvitePicker, MemberAvatar, type Invitee } from "../components/campaigns/CampaignBits";
+import { InvitePicker, MemberAvatar, refusedLine, type Invitee } from "../components/campaigns/CampaignBits";
 import { ChevronIcon, LockIcon, PlusIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../store/auth";
 import { config } from "../config";
+import { inviteTokenFrom } from "../lib/campaign-link";
 
 /** Une campagne entre amis se crée ici : un nom, les invités, un lien au besoin. Le jeu se choisit sur le site. */
 function CreateCampaignSheet({ onClose, gameId }: { onClose: () => void; gameId?: string }) {
@@ -20,8 +21,19 @@ function CreateCampaignSheet({ onClose, gameId }: { onClose: () => void; gameId?
   const [link, setLink] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Créée, mais des invitations ont été refusées : on le dit avant d'ouvrir la campagne.
+  const [created, setCreated] = useState<{ id: string; refused: string[] } | null>(null);
+
+  function open(id: string) {
+    onClose();
+    navigate(`/campaigns/${id}${invitees.length || link ? "?tab=players" : ""}`);
+  }
 
   async function submit() {
+    if (created) {
+      open(created.id);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -32,8 +44,12 @@ function CreateCampaignSheet({ onClose, gameId }: { onClose: () => void; gameId?
         ...(message.trim() ? { message: message.trim() } : {}),
         link,
       });
-      onClose();
-      navigate(`/campaigns/${result.campaign.id}${invitees.length || link ? "?tab=players" : ""}`);
+      if (result.refused?.length) {
+        setCreated({ id: result.campaign.id, refused: result.refused.map((item) => refusedLine(t, invitees, item)) });
+        setSaving(false);
+        return;
+      }
+      open(result.campaign.id);
     } catch (reason) {
       setError((reason as Error).message);
       setSaving(false);
@@ -64,8 +80,53 @@ function CreateCampaignSheet({ onClose, gameId }: { onClose: () => void; gameId?
             <span>{t("campaigns.create.link")}</span>
           </label>
           {error && <p className="form-error">{error}</p>}
+          {created && (
+            <div className="form-error" role="alert">
+              <p>{t("campaigns.create.createdWithRefusals")}</p>
+              {created.refused.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          )}
           <button type="button" className="btn btn--grad btn--block" style={{ marginTop: 10 }} disabled={saving || !name.trim()} onClick={submit}>
-            {saving ? t("common.saving") : invitees.length ? t("campaigns.create.createAndInvite", { count: invitees.length }) : t("campaigns.create.create")}
+            {created ? t("campaigns.create.openCampaign") : saving ? t("common.saving") : invitees.length ? t("campaigns.create.createAndInvite", { count: invitees.length }) : t("campaigns.create.create")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Rejoindre par un lien reçu ailleurs (message, Discord…) : on le colle ici. */
+function JoinLinkSheet({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const token = inviteTokenFrom(text);
+
+  return (
+    <div className="sheet-overlay" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+        <div className="sheet__handle" />
+        <div className="sheet__body form-sheet">
+          <h2 className="form-sheet__title">{t("campaigns.joinLink.title")}</h2>
+          <p className="muted">{t("campaigns.joinLink.help")}</p>
+          <label className="field">
+            <span className="field__label">{t("campaigns.joinLink.label")}</span>
+            <input value={text} autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder={`${config.webUrl}/campaigns/join/…`} onChange={(event) => setText(event.currentTarget.value)} />
+          </label>
+          {text.trim() && !token && <p className="form-error">{t("campaigns.joinLink.invalid")}</p>}
+          <button
+            type="button"
+            className="btn btn--grad btn--block"
+            style={{ marginTop: 10 }}
+            disabled={!token}
+            onClick={() => {
+              onClose();
+              navigate(`/campaigns/join/${token}`);
+            }}
+          >
+            {t("campaigns.joinLink.open")}
           </button>
         </div>
       </div>
@@ -106,6 +167,7 @@ function CampaignsContent({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const [creating, setCreating] = useState(params.get("new") === "1");
+  const [joining, setJoining] = useState(false);
   const { data, loading, error, reload } = useApi(() => getMyCampaigns(), []);
   const friends = (data?.campaigns ?? []).filter((campaign) => !campaign.playGroupId);
   const groups = (data?.campaigns ?? []).filter((campaign) => campaign.playGroupId);
@@ -146,7 +208,11 @@ function CampaignsContent({ userId }: { userId: string }) {
         <PlusIcon size={18} />
         {t("campaigns.newFriends")}
       </button>
+      <button type="button" className="btn btn--outline btn--block" style={{ marginTop: 8 }} onClick={() => setJoining(true)}>
+        {t("campaigns.joinLink.button")}
+      </button>
       {creating && <CreateCampaignSheet onClose={() => setCreating(false)} gameId={params.get("game") ?? undefined} />}
+      {joining && <JoinLinkSheet onClose={() => setJoining(false)} />}
     </>
   );
 }
