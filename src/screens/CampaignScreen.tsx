@@ -251,14 +251,32 @@ function MemberView({ data, userId, reload }: { data: Member; userId: string; re
   );
 }
 
-/** Une campagne de groupe : sa prochaine séance se lit et se fixe ici ; le reste se tient sur le site. */
+/** Une campagne de groupe : sa prochaine séance se lit, se fixe et se clôt ici ; le reste se tient sur le site. */
 function GroupNextSession({ data, reload }: { data: Member; reload: () => void }) {
   const [planning, setPlanning] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   return (
     <>
       {notice && <p className="muted campaign-notice">{notice}</p>}
-      <NextSessionBlock campaign={data.campaign} canManage={data.role.canManage} isGm={data.role.isGm} onPlan={() => setPlanning(true)} />
+      <NextSessionBlock
+        campaign={data.campaign}
+        canManage={data.role.canManage}
+        isGm={data.role.isGm}
+        onPlan={() => setPlanning(true)}
+        onCloseSession={() => setClosing(true)}
+      />
+      {closing && (
+        <CloseSessionSheet
+          data={data}
+          onClose={() => setClosing(false)}
+          onDone={(text) => {
+            setClosing(false);
+            setNotice(text);
+            reload();
+          }}
+        />
+      )}
       {planning && (
         <PlanSessionSheet
           campaign={data.campaign}
