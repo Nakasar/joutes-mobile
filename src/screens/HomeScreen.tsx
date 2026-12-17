@@ -6,6 +6,8 @@ import type { FeedEntry, HomeLive } from "../api/types";
 import { CachedImage } from "../components/CachedImage";
 import { DeckRow } from "../components/DeckRow";
 import { EventCard } from "../components/EventCard";
+import { CampaignSessionCard } from "../components/campaigns/CampaignSessionCard";
+import { mergeAgenda } from "../lib/campaign-session";
 import { FeedCard, feedGenre, type FeedGenre } from "../components/FeedCard";
 import { LairCard } from "../components/LairCard";
 import { LocationSheet } from "../components/LocationSheet";
@@ -157,7 +159,7 @@ export function HomeScreen() {
             <p className="screen-subtitle">
               {isAuthenticated
                 ? [
-                    t("home.summary.events", { count: data.agenda.length }),
+                    t("home.summary.events", { count: data.agenda.length + (data.campaignSessions?.length ?? 0) }),
                     data.lives.length > 0 ? t("home.summary.lives", { count: data.lives.length }) : null,
                   ]
                     .filter(Boolean)
@@ -260,12 +262,17 @@ export function HomeScreen() {
               title={t("home.agenda.title")}
               aside={t("home.agenda.window", { days: 7 })}
             />
-            {data.agenda.length === 0 ? (
+            {data.agenda.length + (data.campaignSessions?.length ?? 0) === 0 ? (
               <p className="status muted">{t("home.agenda.empty")}</p>
             ) : (
-              data.agenda.map((event) => (
-                <EventCard key={event.id} event={event} myUserId={user?.id} onChanged={feed.reload} />
-              ))
+              // Les séances de mes campagnes se rangent avec les événements, par date.
+              mergeAgenda(data.agenda, data.campaignSessions ?? []).map((item) =>
+                item.kind === "session" ? (
+                  <CampaignSessionCard key={`session-${item.session.campaignId}`} session={item.session} />
+                ) : (
+                  <EventCard key={item.event.id} event={item.event} myUserId={user?.id} onChanged={feed.reload} />
+                ),
+              )
             )}
             <Link to="/events" className="home-section__more">
               <CalendarIcon size={14} />

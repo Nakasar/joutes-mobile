@@ -15195,3 +15195,115 @@ a.settings-row:active,
 .campaign-head .chip-set {
   justify-content: flex-start;
 }
+
+/* ---- Prochaine séance d'une campagne ---- */
+
+/* Une séance dans l'agenda : la carte d'un événement, teintée de la couleur de la maison. */
+.event-card--session {
+  border-left: 3px solid var(--primary);
+  padding-left: 11px;
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+
+.chip--session {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--primary);
+  gap: 4px;
+}
+
+.next-session {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+
+.next-session p {
+  margin: 0;
+}
+
+.next-session__title {
+  font-family: var(--font-heraldic);
+  color: var(--gold-text);
+  font-size: 13px;
+}
+
+.next-session__when {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.next-session__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 46px;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+
+.next-session__date b {
+  font-size: 26px;
+}
+
+.next-session__date span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.next-session__range {
+  display: block;
+}
+
+.next-session__range::first-letter {
+  text-transform: uppercase;
+}
+
+.next-session__meta {
+  display: block;
+  font-size: 12.5px;
+}
+
+.next-session--over {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+}
+
+.next-session--empty {
+  flex-direction: row;
+  align-items: center;
+  border-style: dashed;
+  border-color: var(--border);
+  background: transparent;
+}
+
+.next-session--empty p {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.next-session__times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.next-session__clear {
+  margin-top: 8px;
+  color: var(--danger);
+}
+
+.campaign-row__next {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--primary);
+}

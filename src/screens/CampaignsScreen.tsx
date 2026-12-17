@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { createCampaign, getMyCampaigns, type Campaign } from "../api/campaigns";
 import { BackHeader } from "../components/BackHeader";
 import { InvitePicker, MemberAvatar, refusedLine, type Invitee } from "../components/campaigns/CampaignBits";
-import { ChevronIcon, LockIcon, PlusIcon } from "../components/icons";
+import { CalendarIcon, ChevronIcon, LockIcon, PlusIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../store/auth";
 import { config } from "../config";
 import { inviteTokenFrom } from "../lib/campaign-link";
+import { SESSION_ZONE } from "../lib/campaign-session";
+import { currentLocale } from "../i18n";
 
 /** Une campagne entre amis se crée ici : un nom, les invités, un lien au besoin. Le jeu se choisit sur le site. */
 function CreateCampaignSheet({ onClose, gameId }: { onClose: () => void; gameId?: string }) {
@@ -134,9 +136,26 @@ function JoinLinkSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** La prochaine séance, si elle n'est pas encore finie. */
+function upcoming(campaign: Campaign): Campaign["nextSession"] {
+  const next = campaign.nextSession;
+  return next && campaign.status === "active" && Date.parse(next.endsAt) > Date.now() ? next : undefined;
+}
+
+/** Les campagnes qui ont une séance prévue d'abord, la plus proche en tête. */
+function bySession(a: Campaign, b: Campaign): number {
+  const at = (campaign: Campaign) => {
+    const next = upcoming(campaign);
+    return next ? Date.parse(next.startsAt) : Number.POSITIVE_INFINITY;
+  };
+  const diff = at(a) - at(b);
+  return Number.isNaN(diff) ? 0 : diff;
+}
+
 function CampaignRow({ campaign, userId }: { campaign: Campaign; userId: string }) {
   const { t } = useTranslation();
   const isGm = campaign.gmUserId === userId;
+  const next = upcoming(campaign);
   const context = [campaign.gameName, campaign.playGroupName, !isGm && campaign.gmName ? t("campaigns.gmName", { name: campaign.gmName }) : null, t("campaigns.sessions", { count: campaign.sessionCount })].filter(Boolean).join(" · ");
   const body = (
     <>
@@ -145,6 +164,17 @@ function CampaignRow({ campaign, userId }: { campaign: Campaign; userId: string 
           {campaign.name} <span className={`chip${isGm ? " chip--accent" : ""}`}>{campaign.status === "ended" ? t("campaigns.ended") : isGm ? t("campaigns.gm") : t("campaigns.player")}</span>
         </p>
         <p className="list-row__sub">{context}</p>
+        {next && (
+          <p className="list-row__sub campaign-row__next">
+            <CalendarIcon size={13} />
+            {[
+              new Date(next.startsAt).toLocaleString(currentLocale(), { timeZone: SESSION_ZONE, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
+              next.place,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
       </div>
       <span className="chevron">
         <ChevronIcon size={18} />
@@ -169,8 +199,8 @@ function CampaignsContent({ userId }: { userId: string }) {
   const [creating, setCreating] = useState(params.get("new") === "1");
   const [joining, setJoining] = useState(false);
   const { data, loading, error, reload } = useApi(() => getMyCampaigns(), []);
-  const friends = (data?.campaigns ?? []).filter((campaign) => !campaign.playGroupId);
-  const groups = (data?.campaigns ?? []).filter((campaign) => campaign.playGroupId);
+  const friends = (data?.campaigns ?? []).filter((campaign) => !campaign.playGroupId).sort(bySession);
+  const groups = (data?.campaigns ?? []).filter((campaign) => campaign.playGroupId).sort(bySession);
 
   return (
     <>

@@ -31,6 +31,36 @@ export interface Campaign {
   sessionCount: number;
   members?: CampaignMember[];
   invitesByPlayers?: boolean;
+  /** La prochaine séance, si le MJ l'a fixée ; « Clore la séance » l'efface. */
+  nextSession?: CampaignNextSession;
+}
+
+/** La date de la prochaine séance (instants ISO, en UTC). */
+export interface CampaignNextSession {
+  startsAt: string;
+  endsAt: string;
+  place?: string;
+}
+
+/**
+ * Une séance de campagne dans l'agenda (accueil, événements) : seulement
+ * celles où je joue ou que je mène. `GET /feed` les sert dans `campaignSessions`.
+ */
+export interface CampaignSessionItem extends CampaignNextSession {
+  campaignId: string;
+  campaignName: string;
+  /** Le numéro de cette séance : celles déjà closes, plus un. */
+  session: number;
+  isGm: boolean;
+  friends: boolean;
+  playGroupId?: string;
+  playGroupName?: string;
+  gameId?: string;
+  gameName?: string;
+  gameSlug?: string;
+  gameIcon?: string;
+  /** La page de la campagne sur le site. */
+  href: string;
 }
 
 export interface CampaignRole {
@@ -161,6 +191,15 @@ export function disableInviteLink(campaignId: string): Promise<unknown> {
 
 export function closeCampaignSession(campaignId: string, input: { xp?: number; label?: string }): Promise<{ session: number; characters: number }> {
   return api.post(endpoints.campaigns.closeSession(campaignId), input);
+}
+
+/** Fixe ou déplace la prochaine séance (MJ, ou administrateur du groupe). */
+export function setNextSession(campaignId: string, input: { startsAt: string; endsAt: string; place?: string; notify?: boolean }): Promise<Campaign> {
+  return api.put(endpoints.campaigns.nextSession(campaignId), input);
+}
+
+export function clearNextSession(campaignId: string): Promise<Campaign> {
+  return api.delete(endpoints.campaigns.nextSession(campaignId));
 }
 
 /** Pose une de mes fiches à la table de la campagne. */

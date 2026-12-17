@@ -6,6 +6,7 @@ import { BackHeader } from "../components/BackHeader";
 import { CharacterChoice, MemberAvatar, type CharacterPick } from "../components/campaigns/CampaignBits";
 import { JoinCard } from "../components/campaigns/JoinCard";
 import { PlayersView } from "../components/campaigns/PlayersView";
+import { NextSessionBlock, PlanSessionSheet } from "../components/campaigns/NextSession";
 import { JournalProvider, JournalView } from "../components/characters/Journal";
 import { sheetColor } from "../components/characters/SheetFieldView";
 import { LockIcon } from "../components/icons";
@@ -157,7 +158,7 @@ function MemberView({ data, userId, reload }: { data: Member; userId: string; re
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab");
   const pane: Pane = tab === "journal" || tab === "players" ? tab : "table";
-  const [sheet, setSheet] = useState<"place" | "close" | null>(null);
+  const [sheet, setSheet] = useState<"place" | "close" | "plan" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { campaign, role, table } = data;
   const members = campaign.members ?? [];
@@ -190,6 +191,7 @@ function MemberView({ data, userId, reload }: { data: Member; userId: string; re
         )}
       </section>
       {notice && <p className="muted campaign-notice">{notice}</p>}
+      <NextSessionBlock campaign={campaign} canManage={role.canManage} isGm={role.isGm} onPlan={() => setSheet("plan")} onCloseSession={() => setSheet("close")} />
       <div className="segmented" style={{ marginBottom: 12 }}>
         {(["table", "journal", "players"] as const).map((key) => (
           <button key={key} type="button" className={`segmented__item${pane === key ? " segmented__item--active" : ""}`} onClick={() => setParams(key === "table" ? {} : { tab: key }, { replace: true })}>
@@ -223,12 +225,64 @@ function MemberView({ data, userId, reload }: { data: Member; userId: string; re
           }}
         />
       )}
+      {sheet === "plan" && (
+        <PlanSessionSheet
+          campaign={campaign}
+          onClose={() => setSheet(null)}
+          onDone={(text) => {
+            setSheet(null);
+            setNotice(text);
+            reload();
+          }}
+        />
+      )}
       {sheet === "close" && (
         <CloseSessionSheet
           data={data}
           onClose={() => setSheet(null)}
           onDone={(text) => {
             setSheet(null);
+            setNotice(text);
+            reload();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** Une campagne de groupe : sa prochaine séance se lit, se fixe et se clôt ici ; le reste se tient sur le site. */
+function GroupNextSession({ data, reload }: { data: Member; reload: () => void }) {
+  const [planning, setPlanning] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  return (
+    <>
+      {notice && <p className="muted campaign-notice">{notice}</p>}
+      <NextSessionBlock
+        campaign={data.campaign}
+        canManage={data.role.canManage}
+        isGm={data.role.isGm}
+        onPlan={() => setPlanning(true)}
+        onCloseSession={() => setClosing(true)}
+      />
+      {closing && (
+        <CloseSessionSheet
+          data={data}
+          onClose={() => setClosing(false)}
+          onDone={(text) => {
+            setClosing(false);
+            setNotice(text);
+            reload();
+          }}
+        />
+      )}
+      {planning && (
+        <PlanSessionSheet
+          campaign={data.campaign}
+          onClose={() => setPlanning(false)}
+          onDone={(text) => {
+            setPlanning(false);
             setNotice(text);
             reload();
           }}
@@ -292,6 +346,7 @@ function CampaignBody({ campaignId }: { campaignId: string }) {
               }}
             />
           )}
+          {data?.kind === "member" && !data.campaign.friends && <GroupNextSession data={data} reload={reload} />}
           {data?.kind === "member" && !data.campaign.friends && (
             // Une campagne de groupe se tient dans son groupe, sur le site.
             <section className="card">
