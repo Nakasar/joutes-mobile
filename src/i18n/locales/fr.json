@@ -3211,7 +3211,7 @@
       "closedJobsH_other": "{{count}} métiers réservés aux hommes",
       "closedJobsF_one": "{{count}} métier réservé aux femmes",
       "closedJobsF_other": "{{count}} métiers réservés aux femmes",
-      "bonusIntro": "Chaque caractéristique donne autant de points que sa valeur, à placer dans ses compétences, sans dépasser 5.",
+      "bonusIntro": "Chaque caractéristique donne autant de points que sa compétence de base (Mémoriser, Perception, Charme, Effort, Endurance, Initiative), à placer dans ses compétences, sans dépasser 5.",
       "left_zero": "Tout est placé.",
       "left_one": "{{count}} point reste à placer.",
       "left_other": "{{count}} points restent à placer.",

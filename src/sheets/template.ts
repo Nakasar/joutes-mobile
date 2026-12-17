@@ -90,6 +90,8 @@ const columnSchema = z
     multiline: z.boolean().optional(),
     /** Clé d'une liste de compétences : la saisie propose les compétences de la fiche. */
     suggest: keySchema.optional(),
+    /** Colonne gardée mais pas montrée (ce qu'il faut pour annuler une dépense d'expérience). */
+    hidden: z.boolean().optional(),
     /**
      * Colonne calculée : la compétence nommée dans la colonne `column` de la
      * ligne (une colonne à `suggest`) donne sa valeur, sa moitié ou son cinquième.
@@ -367,6 +369,31 @@ export const restSchema = z
   .strict();
 export type SheetRest = z.infer<typeof restSchema>;
 
+/**
+ * Le mode « expérience » (Te Deum) : l'expérience se range par caractéristique
+ * et se dépense pour monter caractéristiques, compétences et Grâces ; chaque
+ * dépense va au journal et peut s'annuler.
+ */
+const experienceSchema = z
+  .object({
+    /** Pour chaque caractéristique, le nombre qui tient son expérience. */
+    pools: z.record(keySchema, keySchema),
+    /** Les paliers des caractéristiques : score minimal de chaque niveau et coût pour l'atteindre depuis le précédent. */
+    steps: z.array(z.object({ min: z.number().int(), cost: z.number().int().min(0) }).strict()).min(1).max(12),
+    /** `level` : le + passe au niveau suivant ; `point` : un point, au prix du niveau suivant. */
+    statMode: z.enum(["level", "point"]).optional(),
+    /** La liste de compétences : monter d'un rang coûte le rang à atteindre (une compétence nouvelle : 1). */
+    skills: keySchema.optional(),
+    /** Les Grâces : le nombre déjà acquis, et le coût de la suivante (ce coût × ce nombre), pris dans toutes les réserves. */
+    graces: z.object({ count: keySchema, cost: z.number().int().min(1) }).strict().optional(),
+    /** Le journal des dépenses (un tableau). */
+    log: keySchema,
+  })
+  .strict();
+export type ExperienceRules = z.infer<typeof experienceSchema>;
+/** Les colonnes du journal d'expérience : les quatre premières se lisent, les autres servent à annuler. */
+export const EXPERIENCE_LOG_COLUMNS = ["quand", "quoi", "cout", "reserve", "cible", "de", "a", "vide", "lot", "pool"] as const;
+
 export const templateBodySchema = z
   .object({
     tabs: z.array(tabSchema).min(1).max(12),
@@ -376,6 +403,7 @@ export const templateBodySchema = z
     portraitField: keySchema.optional(),
     /** Le champ où le MJ verse l'expérience en fin de séance. */
     xpField: keySchema.optional(),
+    experience: experienceSchema.optional(),
     rests: z.array(restSchema).max(4).optional(),
     /** L'habillage (les modèles officiels portent celui de leur jeu). */
     theme: z.enum(SHEET_THEMES).optional(),
@@ -557,6 +585,26 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
     if (!field) issues.push({ path, message: `Champ « ${key} » introuvable` });
     else if (!types.includes(field.type)) issues.push({ path, message: `« ${key} » doit être de type ${types.join(" ou ")}` });
     else if (field.private && path !== "xpField") issues.push({ path, message: `« ${key} » est réservé au joueur : il ne peut pas servir dans les listes` });
+  }
+  if (body.experience) {
+    const rules = body.experience;
+    const need = (key: string, types: FieldType[], what: string) => {
+      const field = byKey.get(key);
+      if (!field) issues.push({ path: "experience", message: `${what} : champ « ${key} » introuvable` });
+      else if (!types.includes(field.type)) issues.push({ path: "experience", message: `${what} : « ${key} » doit être de type ${types.join(" ou ")}` });
+    };
+    for (const [stat, pool] of Object.entries(rules.pools)) {
+      need(stat, ["stat"], "Caractéristique");
+      need(pool, ["number"], "Réserve d'expérience");
+    }
+    if (rules.skills) need(rules.skills, ["skills"], "Compétences");
+    if (rules.graces) need(rules.graces.count, ["number"], "Grâces");
+    need(rules.log, ["table"], "Journal");
+    const log = byKey.get(rules.log);
+    if (log?.type === "table") {
+      const missing = EXPERIENCE_LOG_COLUMNS.filter((key) => !log.columns.some((column) => column.key === key));
+      if (missing.length) issues.push({ path: "experience", message: `Journal : colonnes manquantes (${missing.join(", ")})` });
+    }
   }
   for (const key of body.subtitleFields ?? []) {
     const field = byKey.get(key);

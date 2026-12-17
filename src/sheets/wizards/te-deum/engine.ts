@@ -275,9 +275,10 @@ export function evaluateDraft(draft: TeDeumDraft, data: TeDeumData = TE_DEUM_DAT
     journal.push({ stage: "L'âge viril", answer: draft.job!, skills: gained });
   }
 
-  // Points bonus : autant que la caractéristique, dans ses compétences, sans dépasser 5.
+  // Points bonus : autant que la compétence de base de la caractéristique (Mémoriser, Perception…),
+  // c'est-à-dire son niveau de 1 à 6 (livre p. 46), dans ses compétences, sans dépasser 5.
   const beforeBonus = { ...skills };
-  const bonusPools: Record<string, { points: number; used: number }> = Object.fromEntries(data.stats.map((stat) => [stat, { points: job && jobPicksOk ? stats[stat] : 0, used: 0 }]));
+  const bonusPools: Record<string, { points: number; used: number }> = Object.fromEntries(data.stats.map((stat) => [stat, { points: job && jobPicksOk ? scoreStep(stats[stat]) + 1 : 0, used: 0 }]));
   if (job && jobPicksOk) {
     for (const [name, wanted] of Object.entries(draft.bonus)) {
       const stat = skillStat(name, draft, data);
