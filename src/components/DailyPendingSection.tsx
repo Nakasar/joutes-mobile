@@ -24,6 +24,8 @@ export function DailyPendingSection({ items }: { items: DailyPendingItem[] }) {
       {items.map(({ game, questions, streak }) => {
         const free = questions.find((question) => !question.expert);
         const bonus = questions.some((question) => question.expert);
+        // La série ne se joue que sur la question gratuite : répondue, elle est sauve.
+        const run = free ? streak : 0;
         return (
           <Link key={game.id} to={`/games/${game.slug ?? game.id}/daily-quiz`} className="registry-row daily-pending">
             {game.icon ? (
@@ -36,12 +38,12 @@ export function DailyPendingSection({ items }: { items: DailyPendingItem[] }) {
             <span className="registry-row__body">
               <span className="daily-pending__game">{game.name}</span>
               <span className="daily-pending__title">{free ? free.title : t("home.dailyQuiz.bonusOnly")}</span>
-              {(streak > 0 || (bonus && free)) && (
+              {(run > 0 || (bonus && free)) && (
                 <span className="daily-pending__meta">
-                  {streak > 0 && (
+                  {run > 0 && (
                     <span className="daily-streak__main">
                       <FlameIcon size={13} />
-                      {t("dailyQuiz.streak", { count: streak })}
+                      {t("dailyQuiz.streak", { count: run })}
                     </span>
                   )}
                   {bonus && free && <span className="daily-pending__bonus">{t("home.dailyQuiz.bonus")}</span>}
