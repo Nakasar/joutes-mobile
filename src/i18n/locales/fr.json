@@ -3668,7 +3668,7 @@
     "kept": {
       "title": "Ce qui reste, sans votre nom",
       "tournaments": "Vos résultats de ligues et de tournois commencés ou terminés, sous le nom « Compte supprimé », pour ne pas fausser les classements des autres.",
-      "comments": "Vos commentaires sous les decks et vos contributions au catalogue et aux règles.",
+      "comments": "Vos commentaires sous les decks et vos contributions au catalogue et aux règles. Les notifications déjà reçues par d'autres peuvent encore citer votre pseudo.",
       "groups": "Vos groupes et campagnes, confiés à un autre membre. S'il n'y a plus personne, ils sont supprimés.",
       "lairs": "Les lieux publics que vous gériez, sans votre nom."
     },
@@ -3676,9 +3676,14 @@
       "title": "Avant de continuer",
       "patreon": "Un abonnement pris sur Patreon continue d'être prélevé : résiliez-le sur Patreon.",
       "export": "Exportez ce que vous voulez garder, comme vos listes de decks.",
+      "tournaments": "Vos tournois en cours : s'ils n'ont pas d'autre organisateur, un arbitre prend votre place. Sans arbitre, et pour vos ligues, nommez d'abord quelqu'un.",
       "final": "Aucune copie n'est conservée pour vous : nous ne pourrons pas revenir en arrière."
     },
+    "signedOut": "Connectez-vous au compte à supprimer pour continuer.",
+    "signIn": "Se connecter",
     "form": {
+      "expired": "Votre session a expiré : votre compte n'est pas supprimé. Reconnectez-vous, puis recommencez.",
+      "maybeDone": "Votre session est fermée : la suppression a sans doute abouti après la coupure. Pour vérifier, essayez de vous reconnecter.",
       "account": "Compte connecté : {{email}}",
       "word": "SUPPRIMER",
       "label": "Pour confirmer, écrivez {{word}}",

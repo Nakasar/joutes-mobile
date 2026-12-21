@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { deleteMyAccount } from "../api/profile";
 import { BackHeader } from "../components/BackHeader";
+import { forgetPerson } from "../lib/forget-person";
 import { useAuth } from "../store/auth";
 
 const SECTIONS = [
   ["erased", ["identity", "content", "messages", "events"]],
   ["kept", ["tournaments", "comments", "groups", "lairs"]],
-  ["before", ["patreon", "export", "final"]],
+  ["before", ["patreon", "tournaments", "export", "final"]],
 ] as const;
 
 /**
@@ -20,10 +21,12 @@ const SECTIONS = [
 export function DeleteAccountScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { ready, user, signOut } = useAuth();
   const [typed, setTyped] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Une coupure ou une panne du serveur ne dit pas si la suppression a abouti.
+  const [uncertain, setUncertain] = useState(false);
   const word = t("deleteAccount.form.word");
   const matches = typed.trim().toUpperCase() === word;
 
@@ -36,10 +39,17 @@ export function DeleteAccountScreen() {
       await deleteMyAccount();
     } catch (err: unknown) {
       setPending(false);
-      setError(t(err instanceof ApiError && err.status === 403 ? "deleteAccount.form.admin" : "deleteAccount.form.failed"));
+      const status = err instanceof ApiError ? err.status : 0;
+      if (status === 403) setError(t("deleteAccount.form.admin"));
+      else if (status === 401) setError(t(uncertain ? "deleteAccount.form.maybeDone" : "deleteAccount.form.expired"));
+      else {
+        setUncertain(true);
+        setError(t("deleteAccount.form.failed"));
+      }
       return;
     }
     // La session n'existe plus côté serveur : il reste à vider l'appareil.
+    forgetPerson();
     await signOut();
     navigate("/", { replace: true });
   }
@@ -58,6 +68,20 @@ export function DeleteAccountScreen() {
           </ul>
         </section>
       ))}
+      {/* Hors du formulaire : une session expirée le retire, et l'explication doit rester. */}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      {ready && !user && (
+        <div className="delete-account__form">
+          {!error && <p>{t("deleteAccount.signedOut")}</p>}
+          <Link to="/login" className="btn btn--grad btn--block">
+            {t("deleteAccount.signIn")}
+          </Link>
+        </div>
+      )}
       {user && (
         <form className="delete-account__form" onSubmit={(event) => void submit(event)}>
           {user.email && <p>{t("deleteAccount.form.account", { email: user.email })}</p>}
@@ -70,11 +94,6 @@ export function DeleteAccountScreen() {
             disabled={pending}
             onChange={(event) => setTyped(event.currentTarget.value)}
           />
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
           <button type="submit" className="btn btn--danger" disabled={!matches || pending}>
             {pending ? t("deleteAccount.form.pending") : t("deleteAccount.form.submit")}
           </button>

@@ -3668,7 +3668,7 @@
     "kept": {
       "title": "Was ohne deinen Namen bleibt",
       "tournaments": "Deine Ergebnisse in Ligen und in begonnenen oder beendeten Turnieren, unter dem Namen „Compte supprimé“ (gelöschtes Konto), damit die Ranglisten der anderen stimmen.",
-      "comments": "Deine Kommentare zu Decks und deine Beiträge zum Katalog und zu den Regeln.",
+      "comments": "Deine Kommentare zu Decks und deine Beiträge zum Katalog und zu den Regeln. Benachrichtigungen, die andere bereits erhalten haben, können deinen Benutzernamen noch enthalten.",
       "groups": "Deine Gruppen und Kampagnen, die an ein anderes Mitglied übergehen. Ist niemand mehr da, werden sie gelöscht.",
       "lairs": "Öffentliche Orte, die du verwaltet hast, ohne deinen Namen."
     },
@@ -3676,9 +3676,14 @@
       "title": "Bevor du fortfährst",
       "patreon": "Ein auf Patreon abgeschlossenes Abo wird weiter abgebucht: Kündige es auf Patreon.",
       "export": "Exportiere, was du behalten möchtest, zum Beispiel deine Decklisten.",
+      "tournaments": "Deine laufenden Turniere: Gibt es keinen weiteren Veranstalter, übernimmt ein Schiedsrichter. Ohne Schiedsrichter und bei Ligen ernenne zuerst jemanden.",
       "final": "Wir bewahren keine Kopie für dich auf: Das lässt sich nicht rückgängig machen."
     },
+    "signedOut": "Melde dich mit dem Konto an, das du löschen möchtest.",
+    "signIn": "Anmelden",
     "form": {
+      "expired": "Deine Sitzung ist abgelaufen: Dein Konto wurde nicht gelöscht. Melde dich erneut an und versuche es noch einmal.",
+      "maybeDone": "Deine Sitzung ist geschlossen: Die Löschung wurde nach der Unterbrechung wahrscheinlich abgeschlossen. Versuche dich anzumelden, um das zu prüfen.",
       "account": "Angemeldet als {{email}}",
       "word": "LÖSCHEN",
       "label": "Schreibe zur Bestätigung {{word}}",

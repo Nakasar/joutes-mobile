@@ -3668,7 +3668,7 @@
     "kept": {
       "title": "Cosa resta, senza il tuo nome",
       "tournaments": "I tuoi risultati nelle leghe e nei tornei iniziati o conclusi, con il nome « Compte supprimé » (account eliminato), per non falsare le classifiche degli altri.",
-      "comments": "I tuoi commenti ai mazzi e i tuoi contributi al catalogo e alle regole.",
+      "comments": "I tuoi commenti ai mazzi e i tuoi contributi al catalogo e alle regole. Le notifiche già ricevute da altri possono ancora citare il tuo nome utente.",
       "groups": "I tuoi gruppi e le tue campagne, affidati a un altro membro. Se non resta nessuno, vengono eliminati.",
       "lairs": "I luoghi pubblici che gestivi, senza il tuo nome."
     },
@@ -3676,9 +3676,14 @@
       "title": "Prima di continuare",
       "patreon": "Un abbonamento sottoscritto su Patreon continua a essere addebitato: disdicilo su Patreon.",
       "export": "Esporta ciò che vuoi conservare, come le liste dei tuoi mazzi.",
+      "tournaments": "I tuoi tornei in corso: se non hanno un altro organizzatore, un arbitro prende il tuo posto. Senza arbitro, e per le tue leghe, nomina prima qualcuno.",
       "final": "Non conserviamo alcuna copia per te: l'operazione non si può annullare."
     },
+    "signedOut": "Accedi all'account da eliminare per continuare.",
+    "signIn": "Accedi",
     "form": {
+      "expired": "La sessione è scaduta: il tuo account non è stato eliminato. Accedi di nuovo e riprova.",
+      "maybeDone": "La sessione è chiusa: l'eliminazione è probabilmente riuscita dopo l'interruzione. Per verificare, prova ad accedere di nuovo.",
       "account": "Accesso effettuato come {{email}}",
       "word": "ELIMINA",
       "label": "Per confermare, scrivi {{word}}",

@@ -3668,7 +3668,7 @@
     "kept": {
       "title": "What stays, without your name",
       "tournaments": "Your results in leagues and in tournaments that have started or ended, shown as “Compte supprimé” (deleted account), so other players' standings stay correct.",
-      "comments": "Your comments on decks and your contributions to the catalogue and the rules.",
+      "comments": "Your comments on decks and your contributions to the catalogue and the rules. Notifications others have already received may still mention your username.",
       "groups": "Your groups and campaigns, handed over to another member. If nobody is left, they are deleted.",
       "lairs": "Public places you managed, without your name."
     },
@@ -3676,9 +3676,14 @@
       "title": "Before you continue",
       "patreon": "A subscription taken out on Patreon keeps being charged: cancel it on Patreon.",
       "export": "Export anything you want to keep, such as your deck lists.",
+      "tournaments": "Your ongoing tournaments: if they have no other organizer, a judge takes your place. With no judge, and for your leagues, appoint someone first.",
       "final": "We keep no copy for you: this cannot be undone."
     },
+    "signedOut": "Sign in to the account you want to delete to continue.",
+    "signIn": "Sign in",
     "form": {
+      "expired": "Your session has expired: your account has not been deleted. Sign in again, then retry.",
+      "maybeDone": "Your session is closed: the deletion probably completed after the connection dropped. To check, try signing in again.",
       "account": "Signed in as {{email}}",
       "word": "DELETE",
       "label": "To confirm, type {{word}}",
