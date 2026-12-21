@@ -15353,3 +15353,243 @@ a.settings-row:active,
   gap: 5px;
   color: var(--primary);
 }
+
+/* ---- Deck check par photo ---- */
+
+.deck-check__locked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.deck-check__locked p {
+  margin: 0;
+}
+
+.deck-check__hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 10px;
+}
+
+.deck-check__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.deck-check__photo {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.deck-check__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.deck-check__photo-status {
+  display: block;
+  padding: 6px 8px 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.deck-check__photo-status--reading {
+  color: var(--muted);
+}
+
+.deck-check__photo-status--error {
+  color: var(--danger);
+}
+
+.deck-check__photo-warn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 6px;
+  font-size: 0.75rem;
+  color: var(--gold-text);
+}
+
+.deck-check__photo-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+.deck-check__mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.deck-check__mode-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.deck-check__mode-option small {
+  color: var(--muted);
+}
+
+.deck-check__mode-option--off {
+  opacity: 0.55;
+}
+
+.deck-check--busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.deck-check__verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+
+.deck-check__verdict p {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.deck-check__verdict--ok {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.deck-check__verdict--ok strong,
+.deck-check__verdict--bad strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.deck-check__verdict--bad {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.deck-check__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.deck-check__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.deck-check__stat strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.deck-check__stat span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.deck-check__stat--bad strong {
+  color: var(--danger);
+}
+
+.deck-check__doubt {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.deck-check__doubt p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+
+.deck-check__read {
+  font-weight: 600;
+}
+
+.deck-check__where {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.deck-check__picker {
+  width: 100%;
+}
+
+.deck-check__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.deck-check__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.deck-check__row-name {
+  flex: 1 1 60%;
+  font-weight: 600;
+}
+
+.deck-check__row-count {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.deck-check__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--gold-text);
+  margin: 0 0 14px;
+}
+
+.deck-check__reads summary {
+  cursor: pointer;
+  margin: 0;
+}
+
+.deck-check__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}

@@ -23,6 +23,11 @@ export const endpoints = {
     sets: (idOrSlug: string) => `/games/${idOrSlug}/sets`,
     rules: (idOrSlug: string) => `/games/${idOrSlug}/rules`,
     deckChecker: (idOrSlug: string) => `/games/${idOrSlug}/deck-checker`,
+    /** Deck check par photo (admins) : accès en GET, puis lecture et comparaison. */
+    deckCheck: (idOrSlug: string) => `/games/${idOrSlug}/deck-check`,
+    deckCheckReadList: (idOrSlug: string) => `/games/${idOrSlug}/deck-check/read-list`,
+    deckCheckReadSpread: (idOrSlug: string) => `/games/${idOrSlug}/deck-check/read-spread`,
+    deckCheckCompare: (idOrSlug: string) => `/games/${idOrSlug}/deck-check/compare`,
     exports: (idOrSlug: string) => `/games/${idOrSlug}/exports`,
     policies: (idOrSlug: string) => `/games/${idOrSlug}/policies`,
     policy: (idOrSlug: string, policyId: string) =>

@@ -8,6 +8,7 @@ import { CollectionScreen } from "./screens/CollectionScreen";
 import { BoosterScreen } from "./screens/BoosterScreen";
 import { BoostersScreen } from "./screens/BoostersScreen";
 import { DeckCheckerScreen } from "./screens/DeckCheckerScreen";
+import { DeckCheckScreen } from "./screens/DeckCheckScreen";
 import { DeckDetailScreen } from "./screens/DeckDetailScreen";
 import { DeckEditScreen } from "./screens/DeckEditScreen";
 import { DeckLibraryScreen } from "./screens/DeckLibraryScreen";
@@ -155,6 +156,10 @@ function Shell() {
                 <Route
                   path="/games/:gameSlug/deck-checker"
                   element={<DeckCheckerScreen />}
+                />
+                <Route
+                  path="/games/:gameSlug/deck-check"
+                  element={<DeckCheckScreen />}
                 />
                 <Route
                   path="/games/:gameSlug/policies"
