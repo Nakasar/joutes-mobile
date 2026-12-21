@@ -320,7 +320,7 @@ function DeckCheckResultView({
         {result.conform ? <CheckIcon size={20} /> : <AlertTriangleIcon size={20} />}
         <div>
           <strong>{result.conform ? t("deckCheck.conform") : t("deckCheck.notConform")}</strong>
-          <p>{t("deckCheck.verdictLine", { ok: okCount, listed: result.listedTotal, seen: result.seenTotal })}</p>
+          <p>{t("deckCheck.verdictLine", { count: okCount, listed: result.listedTotal, seen: result.seenTotal })}</p>
         </div>
       </div>
 
