@@ -3654,5 +3654,38 @@
       "spreadPhoto": "La photo n'a pas pu être lue.",
       "compare": "La comparaison a échoué."
     }
+  },
+  "deleteAccount": {
+    "title": "Supprimer mon compte Joutes",
+    "intro": "La suppression est immédiate et définitive. Elle vaut pour le site et pour l'application mobile.",
+    "erased": {
+      "title": "Ce qui est effacé",
+      "identity": "Votre pseudo, votre adresse e-mail, votre photo, votre localité et vos moyens de connexion.",
+      "content": "Vos decks, votre collection, vos listes, vos personnages, vos ressources partagées et vos images.",
+      "messages": "Vos avis, notes, abonnements, notifications et réglages.",
+      "events": "Vos inscriptions aux évènements et tournois à venir, et vos lieux privés sans autre gérant."
+    },
+    "kept": {
+      "title": "Ce qui reste, sans votre nom",
+      "tournaments": "Vos résultats de ligues et de tournois commencés ou terminés, sous le nom « Compte supprimé », pour ne pas fausser les classements des autres.",
+      "comments": "Vos commentaires sous les decks et vos contributions au catalogue et aux règles.",
+      "groups": "Vos groupes et campagnes, confiés à un autre membre. S'il n'y a plus personne, ils sont supprimés.",
+      "lairs": "Les lieux publics que vous gériez, sans votre nom."
+    },
+    "before": {
+      "title": "Avant de continuer",
+      "patreon": "Un abonnement pris sur Patreon continue d'être prélevé : résiliez-le sur Patreon.",
+      "export": "Exportez ce que vous voulez garder, comme vos listes de decks.",
+      "final": "Aucune copie n'est conservée pour vous : nous ne pourrons pas revenir en arrière."
+    },
+    "form": {
+      "account": "Compte connecté : {{email}}",
+      "word": "SUPPRIMER",
+      "label": "Pour confirmer, écrivez {{word}}",
+      "submit": "Supprimer définitivement mon compte",
+      "pending": "Suppression en cours…",
+      "failed": "La suppression n'est pas allée au bout. Réessayez dans un instant.",
+      "admin": "Ce compte fait partie de l'équipe d'administration : retirez-lui d'abord ce rôle."
+    }
   }
 }

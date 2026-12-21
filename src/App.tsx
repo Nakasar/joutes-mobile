@@ -34,6 +34,7 @@ import { LairsScreen } from "./screens/LairsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { MetaTournamentScreen } from "./screens/MetaTournamentScreen";
 import { CompanionScreen } from "./screens/CompanionScreen";
+import { DeleteAccountScreen } from "./screens/DeleteAccountScreen";
 import { ProfileEditScreen } from "./screens/ProfileEditScreen";
 import { MySellListScreen } from "./screens/MySellListScreen";
 import { LoansScreen } from "./screens/LoansScreen";
@@ -307,6 +308,7 @@ function Shell() {
                 <Route path="/notifications" element={<NotificationsScreen />} />
                 <Route path="/settings" element={<SettingsScreen />} />
                 <Route path="/settings/profile" element={<ProfileEditScreen />} />
+                <Route path="/settings/delete-account" element={<DeleteAccountScreen />} />
                 <Route path="/settings/language" element={<SettingsLanguageScreen />} />
                 <Route path="/settings/theme" element={<SettingsThemeScreen />} />
                 <Route path="/settings/offline" element={<SettingsOfflineScreen />} />

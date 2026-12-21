@@ -324,6 +324,8 @@ export const endpoints = {
     myGameFavorite: (idOrSlug: string) => `/users/me/games/${idOrSlug}/favorite`,
     /** Permissions effectives du compte connecté (publication de policies…). */
     myPermissions: "/users/me/permissions",
+    /** Supprimer le compte, pour de bon (DELETE, corps `{ confirm: true }`). */
+    me: "/users/me",
     /** Le profil modifiable : pseudo, avatar, localité, notifications (GET, PATCH). */
     myProfile: "/users/me/profile",
     /** Dépôt d'une image du compte (POST multipart `file`, `kind=avatar`). */

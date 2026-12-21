@@ -61,3 +61,8 @@ export async function uploadAvatar(file: File): Promise<string> {
   const { url } = await api.upload<{ url: string }>(endpoints.users.myUpload, form);
   return url;
 }
+
+/** Supprime le compte connecté, sans retour possible. */
+export async function deleteMyAccount(): Promise<void> {
+  await api.request("DELETE", endpoints.users.me, { body: { confirm: true } });
+}
