@@ -20,12 +20,14 @@ import {
   LayersIcon,
   QuizIcon,
   FlameIcon,
+  ScanIcon,
   ScrollIcon,
   SwordsIcon,
   TrophyIcon,
   UserIcon,
 } from "../components/icons";
 import { isPlayGame } from "../api/play";
+import { getDeckCheckAccess, isDeckCheckGame } from "../api/deck-check";
 import { getMyCharacters } from "../api/characters";
 import { CharacterRow } from "./CharactersScreen";
 import { StatusView } from "../components/StatusView";
@@ -113,6 +115,15 @@ export function GameScreen() {
   );
   const myCharacters = (characters.data ?? []).filter((character) => character.gameId === current?._id).slice(0, 3);
 
+  // Le deck check par photo n'est proposé qu'à qui le site l'ouvre (admins) :
+  // la question ne se pose qu'aux jeux qu'il sait contrôler.
+  const deckCheckGame = isDeckCheckGame(gameSlug) && isAuthenticated;
+  const deckCheck = useApi(
+    () => (deckCheckGame ? getDeckCheckAccess(gameSlug) : Promise.resolve(null)),
+    [deckCheckGame, gameSlug],
+  );
+  const canDeckCheck = deckCheck.data?.allowed === true;
+
   const features = useMemo<FeatureLink[]>(() => {
     // Le jeu n'est pas encore chargé : rien à proposer. Une fois chargé, les
     // quizz sont toujours listés — eux seuls n'ont pas de drapeau côté backend.
@@ -184,6 +195,14 @@ export function GameScreen() {
         label: t("gameHub.deckChecker"),
       });
     }
+    if (canDeckCheck) {
+      list.push({
+        key: "deckCheck",
+        to: `/games/${gameSlug}/deck-check`,
+        icon: <ScanIcon size={21} />,
+        label: t("gameHub.deckCheck"),
+      });
+    }
     // Les jeux de figurines ne se collectionnent pas en cartes mais en
     // produits : boîtes, blisters, coffrets.
     if (game.features?.products) {
@@ -230,7 +249,7 @@ export function GameScreen() {
       label: t("gameHub.quizzes"),
     });
     return list;
-  }, [game, gameSlug, t]);
+  }, [game, gameSlug, t, canDeckCheck]);
 
   // Les cartes ouvrent le catalogue : c'est l'entrée principale quand elle
   // existe. Sinon la grille prend tout, plutôt que de promouvoir au hasard.
