@@ -1,5 +1,5 @@
-import { TRADE_MAX_CARDS_PER_SIDE, TRADE_MAX_QUANTITY } from "./trade-constants";
-import { normalizeCardName } from "./deck-text";
+import { TRADE_MAX_CARDS_PER_SIDE, TRADE_MAX_QUANTITY } from "./trade-constants.ts";
+import { normalizeCardName } from "./deck-text.ts";
 
 /**
  * Une offre d'échange en texte : une carte par ligne, sous la forme
