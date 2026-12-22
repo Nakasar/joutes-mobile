@@ -1,91 +1,115 @@
+import { lazy, Suspense, type ComponentType } from "react";
 import { HashRouter, Navigate, Route, Routes, matchPath, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { TabBar } from "./components/TabBar";
-import { CardDetailScreen } from "./screens/CardDetailScreen";
-import { CollectionGameScreen } from "./screens/CollectionGameScreen";
 import { CollectionScreen } from "./screens/CollectionScreen";
-import { BoosterScreen } from "./screens/BoosterScreen";
-import { BoostersScreen } from "./screens/BoostersScreen";
-import { DeckCheckerScreen } from "./screens/DeckCheckerScreen";
-import { DeckCheckScreen } from "./screens/DeckCheckScreen";
-import { DeckDetailScreen } from "./screens/DeckDetailScreen";
-import { DeckEditScreen } from "./screens/DeckEditScreen";
-import { DeckLibraryScreen } from "./screens/DeckLibraryScreen";
-import { LibraryCollectionScreen } from "./screens/LibraryCollectionScreen";
-import { LibraryResourceScreen } from "./screens/LibraryResourceScreen";
-import { LibraryScreen } from "./screens/LibraryScreen";
-import { DecksScreen } from "./screens/DecksScreen";
-import { EventDetailScreen } from "./screens/EventDetailScreen";
-import { EventCheckInScreen } from "./screens/EventCheckInScreen";
-import { EventTicketScreen } from "./screens/EventTicketScreen";
 import { EventsScreen } from "./screens/EventsScreen";
-import { GameCardsScreen } from "./screens/GameCardsScreen";
-import { GameProductsScreen } from "./screens/GameProductsScreen";
-import { GameQuizzesScreen } from "./screens/GameQuizzesScreen";
-import { GameMatchDetailScreen } from "./screens/GameMatchDetailScreen";
-import { GameMetaScreen } from "./screens/GameMetaScreen";
-import { GameScreen } from "./screens/GameScreen";
-import { GameSocialScreen } from "./screens/GameSocialScreen";
 import { GamesScreen } from "./screens/GamesScreen";
 import { HomeScreen } from "./screens/HomeScreen";
-import { LairDetailScreen } from "./screens/LairDetailScreen";
-import { LairsScreen } from "./screens/LairsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
-import { MetaTournamentScreen } from "./screens/MetaTournamentScreen";
-import { CompanionScreen } from "./screens/CompanionScreen";
-import { ProfileEditScreen } from "./screens/ProfileEditScreen";
-import { MySellListScreen } from "./screens/MySellListScreen";
-import { LoansScreen } from "./screens/LoansScreen";
-import { CampaignJoinScreen, CampaignScreen } from "./screens/CampaignScreen";
-import { CampaignsScreen } from "./screens/CampaignsScreen";
-import { CharactersScreen } from "./screens/CharactersScreen";
-import { TeDeumWizardScreen } from "./screens/TeDeumWizardScreen";
-import { CharacterScreen } from "./screens/CharacterScreen";
-import { NewsDetailScreen } from "./screens/NewsDetailScreen";
-import { NewsScreen } from "./screens/NewsScreen";
-import { PlayGroupDetailScreen } from "./screens/PlayGroupDetailScreen";
-import { PlayGroupSellListScreen } from "./screens/PlayGroupSellListScreen";
-import { PlayGroupShowcaseScreen } from "./screens/PlayGroupShowcaseScreen";
-import { PlayGroupsExploreScreen } from "./screens/PlayGroupsExploreScreen";
-import { PlayGroupWishlistsScreen } from "./screens/PlayGroupWishlistsScreen";
-import { PlayersScreen } from "./screens/PlayersScreen";
 import { PlayScreen } from "./screens/PlayScreen";
-import { PlayLobbyScreen } from "./play/PlayLobbyScreen";
-import { RemoteGameScreen, SoloGameScreen, TableRoomScreen } from "./play/PlayGameScreens";
-import { LimitedGameScreen, LimitedRoomScreen, LimitedSetupScreen } from "./play/limited/LimitedScreens";
-import { PoliciesListScreen } from "./screens/PoliciesListScreen";
-import { PolicyDetailScreen } from "./screens/PolicyDetailScreen";
-import { QuizScreen } from "./screens/QuizScreen";
-import { RulesScreen } from "./screens/RulesScreen";
-import { SearchScreen } from "./screens/SearchScreen";
-import { SettingsScreen } from "./screens/SettingsScreen";
-import { SettingsDailyQuizScreen } from "./screens/SettingsDailyQuizScreen";
-import { DailyQuizQuestionScreen, DailyQuizScreen } from "./screens/DailyQuizScreen";
-import { DailyQuizArchiveScreen } from "./screens/DailyQuizArchiveScreen";
-import {
-  SettingsAboutScreen,
-  SettingsLanguageScreen,
-  SettingsOfflineScreen,
-  SettingsThemeScreen,
-} from "./screens/SettingsSubScreens";
-import { SocialScreen } from "./screens/SocialScreen";
-import { TournamentDetailScreen } from "./screens/TournamentDetailScreen";
-import { TournamentFormScreen } from "./screens/TournamentFormScreen";
-import { TradeDetailScreen } from "./screens/TradeDetailScreen";
-import { TradesScreen } from "./screens/TradesScreen";
-import { UserContentScreen } from "./screens/UserContentScreen";
-import { UserProfileScreen } from "./screens/UserProfileScreen";
-import { WishlistDetailScreen } from "./screens/WishlistDetailScreen";
-import { WishlistsScreen } from "./screens/WishlistsScreen";
 import { useNetworkStatus } from "./hooks/useNetworkStatus";
 import { useOnline } from "./hooks/useOnline";
-import { NotificationsScreen } from "./screens/NotificationsScreen";
-import { MyContributionsScreen } from "./screens/MyContributionsScreen";
 import { usePushRegistration } from "./hooks/usePushRegistration";
 import { UnlockWatcher } from "./components/achievements/UnlockWatcher";
 import { AuthProvider, useAuth } from "./store/auth";
+// Les styles des écrans chargés à la demande restent ici, avant ceux de l'app :
+// arrivés après elle, ils prendraient le pas sur `.screen` ou `.btn`.
+import "./companion/utilities.css";
+import "./companion/companion.css";
+import "./play/play.css";
+import "./play/limited/limited.css";
+import "./play/swu/swu-table.css";
 import "./styles.css";
+
+/**
+ * Un écran chargé à sa première ouverture. Seuls les onglets et la connexion
+ * partent avec l'app : le reste (tables de jeu, éditeur de deck, tournois…)
+ * n'a pas à être lu au démarrage. Les morceaux sont dans l'app, hors ligne
+ * compris.
+ */
+function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(async () => ({ default: (await load())[name] }));
+}
+
+const CardDetailScreen = screen(() => import("./screens/CardDetailScreen"), "CardDetailScreen");
+const CollectionGameScreen = screen(() => import("./screens/CollectionGameScreen"), "CollectionGameScreen");
+const BoosterScreen = screen(() => import("./screens/BoosterScreen"), "BoosterScreen");
+const BoostersScreen = screen(() => import("./screens/BoostersScreen"), "BoostersScreen");
+const DeckCheckerScreen = screen(() => import("./screens/DeckCheckerScreen"), "DeckCheckerScreen");
+const DeckCheckScreen = screen(() => import("./screens/DeckCheckScreen"), "DeckCheckScreen");
+const DeckDetailScreen = screen(() => import("./screens/DeckDetailScreen"), "DeckDetailScreen");
+const DeckEditScreen = screen(() => import("./screens/DeckEditScreen"), "DeckEditScreen");
+const DeckLibraryScreen = screen(() => import("./screens/DeckLibraryScreen"), "DeckLibraryScreen");
+const LibraryCollectionScreen = screen(() => import("./screens/LibraryCollectionScreen"), "LibraryCollectionScreen");
+const LibraryResourceScreen = screen(() => import("./screens/LibraryResourceScreen"), "LibraryResourceScreen");
+const LibraryScreen = screen(() => import("./screens/LibraryScreen"), "LibraryScreen");
+const DecksScreen = screen(() => import("./screens/DecksScreen"), "DecksScreen");
+const EventDetailScreen = screen(() => import("./screens/EventDetailScreen"), "EventDetailScreen");
+const EventCheckInScreen = screen(() => import("./screens/EventCheckInScreen"), "EventCheckInScreen");
+const EventTicketScreen = screen(() => import("./screens/EventTicketScreen"), "EventTicketScreen");
+const GameCardsScreen = screen(() => import("./screens/GameCardsScreen"), "GameCardsScreen");
+const GameProductsScreen = screen(() => import("./screens/GameProductsScreen"), "GameProductsScreen");
+const GameQuizzesScreen = screen(() => import("./screens/GameQuizzesScreen"), "GameQuizzesScreen");
+const GameMatchDetailScreen = screen(() => import("./screens/GameMatchDetailScreen"), "GameMatchDetailScreen");
+const GameMetaScreen = screen(() => import("./screens/GameMetaScreen"), "GameMetaScreen");
+const GameScreen = screen(() => import("./screens/GameScreen"), "GameScreen");
+const GameSocialScreen = screen(() => import("./screens/GameSocialScreen"), "GameSocialScreen");
+const LairDetailScreen = screen(() => import("./screens/LairDetailScreen"), "LairDetailScreen");
+const LairsScreen = screen(() => import("./screens/LairsScreen"), "LairsScreen");
+const MetaTournamentScreen = screen(() => import("./screens/MetaTournamentScreen"), "MetaTournamentScreen");
+const CompanionScreen = screen(() => import("./screens/CompanionScreen"), "CompanionScreen");
+const DeleteAccountScreen = screen(() => import("./screens/DeleteAccountScreen"), "DeleteAccountScreen");
+const ProfileEditScreen = screen(() => import("./screens/ProfileEditScreen"), "ProfileEditScreen");
+const MySellListScreen = screen(() => import("./screens/MySellListScreen"), "MySellListScreen");
+const LoansScreen = screen(() => import("./screens/LoansScreen"), "LoansScreen");
+const CampaignJoinScreen = screen(() => import("./screens/CampaignScreen"), "CampaignJoinScreen");
+const CampaignScreen = screen(() => import("./screens/CampaignScreen"), "CampaignScreen");
+const CampaignsScreen = screen(() => import("./screens/CampaignsScreen"), "CampaignsScreen");
+const CharactersScreen = screen(() => import("./screens/CharactersScreen"), "CharactersScreen");
+const TeDeumWizardScreen = screen(() => import("./screens/TeDeumWizardScreen"), "TeDeumWizardScreen");
+const CharacterScreen = screen(() => import("./screens/CharacterScreen"), "CharacterScreen");
+const NewsDetailScreen = screen(() => import("./screens/NewsDetailScreen"), "NewsDetailScreen");
+const NewsScreen = screen(() => import("./screens/NewsScreen"), "NewsScreen");
+const PlayGroupDetailScreen = screen(() => import("./screens/PlayGroupDetailScreen"), "PlayGroupDetailScreen");
+const PlayGroupSellListScreen = screen(() => import("./screens/PlayGroupSellListScreen"), "PlayGroupSellListScreen");
+const PlayGroupShowcaseScreen = screen(() => import("./screens/PlayGroupShowcaseScreen"), "PlayGroupShowcaseScreen");
+const PlayGroupsExploreScreen = screen(() => import("./screens/PlayGroupsExploreScreen"), "PlayGroupsExploreScreen");
+const PlayGroupWishlistsScreen = screen(() => import("./screens/PlayGroupWishlistsScreen"), "PlayGroupWishlistsScreen");
+const PlayersScreen = screen(() => import("./screens/PlayersScreen"), "PlayersScreen");
+const PlayLobbyScreen = screen(() => import("./play/PlayLobbyScreen"), "PlayLobbyScreen");
+const RemoteGameScreen = screen(() => import("./play/PlayGameScreens"), "RemoteGameScreen");
+const SoloGameScreen = screen(() => import("./play/PlayGameScreens"), "SoloGameScreen");
+const TableRoomScreen = screen(() => import("./play/PlayGameScreens"), "TableRoomScreen");
+const LimitedGameScreen = screen(() => import("./play/limited/LimitedScreens"), "LimitedGameScreen");
+const LimitedRoomScreen = screen(() => import("./play/limited/LimitedScreens"), "LimitedRoomScreen");
+const LimitedSetupScreen = screen(() => import("./play/limited/LimitedScreens"), "LimitedSetupScreen");
+const PoliciesListScreen = screen(() => import("./screens/PoliciesListScreen"), "PoliciesListScreen");
+const PolicyDetailScreen = screen(() => import("./screens/PolicyDetailScreen"), "PolicyDetailScreen");
+const QuizScreen = screen(() => import("./screens/QuizScreen"), "QuizScreen");
+const RulesScreen = screen(() => import("./screens/RulesScreen"), "RulesScreen");
+const SearchScreen = screen(() => import("./screens/SearchScreen"), "SearchScreen");
+const SettingsScreen = screen(() => import("./screens/SettingsScreen"), "SettingsScreen");
+const SettingsDailyQuizScreen = screen(() => import("./screens/SettingsDailyQuizScreen"), "SettingsDailyQuizScreen");
+const DailyQuizQuestionScreen = screen(() => import("./screens/DailyQuizScreen"), "DailyQuizQuestionScreen");
+const DailyQuizScreen = screen(() => import("./screens/DailyQuizScreen"), "DailyQuizScreen");
+const DailyQuizArchiveScreen = screen(() => import("./screens/DailyQuizArchiveScreen"), "DailyQuizArchiveScreen");
+const SettingsAboutScreen = screen(() => import("./screens/SettingsSubScreens"), "SettingsAboutScreen");
+const SettingsLanguageScreen = screen(() => import("./screens/SettingsSubScreens"), "SettingsLanguageScreen");
+const SettingsOfflineScreen = screen(() => import("./screens/SettingsSubScreens"), "SettingsOfflineScreen");
+const SettingsThemeScreen = screen(() => import("./screens/SettingsSubScreens"), "SettingsThemeScreen");
+const SocialScreen = screen(() => import("./screens/SocialScreen"), "SocialScreen");
+const TournamentDetailScreen = screen(() => import("./screens/TournamentDetailScreen"), "TournamentDetailScreen");
+const TournamentFormScreen = screen(() => import("./screens/TournamentFormScreen"), "TournamentFormScreen");
+const TradeDetailScreen = screen(() => import("./screens/TradeDetailScreen"), "TradeDetailScreen");
+const TradesScreen = screen(() => import("./screens/TradesScreen"), "TradesScreen");
+const UserContentScreen = screen(() => import("./screens/UserContentScreen"), "UserContentScreen");
+const UserProfileScreen = screen(() => import("./screens/UserProfileScreen"), "UserProfileScreen");
+const WishlistDetailScreen = screen(() => import("./screens/WishlistDetailScreen"), "WishlistDetailScreen");
+const WishlistsScreen = screen(() => import("./screens/WishlistsScreen"), "WishlistsScreen");
+const NotificationsScreen = screen(() => import("./screens/NotificationsScreen"), "NotificationsScreen");
+const MyContributionsScreen = screen(() => import("./screens/MyContributionsScreen"), "MyContributionsScreen");
 
 function Shell() {
   const { ready } = useAuth();
@@ -135,6 +159,13 @@ function Shell() {
               <OfflineBanner reason={online ? "unreachable" : "disconnected"} />
             )}
             <main className="app-shell__content">
+              <Suspense
+                fallback={
+                  <div className="screen screen--centered">
+                    <p className="muted">{t("common.loading")}</p>
+                  </div>
+                }
+              >
               <Routes>
                 <Route path="/" element={<HomeScreen />} />
                 <Route path="/news" element={<NewsScreen />} />
@@ -307,6 +338,7 @@ function Shell() {
                 <Route path="/notifications" element={<NotificationsScreen />} />
                 <Route path="/settings" element={<SettingsScreen />} />
                 <Route path="/settings/profile" element={<ProfileEditScreen />} />
+                <Route path="/settings/delete-account" element={<DeleteAccountScreen />} />
                 <Route path="/settings/language" element={<SettingsLanguageScreen />} />
                 <Route path="/settings/theme" element={<SettingsThemeScreen />} />
                 <Route path="/settings/offline" element={<SettingsOfflineScreen />} />
@@ -314,6 +346,7 @@ function Shell() {
                 <Route path="/settings/daily-quiz" element={<SettingsDailyQuizScreen />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </main>
             {!immersive && <TabBar />}
             {/* Pas d'annonce de succès par-dessus une partie en cours : elle

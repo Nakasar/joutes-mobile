@@ -13041,6 +13041,60 @@ a.settings-row:active,
   color: var(--muted);
 }
 
+/* Supprimer mon compte. */
+.delete-account__intro {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.delete-account__section {
+  margin-bottom: 18px;
+}
+
+.delete-account__section h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.delete-account__section ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.delete-account__form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 14px;
+  border: 1px solid var(--danger);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.delete-account__form p {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.delete-account__form label {
+  font-weight: 600;
+}
+
+.delete-account__form input {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
 /* Le petit éditeur qui se déplie sous une ligne (pseudo, localité). */
 .settings-editor {
   padding: 4px 14px 14px;

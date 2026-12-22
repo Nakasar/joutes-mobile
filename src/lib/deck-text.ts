@@ -1,5 +1,5 @@
 import type { DeckCardEntry, DeckCards } from "./deck-contents";
-import { defaultDeckZone, type DeckZone, type DeckZoneKey } from "./deck-zones";
+import { defaultDeckZone, type DeckZone, type DeckZoneKey } from "./deck-zones.ts";
 
 /**
  * Liste de deck en texte : « Légende : » puis « 2 Nom de carte » par ligne —

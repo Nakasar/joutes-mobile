@@ -75,6 +75,9 @@ export function ProfileEditScreen() {
             />
             <SettingsRow href={`${config.webUrl}/account`} title={t("profileEdit.web.price")} />
           </SettingsGroup>
+          <SettingsGroup>
+            <SettingsRow to="/settings/delete-account" danger title={t("deleteAccount.title")} />
+          </SettingsGroup>
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { parseInviteInput } from "./tournament-invite";
+import { parseInviteInput } from "./tournament-invite.ts";
 
 /**
  * Ce qu'un code scanné ou collé désigne : un tournoi, ou une partie.
