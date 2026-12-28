@@ -13695,7 +13695,9 @@ a.settings-row:active,
 }
 
 .sheet-image {
+  display: block;
   max-width: 100%;
+  max-height: 220px;
   border-radius: 12px;
 }
 
@@ -13817,9 +13819,13 @@ a.settings-row:active,
   border-radius: 8px;
 }
 
+.sheet-zones__hit {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .sheet-zones__head {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 8px;
   font-weight: 600;
@@ -13847,6 +13853,522 @@ a.settings-row:active,
   opacity: 0.85;
   padding-left: 8px;
   border-left: 2px solid var(--muted);
+}
+
+/* La fiche suit la largeur qu'on lui donne, pas celle de l'écran : en paysage,
+   le panneau Séance en prend une partie. */
+.sheet-body {
+  container: sheet / inline-size;
+}
+
+.sheet-body__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sheet-body__head .sheet-tabs {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.sheet-look {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 0.9em;
+  font-size: 0.82rem;
+}
+
+/* ---- Mode expérience (Te Deum) ---- */
+
+.sheet-body__head--xp .sheet-look {
+  margin-left: 0;
+}
+
+/* Sur un téléphone, les deux boutons passent sous les onglets. */
+@container sheet (max-width: 620px) {
+  .sheet-body__head--xp {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sheet-body__head--xp .sheet-tabs {
+    flex-basis: 100%;
+  }
+
+  .sheet-body__head--xp .sheet-look {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+.sheet-xp {
+  margin-bottom: 12px;
+}
+
+.sheet-xp__intro {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+}
+
+.sheet-xp__pools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-xp__pools li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.sheet-xp__pools .sheet-stepper__btn {
+  width: 34px;
+  height: 34px;
+}
+
+.sheet-xp__pools .sheet-stepper__btn:disabled {
+  opacity: 0.4;
+}
+
+.sheet-xp__amount {
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-xp__grace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: 0.8rem;
+}
+
+/* Reste visible pendant qu'on fait défiler la fiche : on annule sans remonter. */
+.sheet-xp-bar {
+  position: sticky;
+  top: calc(var(--safe-top) + 4px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--primary);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+
+/* En plein écran, l'en-tête tient déjà compte de l'encoche ; on rattrape la marge de la zone qui défile. */
+.sheet-full__main .sheet-xp-bar {
+  top: -8px;
+}
+
+.sheet-xp-bar--failed {
+  border-color: var(--sheet-red);
+}
+
+.sheet-xp-bar .btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 0.9em;
+  font-size: 0.8rem;
+}
+
+/* Prend les couleurs de la feuille qui le porte (vue simple ou fiche du jeu). */
+.sheet-xp-raise {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 2px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sheet-xp-raise[aria-disabled="true"] {
+  border-style: dashed;
+  background: none;
+  opacity: 0.7;
+}
+
+/* Avec les boutons, deux colonnes couperaient les noms des compétences. */
+@container paper (max-width: 899px) {
+  .paper-band__skills:has(.sheet-xp-raise) {
+    columns: auto;
+  }
+}
+
+.paper-band__head .sheet-xp-raise {
+  margin: 4px 0 6px;
+}
+
+.sheet-xp-max {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.sheet-portrait--button {
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.sheet-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sheet-identity + .sheet-grid {
+  margin-top: 14px;
+}
+
+.sheet-identity__portrait {
+  flex-shrink: 0;
+  width: 88px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--chip);
+}
+
+.sheet-identity__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.sheet-identity__facts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 105px), 1fr));
+  gap: 10px 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.sheet-identity__facts dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sheet-identity__facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sheet-identity__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.sheet-identity__stepper .sheet-stepper__btn {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---- Modifier la fiche : ce qui se touche, puis le formulaire ---- */
+
+[data-tap] {
+  cursor: pointer;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-tap]:active {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+[data-tap]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.sheet-edit-mark {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* Le crayon suit son libellé, plutôt que de finir contre la colonne voisine. */
+.sheet-field__label:has(.sheet-edit-mark) {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.sheet-add {
+  margin-top: 6px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.sheet-stat__main[data-tap],
+.sheet-identity__value[data-tap] {
+  min-width: 24px;
+}
+
+.sheet-identity__value {
+  display: block;
+}
+
+.sheet-identity__portrait--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.sheet-editor {
+  outline: none;
+}
+
+.sheet-editor .sheet__body {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.sheet-editor__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-editor__fields input:not([type="checkbox"], [type="radio"], [type="file"]),
+.sheet-editor__fields select,
+.sheet-editor__fields textarea {
+  width: 100%;
+  /* En dessous de 16 px, iOS zoome sur la case. */
+  font-size: 16px;
+}
+
+.sheet-editor__fields textarea {
+  resize: vertical;
+}
+
+.sheet-editor__help {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.sheet-editor__number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheet-editor__number input {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.sheet-editor__number .sheet-stepper__btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.sheet-editor__fields .check-row input[type="radio"] {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* Les boutons restent sous le pouce quand le formulaire défile. */
+.sheet-editor__actions {
+  position: sticky;
+  bottom: calc((var(--safe-bottom) + 24px) * -1);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 0 calc(var(--safe-bottom) + 12px);
+  background: var(--bg);
+}
+
+.sheet-editor__remove {
+  margin-right: auto;
+  color: var(--danger);
+}
+
+.sheet-editor__image {
+  max-width: 180px;
+  max-height: 220px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.sheet-editor__file {
+  position: relative;
+  align-self: flex-start;
+}
+
+.sheet-editor__file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.sheet-lightbox__edit {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 20px);
+}
+
+.sheet-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 16px);
+  background: rgba(4, 18, 27, 0.88);
+}
+
+.sheet-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+}
+
+.sheet-lightbox__close {
+  position: absolute;
+  top: calc(var(--safe-top) + 12px);
+  right: 12px;
+}
+
+/* La caractéristique d'un bloc tient sur une ligne : son nom, puis sa valeur. */
+.sheet-stat-block > .sheet-stat {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 6px 10px;
+}
+
+.sheet-stat-block > .sheet-stat .sheet-stat__label {
+  flex: 1;
+  text-align: left;
+  font-size: 0.78rem;
+}
+
+.sheet-stat-block .sheet-skills__row:has(.sheet-skills__total--zero) {
+  color: var(--muted);
+}
+
+@container sheet (min-width: 600px) {
+  .sheet-section .sheet-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  /* Deux longs textes côte à côte ; seul, il garde toute la largeur. */
+  .sheet-section .sheet-grid__cell--wide.sheet-grid__cell--text:not(:only-child) {
+    grid-column: span 2;
+  }
+
+  .sheet-section .sheet-grid--blocks {
+    display: block;
+    columns: 260px;
+    column-gap: 14px;
+  }
+
+  .sheet-grid--blocks > .sheet-grid__cell {
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  .sheet-section .sheet-zones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .sheet-identity__portrait {
+    width: 128px;
+  }
+
+  .sheet-identity__facts {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  .sheet-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    align-items: start;
+    gap: 0 14px;
+  }
+
+  .sheet-columns > div {
+    min-width: 0;
+  }
+
+  .sheet-columns > div:not(:only-child) .sheet-identity__portrait {
+    width: 96px;
+  }
+
+  .sheet-columns > div:not(:only-child) .sheet-identity__facts {
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  }
+
+  /* Trois colonnes de page ne tiennent pas toujours : les sections coulent dans celles qu'il y a. */
+  .sheet-columns--flow {
+    display: block;
+    /* La marge d'une section en bas de colonne se perd : celle-ci la remplace. */
+    margin-bottom: 14px;
+    columns: 290px;
+    column-gap: 14px;
+  }
+
+  .sheet-columns--flow > div {
+    display: contents;
+  }
+
+  .sheet-columns--flow .sheet-section {
+    break-inside: avoid;
+  }
+
+  /* Une demi-page : deux pavés de front, comme sur un téléphone. */
+  .sheet-columns > div:not(:only-child) .sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------------------------------------------------------------------------

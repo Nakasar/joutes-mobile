@@ -401,6 +401,8 @@ export const endpoints = {
     /** Mes personnages (`?archived=1`), ou les pré-tirés (`?pregens=1`). */
     list: "/characters",
     detail: (characterId: string) => `/characters/${encodeURIComponent(characterId)}`,
+    /** Dépôt d'une image de fiche (portrait, champ « image »). */
+    images: "/characters/images",
     /** Modèles de fiche proposés à la création. */
     templates: "/sheet-templates",
   },

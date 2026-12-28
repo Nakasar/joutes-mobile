@@ -1,11 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getCharacter, type CharacterView } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
+import { ExperienceBar, ExperienceContext, ExperiencePanel, useExperienceState } from "../components/characters/ExperienceMode";
 import { NARROW_TYPES, SheetFieldView } from "../components/characters/SheetFieldView";
+import { isIdentityFact, SheetIdentity, SheetPortrait } from "../components/characters/SheetIdentity";
+import { SheetEditor } from "../components/characters/SheetEditor";
+import { SheetEditingContext, type EditTarget, type SheetEditing } from "../components/characters/sheet-editing";
+import { isStatBlock, pageBlocks } from "../components/characters/sheet-layout";
 import { useSheetState } from "../components/characters/useSheetState";
-import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, SunIcon, XIcon } from "../components/icons";
+import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, ScrollIcon, SunIcon, TrendingUpIcon, XIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { JournalPanel, JournalPicker, JournalProvider, JournalView, NoteComposer, useOptionalJournal } from "../components/characters/Journal";
 import { Tabs } from "../components/Tabs";
@@ -13,20 +18,29 @@ import { useApi } from "../hooks/useApi";
 import { useWakeLock } from "../hooks/useWakeLock";
 import { useSearchParam, useSearchParamState } from "../hooks/useSearchParamState";
 import { config } from "../config";
+import { isInputField } from "../lib/sheet-edit";
+import { useSheetLook } from "../lib/sheet-look";
 import { computeSheet, displayValue, fieldsShownIn, type ComputedSheet, type SheetValues } from "../sheets/compute";
 import type { SheetOp } from "../sheets/ops";
-import { embeddedKeys, templateFields, type SheetField } from "../sheets/template";
+import { embeddedKeys, templateFields, type SheetField, type SheetSection } from "../sheets/template";
+
+/** La fiche du jeu, ses styles et ses polices : chargés quand on la demande. */
+const PaperSheet = lazy(() => import("../components/characters/PaperSheet").then((module) => ({ default: module.PaperSheet })));
 
 type Mode = "session" | "sheet" | "journal";
 
 /** Un texte d'une ligne (nom, espèce) tient dans une demi-largeur. */
 function isNarrow(field: SheetField): boolean {
   // Une caractéristique qui porte ses compétences ou ses champs prend toute la largeur.
-  if (field.type === "stat" && ((field.with?.length ?? 0) > 0 || (field.extras?.length ?? 0) > 0)) return false;
+  if (isStatBlock(field)) return false;
   return NARROW_TYPES.includes(field.type) || (field.type === "text" && !field.multiline);
 }
 
-/** Champs posés en grille : les étroits deux par ligne, les autres sur toute la largeur. */
+/**
+ * Champs posés en grille : les étroits deux par ligne (quatre quand la place le
+ * permet), les autres sur toute la largeur. Les blocs de caractéristique, de
+ * hauteurs très inégales, coulent en colonnes.
+ */
 function FieldGrid({
   fields,
   computed,
@@ -43,9 +57,9 @@ function FieldGrid({
   big?: boolean;
 }) {
   return (
-    <div className="sheet-grid">
+    <div className={`sheet-grid${fields.every(isStatBlock) ? " sheet-grid--blocks" : ""}`}>
       {fields.map((field) => (
-        <div key={field.key} className={`sheet-grid__cell${isNarrow(field) ? "" : " sheet-grid__cell--wide"}`}>
+        <div key={field.key} className={`sheet-grid__cell${isNarrow(field) ? "" : " sheet-grid__cell--wide"}${field.type === "text" ? " sheet-grid__cell--text" : ""}`}>
           <SheetFieldView field={field} computed={computed} values={values} editable={editable(field)} onOps={onOps} big={big} />
         </div>
       ))}
@@ -59,7 +73,7 @@ const SESSION_ORDER: SheetField["type"][] = ["gauge", "dots", "track", "zones", 
 /** Les champs rappelés sur le tiroir Séance fermé : des valeurs courtes. */
 const SUMMARY_TYPES = new Set<SheetField["type"]>(["gauge", "number", "stat", "dots", "track", "percent", "select"]);
 
-function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: Mode; fullscreen: boolean; onExit: () => void }) {
+function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterView; mode: Mode; fullscreen: boolean; onExit: () => void; onHeader: () => void }) {
   const { t } = useTranslation();
   const { character, body, access } = view;
   const writer = access.isOwner ? "owner" : "gm";
@@ -86,7 +100,42 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
   useEffect(() => {
     sync({ values: character.values, overrides: character.overrides });
   }, [character.rev, character.values, character.overrides, sync]);
-  const editable = (field: SheetField) => (editableKeys ? editableKeys.has(field.key) : true);
+  // Le propriétaire seul : le MJ ne touche ni aux caractéristiques ni à l'expérience.
+  const [xpMode, setXpMode] = useState(false);
+  const hasXp = access.isOwner && Boolean(body.experience);
+  const rules = (hasXp && xpMode && (fullscreen || mode === "sheet") && body.experience) || null;
+  const editable = useCallback(
+    (field: SheetField) => {
+      // En mode expérience, caractéristiques et compétences montent en payant : elles ne se saisissent plus.
+      if (rules && (rules.pools[field.key] || rules.skills === field.key)) return false;
+      return editableKeys ? editableKeys.has(field.key) : true;
+    },
+    [editableKeys, rules],
+  );
+  const [target, setTarget] = useState<EditTarget | null>(null);
+  const canEditAny = access.isOwner || (editableKeys?.size ?? 0) > 0;
+  /** Le nom, le sous-titre et le portrait des listes se tirent de la fiche, côté serveur. */
+  const save = useCallback(
+    async (ops: SheetOp[]) => {
+      const failure = await apply(ops);
+      const header = [body.nameField, body.portraitField, ...(body.subtitleFields ?? [])];
+      if (failure === null && ops.some((op) => "key" in op && header.includes(op.key))) onHeader();
+      return failure;
+    },
+    [apply, body, onHeader],
+  );
+  const experience = useExperienceState(rules, computed, state.values, save);
+  const editing = useMemo<SheetEditing>(
+    () => ({
+      canEdit: (field) => editable(field) && isInputField(field, access.isOwner),
+      open: (next) => {
+        // Une case à cocher n'a pas de formulaire : la toucher la bascule.
+        if (computed.fields.get(next.field)?.type === "checkbox") void save([{ op: "set", key: next.field, value: state.values[next.field] !== true }]);
+        else setTarget(next);
+      },
+    }),
+    [editable, access.isOwner, computed, state.values, save],
+  );
   // L'onglet vit dans l'URL : une relecture ou un retour arrière le retrouve.
   const [tab, setTab] = useSearchParam("tab");
   const current = body.tabs.find((item) => item.key === tab) ?? body.tabs[0];
@@ -117,10 +166,56 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
     </div>
   );
   const session = sessionFields.length > 0 ? (
-    <FieldGrid fields={sessionFields} computed={computed} values={state.values} editable={editable} onOps={apply} big />
+    <FieldGrid fields={sessionFields} computed={computed} values={state.values} editable={editable} onOps={save} big />
   ) : null;
+  // La fiche du jeu n'existe que pour les modèles officiels ; les autres gardent celle de l'app.
+  const [look, setLook] = useSheetLook();
+  const hasPaper = Boolean(body.theme && body.theme !== "joutes");
+  const paper = hasPaper && look === "paper";
+  const firstTab = current.key === body.tabs[0]?.key;
+  /** Le portrait est déjà en tête d'écran, ou dans l'en-tête de la fiche : pas une seconde fois en grand. */
+  const portrait = (body.portraitField && access.isOwner ? (state.values[body.portraitField] as string | undefined) : undefined) ?? character.portrait;
+  const portraitField = body.portraitField ? computed.fields.get(body.portraitField) : undefined;
+  const editPortrait = portraitField && editing.canEdit(portraitField) ? () => setTarget({ field: portraitField.key }) : undefined;
+  const fieldsOf = (section: SheetSection) =>
+    [...section.fields, ...character.extraFields.filter((extra) => extra.section === section.key).map((extra) => extra.field)]
+      .filter((field) => !field.private || access.isOwner)
+      // Ce qui est rangé dans le bloc d'une caractéristique ne s'affiche pas seul.
+      .filter((field) => !embedded.has(field.key) && field.key !== body.portraitField);
+  const identityKey = firstTab ? current.sections.find((section) => section.fields.some((field) => field.key === body.nameField))?.key : undefined;
+  const renderSection = (section: SheetSection) => {
+    let fields = fieldsOf(section);
+    let identity: React.ReactNode = null;
+    if (section.key === identityKey) {
+      const facts = fields.filter(isIdentityFact);
+      fields = fields.filter((field) => !isIdentityFact(field));
+      identity = (
+        <SheetIdentity
+          portrait={fullscreen ? portrait : undefined}
+          onEditPortrait={fullscreen || !character.portrait ? editPortrait : undefined}
+          name={character.name || t("characters.unnamed")}
+          facts={facts.filter((field) => field.key !== body.nameField || editing.canEdit(field))}
+          computed={computed}
+          values={state.values}
+          editable={editable}
+          onOps={save}
+        />
+      );
+    }
+    if (fields.length === 0 && !identity) return null;
+    return (
+      <section key={section.key} className="card sheet-section">
+        {section.title && <h2 className="card__title">{section.title}</h2>}
+        {identity}
+        {fields.length > 0 && <FieldGrid fields={fields} computed={computed} values={state.values} editable={editable} onOps={save} />}
+      </section>
+    );
+  };
+  const looseFields = firstTab ? loose.map((extra) => extra.field).filter((field) => !field.private || access.isOwner) : [];
   const sheet = (
-        <>
+    <div className="sheet-body">
+      {(body.tabs.length > 1 || hasPaper || hasXp) && (
+        <div className={`sheet-body__head${hasXp ? " sheet-body__head--xp" : ""}`}>
           {body.tabs.length > 1 && (
             <Tabs
               className="sheet-tabs"
@@ -129,30 +224,79 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
               onSelect={setTab}
             />
           )}
-          {current.sections.map((section) => {
-            const fields = [
-              ...section.fields,
-              ...character.extraFields.filter((extra) => extra.section === section.key).map((extra) => extra.field),
-            ]
-              .filter((field) => !field.private || access.isOwner)
-              // Ce qui est rangé dans le bloc d'une caractéristique ne s'affiche pas seul.
-              .filter((field) => !embedded.has(field.key));
-            if (fields.length === 0) return null;
+          {hasXp && (
+            <button type="button" className={`btn ${xpMode ? "btn--grad" : "btn--outline"} sheet-look`} aria-pressed={xpMode} onClick={() => setXpMode((on) => !on)}>
+              <TrendingUpIcon size={16} /> {t("characters.xp.mode")}
+            </button>
+          )}
+          {hasPaper && (
+            <button
+              type="button"
+              className={`btn ${paper ? "btn--grad" : "btn--outline"} sheet-look`}
+              aria-pressed={paper}
+              onClick={() => setLook(paper ? "simple" : "paper")}
+            >
+              <ScrollIcon size={16} /> {t("characters.gameSheet")}
+            </button>
+          )}
+        </div>
+      )}
+      <ExperiencePanel />
+      <ExperienceBar />
+      {paper ? (
+        <Suspense fallback={<StatusView loading error={null} />}>
+          <PaperSheet
+            body={body}
+            tab={current}
+            computed={computed}
+            values={state.values}
+            extraFields={character.extraFields}
+            loose={looseFields}
+            embedded={embedded}
+            isOwner={access.isOwner}
+          />
+        </Suspense>
+      ) : (
+        <>
+          {pageBlocks(current).map((block, index) => {
+            if (block.kind === "full") return renderSection(block.section);
+            // Une colonne dont il ne reste rien (celle du portrait) ne garde pas sa place.
+            const columns = block.columns.filter((sections) => sections.some((section) => section.key === identityKey || fieldsOf(section).length > 0));
             return (
-              <section key={section.key} className="card sheet-section">
-                {section.title && <h2 className="card__title">{section.title}</h2>}
-                <FieldGrid fields={fields} computed={computed} values={state.values} editable={editable} onOps={apply} />
-              </section>
+              <div key={`band-${index}`} className={`sheet-columns${columns.length > 2 ? " sheet-columns--flow" : ""}`}>
+                {columns.map((sections) => (
+                  <div key={sections[0].key}>{sections.map(renderSection)}</div>
+                ))}
+              </div>
             );
           })}
-          {current.key === body.tabs[0]?.key && loose.length > 0 && (
+          {looseFields.length > 0 && (
             <section className="card sheet-section">
               <h2 className="card__title">{t("characters.addedFields")}</h2>
-              <FieldGrid fields={loose.map((extra) => extra.field)} computed={computed} values={state.values} editable={editable} onOps={apply} />
+              <FieldGrid fields={looseFields} computed={computed} values={state.values} editable={editable} onOps={save} />
             </section>
           )}
-          <p className="muted sheet-web-hint">{t("characters.editOnWeb")}</p>
         </>
+      )}
+      {canEditAny && <p className="muted sheet-web-hint">{t("characters.edit.hint")}</p>}
+    </div>
+  );
+
+  const withEditor = (content: React.ReactNode) => (
+    <SheetEditingContext.Provider value={editing}>
+      <ExperienceContext.Provider value={experience}>{content}</ExperienceContext.Provider>
+      {target && (
+        <SheetEditor
+          key={`${target.field}.${target.item ?? ""}`}
+          target={target}
+          computed={computed}
+          values={state.values}
+          isOwner={access.isOwner}
+          onSave={save}
+          onClose={() => setTarget(null)}
+        />
+      )}
+    </SheetEditingContext.Provider>
   );
 
   if (fullscreen) {
@@ -161,7 +305,7 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
       .slice(0, 3)
       .map((field) => ({ key: field.key, label: field.label, value: displayValue(computed, field, state.values) }))
       .filter((item) => item.value !== "");
-    return (
+    return withEditor(
       <FullscreenSheet
         name={character.name || t("characters.unnamed")}
         subtitle={character.subtitle}
@@ -172,17 +316,17 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
         session={session || rests ? <>{rests}{session}</> : null}
       >
         {sheet}
-      </FullscreenSheet>
+      </FullscreenSheet>,
     );
   }
 
-  return (
+  return withEditor(
     <>
       {statusLine}
       {error && <p className="form-error">{error}</p>}
       {rests}
       {mode === "journal" && access.isOwner ? <JournalView /> : mode === "session" ? (session ?? <p className="muted">{t("characters.noSessionFields")}</p>) : sheet}
-    </>
+    </>,
   );
 }
 
@@ -371,7 +515,18 @@ export function CharacterScreen() {
     if ((location.state as { sheetFullscreen?: boolean } | null)?.sheetFullscreen) navigate(-1);
     else setView(null);
   };
-  const { data, loading, error, reload } = useApi(() => getCharacter(characterId), [characterId]);
+  const { data: loaded, loading, error, reload } = useApi(() => getCharacter(characterId), [characterId]);
+  // Après un changement de nom ou de portrait, l'en-tête se relit seul, sans recharger l'écran.
+  const [header, setHeader] = useState<Pick<CharacterView["character"], "id" | "name" | "subtitle" | "portrait"> | null>(null);
+  const refreshHeader = useCallback(() => {
+    getCharacter(characterId)
+      .then(({ character: { id, name, subtitle, portrait } }) => setHeader({ id, name, subtitle, portrait }))
+      .catch(() => undefined); // L'en-tête garde l'ancien nom jusqu'à la prochaine ouverture.
+  }, [characterId]);
+  const data = useMemo(
+    () => (loaded && header?.id === loaded.character.id ? { ...loaded, character: { ...loaded.character, ...header } } : loaded),
+    [loaded, header],
+  );
   const character = data?.character;
   const webUrl = `${config.webUrl.replace(/\/$/, "")}/characters/${encodeURIComponent(characterId)}`;
 
@@ -396,9 +551,11 @@ export function CharacterScreen() {
       {data && character && (
         <>
           <div className="sheet-hero">
-            <span className="sheet-portrait">
-              {character.portrait ? <img src={character.portrait} alt="" /> : (character.name || "?").slice(0, 1).toUpperCase()}
-            </span>
+            {character.portrait ? (
+              <SheetPortrait src={character.portrait} name={character.name || t("characters.unnamed")} className="sheet-portrait" />
+            ) : (
+              <span className="sheet-portrait">{(character.name || "?").slice(0, 1).toUpperCase()}</span>
+            )}
             <div className="sheet-hero__body">
               {character.subtitle && <p className="sheet-hero__sub">{character.subtitle}</p>}
               <div className="chip-set">
@@ -447,10 +604,10 @@ export function CharacterScreen() {
           </div>
           {data.access.isOwner ? (
             <JournalProvider key={character.id} characterId={character.id} campaignId={character.campaignId}>
-              <Sheet view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} />
+              <Sheet view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} onHeader={refreshHeader} />
             </JournalProvider>
           ) : (
-            <Sheet key={character.id} view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} />
+            <Sheet key={character.id} view={data} mode={mode} fullscreen={fullscreen} onExit={exitFullscreen} onHeader={refreshHeader} />
           )}
         </>
       )}

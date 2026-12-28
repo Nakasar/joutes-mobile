@@ -1,0 +1,985 @@
+/*
+  Fiche du jeu (PaperSheet.tsx) : la structure de la feuille. Les couleurs, les
+  cadres et les polices viennent des habillages de `paper-themes.css`, chargé
+  ensuite. Les colonnes suivent la largeur de la feuille, pas celle de l'écran.
+*/
+
+.paper {
+  container: paper / inline-size;
+}
+
+.paper-root {
+  --font-sheet-sw: Rajdhani;
+  --font-sheet-dnd-title: Cinzel;
+  --font-sheet-dnd: "EB Garamond";
+  --font-sheet-coc-title: "Special Elite";
+  --font-sheet-coc: "Courier Prime";
+  --font-sheet-tor-title: "Uncial Antiqua";
+  --font-sheet-tor: Alegreya;
+  --font-sheet-tor-sc: "Alegreya SC";
+  --font-sheet-td: "IM Fell English";
+  --font-sheet-td-sc: "IM Fell English SC";
+  --font-sheet-l5r: "Cormorant Garamond";
+  --font-sheet-l5r-band: "Fira Sans Condensed";
+  --font-sans: var(--font-body);
+  line-height: 1.4;
+}
+
+.paper-root :is(p, ul, dl, dd, h3) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-root small {
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+}
+
+/* ---------- Page, sections, grilles ---------- */
+
+.paper-page,
+.paper-columns,
+.paper-columns > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.paper-columns > div:empty {
+  display: none;
+}
+
+.paper-section {
+  min-width: 0;
+  padding: 12px 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.paper-title {
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.paper-root .paper-title {
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.paper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.paper-grid.is-1,
+.paper-grid.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.paper-grid > div {
+  min-width: 0;
+}
+
+.paper-grid > .is-wide,
+.paper-grid:not(.is-1, .is-stacked) > .is-span {
+  grid-column: 1 / -1;
+}
+
+@container paper (min-width: 560px) {
+  .paper-grid.is-3,
+  .paper-grid.is-stacked.is-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .paper-grid.is-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .paper-grid.is-stacked.is-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paper-grid:is(.is-3, .is-4):not(.is-stacked) > .is-span {
+    grid-column: span 2;
+  }
+}
+
+/* Deux colonnes de page dès la tablette ; trois seulement quand elles tiennent. */
+@container paper (min-width: 680px) {
+  .paper-columns.is-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .paper-columns:is(.is-3, .is-4) {
+    display: block;
+    columns: 2;
+    column-gap: 14px;
+  }
+
+  .paper-columns:is(.is-3, .is-4) > div {
+    display: contents;
+  }
+
+  .paper-columns:is(.is-3, .is-4) .paper-section {
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  /* Dans une demi-page, quatre champs de front ne tiennent plus. */
+  .paper-columns .paper-grid.is-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container paper (min-width: 1000px) {
+  .paper-columns.is-2 {
+    grid-template-columns: var(--paper-columns);
+  }
+
+  .paper-columns:is(.is-3, .is-4) {
+    display: grid;
+    grid-template-columns: var(--paper-columns);
+    align-items: start;
+    columns: auto;
+  }
+
+  .paper-columns:is(.is-3, .is-4) > div {
+    display: flex;
+  }
+
+  .paper-columns:is(.is-3, .is-4) .paper-section {
+    margin-bottom: 0;
+  }
+}
+
+/* ---------- Champs simples ---------- */
+
+.paper-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+}
+
+.paper-label > :last-child:not(:first-child),
+.paper-gauge__head > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.paper-line {
+  min-height: 1.75em;
+  padding: 1px 2px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.paper-line--long {
+  border-bottom: 0;
+  white-space: pre-wrap;
+}
+
+.paper-line a {
+  color: var(--primary);
+}
+
+.paper-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.paper-box__label,
+.paper-box__sub {
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+}
+
+.paper-box__value {
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.paper-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.paper-checks--row {
+  flex-flow: row wrap;
+  gap: 6px 14px;
+}
+
+.paper-checks li,
+.paper-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paper-checks li.is-on {
+  font-weight: 700;
+}
+
+.paper-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.paper-root .paper-mark--round {
+  border-radius: 50%;
+}
+
+.paper-image {
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 10rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--muted);
+}
+
+.paper-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Te Deum : le portrait en médaillon ovale, au milieu de sa colonne. */
+.paper-root[data-sheet-theme="tedeum"] [data-section="portrait"] .paper-image {
+  margin: 8px auto;
+}
+
+.paper-root[data-sheet-theme="tedeum"] [data-section="portrait"] .paper-label {
+  display: none;
+}
+
+.paper-note {
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.paper-note-title {
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.paper-note p {
+  white-space: pre-wrap;
+}
+
+/* ---------- Losanges, ensō, médaillons, anneaux ---------- */
+
+.paper-shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.paper-shape-label {
+  max-width: 8rem;
+  color: var(--muted-foreground);
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.paper-shape-value {
+  position: relative;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-diamond.is-lg .paper-shape-value {
+  font-size: 1.5em;
+}
+
+.paper-enso svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.paper-diamonds {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.paper-medallion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.paper-medallion-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border: 4px solid var(--border);
+  border-radius: 50%;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.paper-medallion-label {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.paper-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--ring);
+}
+
+.paper-ring__disc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--ring);
+}
+
+.paper-ring__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.paper-ring__glyph {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  background: var(--background);
+  font-size: 12px;
+}
+
+.paper-ring__label {
+  font-weight: 700;
+}
+
+.paper-pentagon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+  margin-bottom: 12px;
+}
+
+/* ---------- Caractéristiques en bloc ou en bandeau ---------- */
+
+.paper-block-title {
+  margin-bottom: 8px;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.paper-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.paper-block-mod {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.paper-block-value {
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.paper-band {
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.paper-band__head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.paper-band-title {
+  font-size: 1.2em;
+}
+
+.paper-band__extras {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.paper-band__extras dt {
+  color: var(--muted-foreground);
+  font-size: 0.75em;
+  line-height: 1.2;
+}
+
+.paper-band__skills {
+  padding: 8px 12px;
+}
+
+@container paper (min-width: 560px) {
+  .paper-band {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+
+  .paper-band__head {
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
+  }
+
+  .paper-band__extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paper-band__skills {
+    columns: 2;
+    column-gap: 20px;
+  }
+}
+
+/* ---------- Compétences ---------- */
+
+.paper-skill-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 1.5px;
+  break-inside: avoid;
+}
+
+.paper-skill-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.paper-skill-name.is-strong > span {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.paper-skill-total,
+.paper-rank-number {
+  flex-shrink: 0;
+  min-width: 1.6em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.paper-ranks {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 3px;
+}
+
+.paper-rank {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--muted-foreground);
+  border-radius: 50%;
+}
+
+.paper-rank.is-on {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+/* L'Anneau Unique : les rangs en losanges d'encre rouge. */
+.paper-root[data-sheet-theme="onering"] .paper-rank {
+  border-color: var(--tor-ink);
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.paper-pool {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.paper-die {
+  width: 11px;
+  height: 11px;
+  border: 1px solid rgb(6 78 59 / 50%);
+  border-radius: 2px;
+  background: #10b981;
+  transform: rotate(45deg);
+}
+
+.paper-die.is-proficiency {
+  border-color: rgb(146 64 14 / 50%);
+  background: #fbbf24;
+}
+
+.paper-skill-family + .paper-skill-family {
+  margin-top: 12px;
+}
+
+.paper-skill-group-title {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.paper-skill-hint {
+  color: var(--muted-foreground);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+.paper-skill-family.has-approaches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.75rem;
+  gap: 12px;
+}
+
+.paper-approaches li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-block: 1.5px;
+}
+
+.paper-approach-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.paper-skill-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@container paper (max-width: 479px) {
+  /* Une piste numérotée a besoin de toute la largeur d'un téléphone. */
+  .paper-grid > div:has(.paper-track) {
+    grid-column: 1 / -1;
+  }
+
+  .paper-skill-family.has-approaches .paper-skill-line {
+    gap: 4px;
+  }
+
+  .paper-skill-family.has-approaches .paper-ranks {
+    gap: 2px;
+  }
+
+  .paper-skill-family.has-approaches .paper-rank {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@container paper (min-width: 480px) {
+  .paper-skill-columns {
+    columns: 2;
+    column-gap: 20px;
+  }
+}
+
+/* ---------- Tableaux ---------- */
+
+.paper-skills-table,
+.paper-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+
+.paper-root table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.paper-root th {
+  padding: 5px 8px;
+  font-size: 0.8em;
+  text-align: left;
+}
+
+.paper-root td {
+  padding: 5px 8px;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+
+.paper-root :is(th, td):is(.is-ranks, .is-total) {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.paper-skill-group td {
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.paper-root .paper-table__detail td {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--muted-foreground);
+  font-size: 0.88em;
+}
+
+.paper-root .paper-table__empty {
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* ---------- Jauges, pistes, points ---------- */
+
+.paper-gauge__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.paper-gauge__bar {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.paper-gauge__bar span {
+  display: block;
+  height: 100%;
+}
+
+.paper-threshold {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.paper-threshold__title {
+  padding: 6px 8px 0;
+  font-size: 0.8em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.paper-threshold__cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.paper-threshold__cells strong {
+  font-size: 1.5rem;
+}
+
+.paper-threshold-label {
+  padding: 2px;
+  background: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.paper-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.paper-track button {
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  opacity: 1;
+}
+
+.paper-track button.is-past {
+  background: var(--muted);
+}
+
+.paper-track button.is-current {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.paper-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 3px;
+}
+
+.paper-dot {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--muted-foreground);
+  border-radius: 50%;
+}
+
+.paper-dot.is-diamond {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.9);
+}
+
+.paper-triple {
+  display: grid;
+  grid-template-columns: minmax(2.5rem, auto) minmax(0, 3.25rem) 2rem;
+  align-items: center;
+  gap: 6px;
+}
+
+.paper-triple__label {
+  font-weight: 700;
+}
+
+.paper-triple__value {
+  padding: 5px 0;
+  border: 1px solid var(--border);
+  background: var(--background);
+  font-size: 1.15em;
+  text-align: center;
+}
+
+.paper-triple__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.paper-triple__parts span {
+  border: 1px solid var(--border);
+}
+
+/* ---------- Cartes et localisations ---------- */
+
+.paper-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 8px;
+}
+
+.paper-card {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.paper-card.is-off {
+  opacity: 0.6;
+}
+
+.paper-card__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.paper-card p {
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+
+.paper-zones {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.paper-silhouette {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: none;
+  height: 100%;
+  opacity: 0.2;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.paper-zone {
+  position: relative;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+}
+
+.paper-zone-title {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.paper-zone dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.paper-zone dt {
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+  font-style: italic;
+}
+
+.paper-zone dd {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.paper-zone dd.paper-zone__number {
+  flex: none;
+  min-width: 2em;
+  margin-left: auto;
+  text-align: center;
+}
+
+.paper-zone-hit {
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+@container paper (min-width: 560px) {
+  .paper-zones.has-silhouette {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .paper-zones.has-silhouette .paper-silhouette {
+    display: block;
+  }
+
+  .paper-zones.has-silhouette .paper-zone.is-wide {
+    grid-column: span 2;
+  }
+}
+
+/* Une valeur qui se touche : un filet au survol ou au clavier, une teinte sous le doigt. */
+.paper [data-tap]:active {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.paper [data-tap]:focus-visible {
+  outline-color: currentColor;
+}
+
+/* Un bouton éteint avale le toucher : il le laisse à la case qui le porte. */
+.paper [data-tap] button:disabled {
+  pointer-events: none;
+}
+
+.paper-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px dashed currentColor;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.8em;
+}

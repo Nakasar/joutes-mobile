@@ -1,0 +1,769 @@
+/*
+  Copie de joutes-app `components/characters/sheet-themes.css` : les habillages
+  des fiches officielles, à garder identiques à l'original à ces détails près :
+  - `.sheet-…` devient `.paper-…` (`styles.css` a déjà ses classes `.sheet-…`) ;
+  - `.aspect-square` devient `.paper-image` ;
+  - les largeurs se lisent sur la place de la fiche (`@container paper`), pas
+    sur l'écran : en paysage, le panneau Séance en prend une partie.
+*/
+/*
+  Habillages des fiches de personnage.
+
+  Chaque thème redéfinit les variables de couleur de Joutes sur la racine de
+  la fiche (`.paper-root[data-sheet-theme=…]`) : les champs, boutons et
+  saisies suivent sans rien changer à leurs classes. Le reste dessine les
+  cadres, les titres et les présentations propres au jeu, en CSS seulement :
+  ni illustration ni logo d'éditeur.
+
+  Classes posées par les composants : `.paper-section`, `.paper-title`,
+  `.paper-medallion`, `.paper-block`, `.paper-threshold`, `.paper-track`,
+  `.paper-skill-group`, `.paper-skills-table`, `.paper-table`.
+*/
+
+/* ---------- Joutes : accent et style des titres d'un modèle de joueur ---------- */
+
+.paper-root {
+  --sheet-accent: var(--primary);
+}
+.paper-root[data-headings="band"] .paper-title {
+  display: block;
+  margin-inline: -1rem;
+  padding: 0.35rem 1rem;
+  background: var(--sheet-accent);
+  color: white;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.paper-root[data-headings="rule"] .paper-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--sheet-accent);
+}
+.paper-root[data-headings="rule"] .paper-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--sheet-accent);
+  opacity: 0.6;
+}
+.paper-root[data-headings="frame"] .paper-section {
+  border-color: var(--sheet-accent);
+  border-width: 2px;
+}
+.paper-root[data-headings="frame"] .paper-title {
+  color: var(--sheet-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+}
+
+/* Titres dans la marge, à la verticale, entre crochets (L5A). */
+.paper-root[data-headings="side"] .paper-section {
+  position: relative;
+  padding-left: 2.75rem;
+}
+.paper-root[data-headings="side"] .paper-title {
+  position: absolute;
+  left: 0.35rem;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 1.6rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  border: 2px solid var(--border);
+  border-left: none;
+  border-radius: 0 14px 14px 0;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---------- Présentations communes : losanges, ensō ---------- */
+
+.paper-diamond {
+  --d: 2.75rem;
+  position: relative;
+  display: inline-flex;
+  width: var(--d);
+  height: var(--d);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.paper-diamond.is-sm { --d: 2rem; }
+.paper-diamond.is-lg { --d: 4rem; }
+.paper-diamond.is-xl { --d: 4.75rem; }
+.paper-diamond::before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1.75px solid var(--sheet-accent);
+  background: var(--background);
+  transform: rotate(45deg);
+}
+.paper-diamond.is-strong::before {
+  border-width: 2.25px;
+  box-shadow: 0 0 0 3px var(--background), 0 0 0 4.5px var(--sheet-accent);
+}
+.paper-enso {
+  --d: 3.75rem;
+  position: relative;
+  display: inline-flex;
+  width: var(--d);
+  height: var(--d);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--foreground);
+  font-size: 1.25rem;
+}
+.paper-enso.is-lg,
+.paper-enso.is-xl { --d: 4.75rem; font-size: 1.5rem; }
+.paper-enso > span { color: var(--foreground); }
+.paper-skill-dotted {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+.paper-skill-dotted::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px dotted var(--muted-foreground);
+  opacity: 0.6;
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-mark-check {
+  display: none;
+}
+
+/* ---------- Commun aux thèmes de jeu ---------- */
+
+.paper-root[data-sheet-theme="starwars"],
+.paper-root[data-sheet-theme="dnd"],
+.paper-root[data-sheet-theme="cthulhu"],
+.paper-root[data-sheet-theme="onering"],
+.paper-root[data-sheet-theme="tedeum"],
+.paper-root[data-sheet-theme="l5r"] {
+  color-scheme: light;
+  position: relative;
+  color: var(--foreground);
+  background: var(--background);
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+}
+/* Sur téléphone, le cadre se fait mince : la place va aux compétences. */
+@container paper (max-width: 559px) {
+  .paper-root[data-sheet-theme="starwars"] {
+    border-width: 7px;
+    padding: 0.6rem;
+  }
+  .paper-root[data-sheet-theme="dnd"],
+  .paper-root[data-sheet-theme="cthulhu"],
+  .paper-root[data-sheet-theme="onering"],
+  .paper-root[data-sheet-theme="tedeum"],
+  .paper-root[data-sheet-theme="l5r"] {
+    padding: 0.85rem 0.6rem;
+  }
+  .paper-root[data-sheet-theme="starwars"] .paper-section {
+    border-width: 3px;
+  }
+  .paper-root[data-sheet-theme="starwars"] .paper-title {
+    margin-inline: -0.75rem;
+  }
+}
+@container paper (min-width: 560px) {
+  .paper-root[data-sheet-theme="starwars"],
+  .paper-root[data-sheet-theme="dnd"],
+  .paper-root[data-sheet-theme="cthulhu"],
+  .paper-root[data-sheet-theme="onering"],
+  .paper-root[data-sheet-theme="l5r"] {
+    padding: 1.75rem;
+  }
+  .paper-root[data-sheet-theme="tedeum"] {
+    padding: 2.5rem;
+  }
+}
+
+/* ---------- Star Wars : cadres métalliques rivetés, panneaux vert pâle du livret ---------- */
+
+.paper-root[data-sheet-theme="starwars"] {
+  --sw-metal: linear-gradient(135deg, #6f777e, #eef1f3 28%, #7f8890 55%, #d9dee2 80%, #5f676e);
+  --sw-ink: #2d3237;
+  --sw-red: #8f2f26;
+  --background: #e6ecda;
+  --foreground: #1d2328;
+  --card: #f5f8ef;
+  --card-foreground: #1d2328;
+  --popover: #f5f8ef;
+  --popover-foreground: #1d2328;
+  --primary: #8f2f26;
+  --primary-foreground: #fff4ef;
+  --secondary: #dfe6d3;
+  --secondary-foreground: #1d2328;
+  --muted: #dfe6d3;
+  --muted-foreground: #586259;
+  --accent: #dfe6d3;
+  --accent-foreground: #1d2328;
+  --border: #b9c2ac;
+  --input: #a9b39c;
+  --ring: #8f2f26;
+  --sheet-accent: #8f2f26;
+  font-family: var(--font-sheet-sw), var(--font-sans), sans-serif;
+  font-size: 15px;
+  border: 12px solid transparent;
+  border-radius: 0;
+  background:
+    radial-gradient(circle, #f6f8f9 0 1.6px, #59616a 2.6px 3.6px, transparent 4.2px) 34px 0 / 12px 12px no-repeat border-box,
+    radial-gradient(circle, #f6f8f9 0 1.6px, #59616a 2.6px 3.6px, transparent 4.2px) calc(100% - 34px) 0 / 12px 12px no-repeat border-box,
+    radial-gradient(circle, #f6f8f9 0 1.6px, #59616a 2.6px 3.6px, transparent 4.2px) 34px 100% / 12px 12px no-repeat border-box,
+    radial-gradient(circle, #f6f8f9 0 1.6px, #59616a 2.6px 3.6px, transparent 4.2px) calc(100% - 34px) 100% / 12px 12px no-repeat border-box,
+    repeating-linear-gradient(0deg, rgb(80 100 70 / 5%) 0 1px, transparent 1px 22px) padding-box,
+    linear-gradient(180deg, #eef2e4, #e1e8d4) padding-box,
+    var(--sw-metal) border-box;
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+  box-shadow: inset 0 0 0 2px var(--sw-ink);
+}
+.paper-root[data-sheet-theme="starwars"] .paper-section {
+  position: relative;
+  border: 5px solid transparent;
+  border-radius: 0;
+  background: linear-gradient(180deg, #f7f9f1, #e8eedd) padding-box, var(--sw-metal) border-box;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  padding-top: 0;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-title {
+  margin: 0 -1rem 0.85rem;
+  padding: 0.45rem 1rem;
+  background: linear-gradient(180deg, #3a4046, #23282c);
+  border-bottom: 3px solid var(--sw-red);
+  color: #eef2e4;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="starwars"] [role="tablist"] {
+  border-color: var(--sw-ink);
+}
+.paper-root[data-sheet-theme="starwars"] [role="tab"] {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-medallion-value {
+  border: 6px solid transparent;
+  background:
+    radial-gradient(circle at 40% 35%, #ffffff, #eef1e6) padding-box,
+    conic-gradient(from 30deg, #7f8890, #f1f4f6, #6f777e, #d9dee2, #7f8890) border-box;
+  box-shadow: 0 0 0 2px var(--sw-ink), 0 3px 0 2px var(--sw-red);
+  color: #1d2328;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-medallion-label {
+  background: var(--sw-ink);
+  color: #eef2e4;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-threshold-label.is-max {
+  background: #5c201a;
+  color: #fde8e4;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-threshold-label.is-current {
+  background: #0e6f8f;
+  color: #ffffff;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-skills-table thead th,
+.paper-root[data-sheet-theme="starwars"] .paper-table thead th {
+  background: linear-gradient(180deg, #3a4046, #23282c);
+  color: #eef2e4;
+  border-bottom: 3px solid var(--sw-red);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-skill-group td {
+  background: linear-gradient(90deg, #8f2f26, #6e2119);
+  color: #fff4ef;
+  letter-spacing: 0.14em;
+}
+.paper-root[data-sheet-theme="starwars"] .paper-skills-table tbody tr:nth-child(even):not(.paper-skill-group) td {
+  background: #e3eadb;
+}
+
+/* ---------- D&D : parchemin et cadres gravés ---------- */
+
+.paper-root[data-sheet-theme="dnd"] {
+  --dnd-ink: #3b2a1c;
+  --dnd-red: #7a1f1a;
+  --background: #ece0c2;
+  --foreground: #2b2118;
+  --card: #f8f0dc;
+  --card-foreground: #2b2118;
+  --popover: #f8f0dc;
+  --popover-foreground: #2b2118;
+  --primary: #7a1f1a;
+  --primary-foreground: #fff8ee;
+  --secondary: #efe2c4;
+  --secondary-foreground: #2b2118;
+  --muted: #efe2c4;
+  --muted-foreground: #6e5b45;
+  --accent: #efe2c4;
+  --accent-foreground: #2b2118;
+  --border: #c9b38c;
+  --input: #b49b74;
+  --ring: #7a1f1a;
+  --sheet-accent: #7a1f1a;
+  font-family: var(--font-sheet-dnd), Georgia, serif;
+  font-size: 15.5px;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgb(255 250 235 / 60%), transparent 60%),
+    radial-gradient(ellipse at 85% 90%, rgb(140 100 50 / 18%), transparent 60%),
+    linear-gradient(180deg, #efe3c6, #e6d5b0);
+  border: 3px solid var(--dnd-ink);
+  outline: 1.5px solid var(--dnd-ink);
+  outline-offset: -10px;
+}
+.paper-root[data-sheet-theme="dnd"] .paper-section {
+  position: relative;
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(180deg, #f8f0dc, #f1e5c8);
+  box-shadow:
+    inset 0 0 0 1.5px var(--dnd-ink),
+    inset 0 0 0 4px #f8f0dc,
+    inset 0 0 0 5px #8a6f4e;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.paper-root[data-sheet-theme="dnd"] .paper-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, var(--dnd-ink) 0 7px, transparent 7px) top left / 14px 14px no-repeat,
+    linear-gradient(225deg, var(--dnd-ink) 0 7px, transparent 7px) top right / 14px 14px no-repeat,
+    linear-gradient(45deg, var(--dnd-ink) 0 7px, transparent 7px) bottom left / 14px 14px no-repeat,
+    linear-gradient(315deg, var(--dnd-ink) 0 7px, transparent 7px) bottom right / 14px 14px no-repeat;
+}
+.paper-root[data-sheet-theme="dnd"] .paper-title,
+.paper-root[data-sheet-theme="dnd"] [role="tab"],
+.paper-root[data-sheet-theme="dnd"] .paper-block-title {
+  font-family: var(--font-sheet-dnd-title), Georgia, serif;
+  color: var(--dnd-red);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="dnd"] .paper-title {
+  text-align: center;
+  font-size: 12.5px;
+}
+.paper-root[data-sheet-theme="dnd"] .paper-block-mod {
+  border: 2px solid var(--dnd-ink);
+  background: #fffaf0;
+  box-shadow: 0 0 0 3px #f1e5c8, 0 0 0 4px #8a6f4e;
+  font-family: var(--font-sheet-dnd-title), Georgia, serif;
+}
+.paper-root[data-sheet-theme="dnd"] .paper-table thead th {
+  font-family: var(--font-sheet-dnd-title), Georgia, serif;
+  color: var(--dnd-red);
+  background: transparent;
+  border-bottom: 2px solid var(--dnd-ink);
+}
+
+/* ---------- Cthulhu : vieux dossier d'enquête ---------- */
+
+.paper-root[data-sheet-theme="cthulhu"] {
+  --coc-ink: #2a2116;
+  --coc-red: #96201a;
+  /* Le fond des saisies : du papier, pas le carton de la chemise (dessinée plus bas). */
+  --background: #fbf5e6;
+  --foreground: #2a2116;
+  --card: #f3e8cc;
+  --card-foreground: #2a2116;
+  --popover: #f5ecd4;
+  --popover-foreground: #2a2116;
+  --primary: #7a1f16;
+  --primary-foreground: #fff8ec;
+  --secondary: #eadcb8;
+  --secondary-foreground: #2a2116;
+  --muted: #eadcb8;
+  --muted-foreground: #6b5636;
+  --accent: #eadcb8;
+  --accent-foreground: #2a2116;
+  --border: #a68b5c;
+  --input: #8a6d3f;
+  --ring: #7a1f16;
+  --sheet-accent: #7a1f16;
+  font-family: var(--font-sheet-coc), "Courier New", monospace;
+  margin-top: 2rem;
+  border-radius: 4px 10px 6px 6px;
+  background:
+    radial-gradient(ellipse 260px 160px at 88% 78%, rgb(120 80 30 / 16%), transparent 70%),
+    radial-gradient(circle 70px at 12% 92%, transparent 52px, rgb(110 70 30 / 18%) 54px, rgb(110 70 30 / 6%) 58px, transparent 62px),
+    radial-gradient(ellipse 400px 260px at 30% 20%, rgb(255 250 230 / 35%), transparent 70%),
+    linear-gradient(180deg, #d9c08b, #cdb07a 60%, #c3a46c);
+  box-shadow: 0 0 0 1px #8a6d3f, inset 0 0 60px rgb(90 60 20 / 35%);
+}
+/* L'onglet de la chemise cartonnée. */
+.paper-root[data-sheet-theme="cthulhu"]::before {
+  content: "";
+  position: absolute;
+  top: -1.75rem;
+  left: 2rem;
+  width: 14rem;
+  max-width: 50%;
+  height: 1.75rem;
+  background: linear-gradient(180deg, #e0c995, #d9c08b);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -1px 0 1px #8a6d3f;
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-section {
+  position: relative;
+  border: none;
+  border-radius: 1px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 25px, rgb(100 130 170 / 16%) 25px 26px),
+    linear-gradient(180deg, #f5ecd4, #efe2c2);
+  box-shadow: 0 1px 0 #b99a63, 0 2px 6px rgb(60 40 10 / 35%);
+}
+/* Un bout de ruban adhésif en haut de chaque feuillet. */
+.paper-root[data-sheet-theme="cthulhu"] .paper-section::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 84px;
+  height: 20px;
+  margin-left: -42px;
+  background: rgb(240 230 190 / 65%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+  transform: rotate(-2deg);
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-title,
+.paper-root[data-sheet-theme="cthulhu"] [role="tab"] {
+  font-family: var(--font-sheet-coc-title), "Courier New", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 16px;
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-title::before,
+.paper-root[data-sheet-theme="cthulhu"] .paper-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--coc-ink) 0 6px, transparent 6px 9px);
+}
+.paper-root[data-sheet-theme="cthulhu"] [data-section="portrait_section"] img,
+.paper-root[data-sheet-theme="cthulhu"] [data-section="portrait_section"] .paper-image {
+  filter: sepia(0.45);
+}
+.paper-root[data-sheet-theme="cthulhu"] [data-section="portrait_section"] .paper-image {
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 6px #f3ead6, 0 0 0 7px #b99a63, 0 4px 10px rgb(0 0 0 / 35%);
+  transform: rotate(2deg);
+  margin: 0.5rem auto;
+}
+/* Sur les pistes : les valeurs passées barrées, la valeur actuelle entourée au crayon rouge. */
+.paper-root[data-sheet-theme="cthulhu"] .paper-track button.is-past {
+  background: none;
+  border-color: transparent;
+  color: #8a7552;
+  text-decoration: line-through;
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-track button.is-current {
+  background: none;
+  border-color: transparent;
+  border-radius: 9999px;
+  color: var(--coc-red);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgb(150 30 22 / 85%);
+  transform: rotate(-8deg);
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-track button.is-future {
+  border-color: transparent;
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-table thead th {
+  font-family: var(--font-sheet-coc-title), "Courier New", monospace;
+  background: transparent;
+  border-bottom: 2px solid var(--coc-ink);
+}
+.paper-root[data-sheet-theme="cthulhu"] .paper-mark.is-on::after {
+  content: "✗";
+  font-family: var(--font-sheet-coc-title), monospace;
+  color: #1d3a8a;
+}
+
+/* ---------- L'Anneau Unique : encre rouge sur parchemin clair, losanges, titres onciaux ---------- */
+
+.paper-root[data-sheet-theme="onering"] {
+  --tor-ink: #b8322a;
+  --background: #fbf6ec;
+  --foreground: #3b2a20;
+  --card: #fbf6ec;
+  --card-foreground: #3b2a20;
+  --popover: #fffaf2;
+  --popover-foreground: #3b2a20;
+  --primary: #b8322a;
+  --primary-foreground: #fff8f2;
+  --secondary: #f3e6d6;
+  --secondary-foreground: #3b2a20;
+  --muted: #f3e6d6;
+  --muted-foreground: #8a4f45;
+  --accent: #f3e6d6;
+  --accent-foreground: #3b2a20;
+  --border: rgb(184 50 42 / 45%);
+  --input: rgb(184 50 42 / 55%);
+  --ring: #b8322a;
+  --sheet-accent: #b8322a;
+  font-family: var(--font-sheet-tor), Georgia, serif;
+  font-size: 15px;
+  background:
+    radial-gradient(ellipse 520px 300px at 85% 12%, rgb(190 150 90 / 12%), transparent 70%),
+    radial-gradient(ellipse 600px 360px at 10% 90%, rgb(170 130 70 / 14%), transparent 70%),
+    linear-gradient(180deg, #fbf6ec, #f6eedd);
+  box-shadow: inset 0 0 0 8px #fbf6ec, inset 0 0 0 9.5px var(--tor-ink), inset 0 0 0 13px #fbf6ec, inset 0 0 0 13.5px rgb(184 50 42 / 55%);
+}
+.paper-root[data-sheet-theme="onering"] .paper-section {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.paper-root[data-sheet-theme="onering"] .paper-title,
+.paper-root[data-sheet-theme="onering"] .paper-block-title,
+.paper-root[data-sheet-theme="onering"] [role="tab"] {
+  font-family: var(--font-sheet-tor-title), Georgia, serif;
+  color: var(--tor-ink);
+  font-weight: 400;
+}
+.paper-root[data-sheet-theme="onering"] .paper-title,
+.paper-root[data-sheet-theme="onering"] .paper-block-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 19px;
+}
+.paper-root[data-sheet-theme="onering"] .paper-title::before,
+.paper-root[data-sheet-theme="onering"] .paper-title::after,
+.paper-root[data-sheet-theme="onering"] .paper-block-title::before,
+.paper-root[data-sheet-theme="onering"] .paper-block-title::after {
+  content: "";
+  flex: 1;
+  border-top: 1.5px solid var(--tor-ink);
+}
+.paper-root[data-sheet-theme="onering"] .paper-title::before {
+  flex: 0 0 1.5rem;
+}
+.paper-root[data-sheet-theme="onering"] .paper-shape-label,
+.paper-root[data-sheet-theme="onering"] .paper-skill-group-title,
+.paper-root[data-sheet-theme="onering"] .paper-table thead th {
+  font-family: var(--font-sheet-tor-sc), Georgia, serif;
+  color: var(--tor-ink);
+  letter-spacing: 0.08em;
+}
+.paper-root[data-sheet-theme="onering"] input,
+.paper-root[data-sheet-theme="onering"] textarea,
+.paper-root[data-sheet-theme="onering"] select {
+  background: rgb(255 255 255 / 45%);
+}
+/* Les rangs en losanges, la case « favorite » pleine d'encre. */
+.paper-root[data-sheet-theme="onering"] .paper-skill-line button[aria-label]:not(.paper-mark) {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.85);
+  border-color: var(--tor-ink);
+}
+.paper-root[data-sheet-theme="onering"] .paper-mark {
+  border-color: var(--tor-ink);
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="onering"] .paper-mark.is-on {
+  background: var(--tor-ink);
+  box-shadow: inset 0 0 0 2px #fbf6ec;
+}
+.paper-root[data-sheet-theme="onering"] .paper-mark-check {
+  display: none;
+}
+
+/* ---------- Te Deum : gravure baroque en noir et blanc, plaques noires ---------- */
+
+.paper-root[data-sheet-theme="tedeum"] {
+  --td-ink: #1b1a18;
+  --background: #fbfaf6;
+  --foreground: #1b1a18;
+  --card: #ffffff;
+  --card-foreground: #1b1a18;
+  --popover: #ffffff;
+  --popover-foreground: #1b1a18;
+  --primary: #1b1a18;
+  --primary-foreground: #ffffff;
+  --secondary: #efede6;
+  --secondary-foreground: #1b1a18;
+  --muted: #efede6;
+  --muted-foreground: #55524b;
+  --accent: #efede6;
+  --accent-foreground: #1b1a18;
+  --border: #77746c;
+  --input: #8a877e;
+  --ring: #1b1a18;
+  --sheet-accent: #1b1a18;
+  font-family: var(--font-sheet-td), Georgia, serif;
+  font-size: 15.5px;
+  background: var(--background);
+  border: 14px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #1b1a18 0 1.2px, transparent 1.2px 5px) 14;
+  outline: 1.5px solid var(--td-ink);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 4px var(--background), inset 0 0 0 5.5px var(--td-ink), inset 0 0 0 9px var(--background), inset 0 0 0 10px var(--td-ink);
+}
+@container paper (max-width: 559px) {
+  .paper-root[data-sheet-theme="tedeum"] {
+    border-width: 7px;
+  }
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-section {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-title {
+  display: flex;
+  justify-content: center;
+}
+/* La plaque noire aux bouts taillés. */
+.paper-root[data-sheet-theme="tedeum"] .paper-title > *,
+.paper-root[data-sheet-theme="tedeum"] .paper-title {
+  font-family: var(--font-sheet-td-sc), Georgia, serif;
+  font-weight: 400;
+  font-size: 18px;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-title {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.3rem 2rem;
+  background: var(--td-ink);
+  color: #fff;
+  clip-path: polygon(0 50%, 12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%);
+}
+.paper-root[data-sheet-theme="tedeum"] [role="tab"],
+.paper-root[data-sheet-theme="tedeum"] .paper-band-title,
+.paper-root[data-sheet-theme="tedeum"] .paper-zone-title,
+.paper-root[data-sheet-theme="tedeum"] .paper-table thead th {
+  font-family: var(--font-sheet-td-sc), Georgia, serif;
+  font-weight: 400;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-band {
+  background: #fff;
+  border: 1.5px solid var(--td-ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #bdbab2;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-zone {
+  background: rgb(255 255 255 / 78%);
+  border: 1.5px solid var(--td-ink);
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-mark {
+  border-radius: 0;
+  border-color: var(--td-ink);
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-mark.is-on {
+  background: var(--td-ink);
+  color: #fff;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-mark.is-on .paper-mark-check {
+  display: none;
+}
+.paper-root[data-sheet-theme="tedeum"] .paper-mark.is-on::after {
+  content: "✠";
+  font-size: 10px;
+}
+.paper-root[data-sheet-theme="tedeum"] [data-section="portrait"] .paper-image,
+.paper-root[data-sheet-theme="tedeum"] [data-section="portrait"] img {
+  border-radius: 50% / 50%;
+  aspect-ratio: 4 / 5;
+  box-shadow: 0 0 0 5px var(--background), 0 0 0 6.5px var(--td-ink);
+}
+
+/* ---------- La Légende des Cinq Anneaux : papier de riz, bandeaux gris-vert, ensō ---------- */
+
+.paper-root[data-sheet-theme="l5r"] {
+  --l5-ink: #2e2e2b;
+  --l5-band: #727767;
+  --background: #ece8de;
+  --foreground: #2e2e2b;
+  --card: #ece8de;
+  --card-foreground: #2e2e2b;
+  --popover: #f6f3ec;
+  --popover-foreground: #2e2e2b;
+  --primary: #4f5546;
+  --primary-foreground: #ffffff;
+  --secondary: #dedad0;
+  --secondary-foreground: #2e2e2b;
+  --muted: #dedad0;
+  --muted-foreground: #5f5f58;
+  --accent: #dedad0;
+  --accent-foreground: #2e2e2b;
+  --border: #a9a597;
+  --input: #9a9a90;
+  --ring: #4f5546;
+  --sheet-accent: #727767;
+  font-family: var(--font-sheet-l5r), Georgia, serif;
+  font-size: 16px;
+  background:
+    radial-gradient(ellipse 500px 300px at 20% 10%, rgb(255 255 255 / 35%), transparent 70%),
+    repeating-linear-gradient(83deg, rgb(120 110 90 / 3.5%) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-12deg, rgb(120 110 90 / 3%) 0 1px, transparent 1px 11px),
+    #ece8de;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-section {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-title {
+  font-family: var(--font-sheet-l5r), Georgia, serif;
+  font-size: 15px;
+  border-color: #9a9a90;
+  color: #55554f;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-skill-group-title,
+.paper-root[data-sheet-theme="l5r"] .paper-table thead th,
+.paper-root[data-sheet-theme="l5r"] .paper-note-title {
+  font-family: var(--font-sheet-l5r-band), sans-serif;
+  background: var(--l5-band);
+  color: #fff;
+  border: none;
+  padding: 0.2rem 0.5rem;
+  letter-spacing: 0.06em;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-skill-group-title > span {
+  color: #fff;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-note {
+  border: none;
+  padding: 0;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-note-title {
+  margin-bottom: 0.25rem;
+}
+.paper-root[data-sheet-theme="l5r"] [role="tab"],
+.paper-root[data-sheet-theme="l5r"] .paper-shape-label {
+  font-family: var(--font-sheet-l5r-band), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.paper-root[data-sheet-theme="l5r"] .paper-skill-line {
+  border-bottom: 1px solid #b9b5a8;
+}
