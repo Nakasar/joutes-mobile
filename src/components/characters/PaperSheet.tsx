@@ -16,6 +16,7 @@ import {
   type ZonesValue,
 } from "../../sheets/compute";
 import { formulaNumber } from "../../sheets/formula";
+import { SPIRAL_STAR, spiralPoints, spiralStages } from "../../sheets/spiral";
 import type { FieldOf, SheetField, SheetSection, SheetTab, SheetTheme, TemplateBody } from "../../sheets/template";
 import { sheetColor } from "./SheetFieldView";
 import { isDerivedSkill } from "../../lib/sheet-edit";
@@ -42,6 +43,7 @@ const FONTS: Partial<Record<SheetTheme, string>> = {
   dnd: "family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600;700",
   cthulhu: "family=Special+Elite&family=Courier+Prime:wght@400;700",
   onering: "family=Uncial+Antiqua&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700",
+  septmer: "family=EB+Garamond:wght@400;600;700&family=Alegreya+Sans+SC:wght@700;800",
   tedeum: "family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC",
   l5r: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans+Condensed:wght@500;600",
 };
@@ -336,6 +338,21 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
       );
     case "ring":
       return <StatRing {...props} />;
+    case "pips": {
+      const max = Math.min(field.max ?? 5, 10);
+      return (
+        <div className="paper-pips">
+          <div className="paper-pips__line" {...tap(field)}>
+            <span>
+              {field.label}
+              {mod !== null && ` (${signed(mod)})`}
+            </span>
+            <Ranks rank={value} max={max} />
+          </div>
+          <StatRaise field={field} value={value} />
+        </div>
+      );
+    }
     case "band": {
       const extras = (field.extras ?? []).map((key) => computed.fields.get(key)).filter((item): item is SheetField => Boolean(item));
       return (
@@ -404,6 +421,45 @@ function NumberTrack({ label, min, max, value }: { label: string; min: number; m
   );
 }
 
+/** Spirale (7e Mer) : les cases vont du bord au centre, chaque étoile porte un effet. */
+function Spiral({ field, current, max }: { field: FieldOf<"gauge">; current: number; max: number }) {
+  const major = field.major ?? 5;
+  const { points, size, ratio } = spiralPoints(max, major);
+  const stages = spiralStages(field.stages ?? [], max, major);
+  const reached = Math.floor(current / major);
+  return (
+    <div className="paper-spiral__body">
+      <div className="paper-spiral__figure" style={{ aspectRatio: ratio }} role="img" aria-label={`${field.label} : ${current} / ${max}`}>
+        {points.map((point, index) => (
+          <span
+            key={index}
+            className={`paper-spiral-step${point.star ? " is-star" : ""}${index < current ? " is-on" : ""}`}
+            style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%`, width: `${size * (point.star ? 135 : 100)}%` }}
+          >
+            <svg viewBox="-6 -6 112 112" aria-hidden>
+              {point.star ? <polygon points={SPIRAL_STAR} /> : <circle cx="50" cy="50" r="42" />}
+              {point.star && (
+                <text x="50" y="52" textAnchor="middle" dominantBaseline="middle">
+                  {(index + 1) / major}
+                </text>
+              )}
+            </svg>
+          </span>
+        ))}
+      </div>
+      {stages.length > 0 && (
+        <ul className="paper-spiral-stages">
+          {stages.map((stage, index) => (
+            <li key={index} className={index < reached ? "is-reached" : undefined}>
+              <strong>{index + 1}.</strong> {stage}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function PaperGauge({ field, computed }: FieldProps<FieldOf<"gauge">>) {
   const { t } = useTranslation();
   const { current, max, temp } = computed.gauge(field.key);
@@ -454,6 +510,14 @@ function PaperGauge({ field, computed }: FieldProps<FieldOf<"gauge">>) {
       <div>
         {head}
         <NumberTrack label={field.label} min={0} max={max} value={current} />
+      </div>
+    );
+  }
+  if (field.look === "spiral" && max !== null && max >= 1 && max <= 60) {
+    return (
+      <div className="paper-spiral">
+        {head}
+        <Spiral field={field} current={current} max={max} />
       </div>
     );
   }
