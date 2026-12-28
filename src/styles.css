@@ -13428,6 +13428,12 @@ a.settings-row:active,
   font-size: 1.7rem;
 }
 
+.sheet-gauge__stages {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
 .sheet-gauge__temp {
   color: var(--sheet-cyan);
   font-size: 0.9rem;

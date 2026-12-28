@@ -51,7 +51,7 @@ export const FIELD_COLORS = ["green", "red", "amber", "violet", "cyan", "slate"]
 export type FieldColor = (typeof FIELD_COLORS)[number];
 
 /** Les habillages des fiches : celui de Joutes, ou celui d'un jeu (modèles officiels). */
-export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r"] as const;
+export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r", "septmer"] as const;
 export type SheetTheme = (typeof SHEET_THEMES)[number];
 
 /** Le style des titres de section, pour les modèles de joueurs. */
@@ -63,9 +63,9 @@ export type HeadingStyle = (typeof HEADING_STYLES)[number];
 export const FIELD_LOOKS = {
   number: ["plain", "diamond", "ring"],
   select: ["menu", "checks"],
-  stat: ["card", "medallion", "block", "diamond", "ring", "band"],
+  stat: ["card", "medallion", "block", "diamond", "ring", "band", "pips"],
   percent: ["card", "triple"],
-  gauge: ["bar", "threshold", "track", "diamond"],
+  gauge: ["bar", "threshold", "track", "diamond", "spiral"],
   dots: ["circle", "diamond"],
   skills: ["list", "table", "nested"],
   zones: ["silhouette", "list"],
@@ -235,6 +235,10 @@ export const fieldSchema = z.discriminatedUnion("type", [
       /** Une jauge qui monte quand ça va mal (stress, blessures). */
       inverted: z.boolean().optional(),
       look: z.enum(FIELD_LOOKS.gauge).optional(),
+      /** Présentation « spiral » : une étoile toutes les `major` cases (5 par défaut). */
+      major: z.number().int().min(2).max(20).optional(),
+      /** Présentation « spiral » : l'effet de chaque étoile ; la dernière étoile porte toujours le dernier. */
+      stages: z.array(z.string().trim().min(1).max(120)).max(10).optional(),
     })
     .strict(),
   z

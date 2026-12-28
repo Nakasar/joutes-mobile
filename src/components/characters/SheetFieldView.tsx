@@ -17,6 +17,7 @@ import {
 import { formulaNumber } from "../../sheets/formula";
 import { isDerivedSkill } from "../../lib/sheet-edit";
 import type { SheetOp } from "../../sheets/ops";
+import { spiralStages } from "../../sheets/spiral";
 import type { FieldOf, SheetField } from "../../sheets/template";
 import { MinusIcon, PencilIcon, PlusIcon } from "../icons";
 import { SkillRaise, StatRaise } from "./ExperienceMode";
@@ -83,6 +84,9 @@ function GaugeField({ field, computed, editable, onOps, big }: FieldViewProps & 
   const { current, max, temp } = computed.gauge(field.key);
   const ratio = max ? Math.max(0, Math.min(1, current / max)) : 0;
   const color = sheetColor(field.color, field.inverted ? "amber" : "green");
+  // Spirale de la mort (7e Mer) : les effets des étoiles déjà atteintes.
+  const major = field.major ?? 5;
+  const reached = field.look === "spiral" && max ? spiralStages(field.stages ?? [], max, major).slice(0, Math.floor(current / major)) : [];
   const steps = big ? [-5, -1, 1, 5] : [-1, 1];
   return (
     <div className={`sheet-gauge${big ? " sheet-gauge--big" : ""}`}>
@@ -98,6 +102,13 @@ function GaugeField({ field, computed, editable, onOps, big }: FieldViewProps & 
         <div className="progress">
           <div className="progress__bar" style={{ width: `${ratio * 100}%`, background: color }} />
         </div>
+      )}
+      {reached.length > 0 && (
+        <ul className="sheet-gauge__stages">
+          {reached.map((stage) => (
+            <li key={stage}>{stage}</li>
+          ))}
+        </ul>
       )}
       {editable && (
         <div className="sheet-gauge__actions">

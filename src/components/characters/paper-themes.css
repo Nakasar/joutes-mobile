@@ -142,6 +142,44 @@
   display: none;
 }
 
+/* ---------- Spirale (7e Mer) : cases rondes et étoiles ---------- */
+
+.paper-spiral-step {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.paper-spiral-step svg {
+  overflow: visible;
+}
+.paper-spiral-step :is(circle, polygon) {
+  fill: var(--background);
+  stroke: var(--sheet-accent);
+  stroke-width: 9;
+  transition: fill 0.15s;
+}
+.paper-spiral-step polygon {
+  stroke: var(--foreground);
+  stroke-width: 7;
+}
+.paper-spiral-step text {
+  fill: var(--foreground);
+  font-size: 42px;
+  font-weight: 700;
+}
+.paper-spiral-step.is-on :is(circle, polygon) {
+  fill: var(--sheet-accent);
+}
+.paper-spiral-step.is-on text {
+  fill: var(--background);
+}
+.paper-spiral-step:not(:disabled):hover :is(circle, polygon) {
+  fill: color-mix(in srgb, var(--sheet-accent) 35%, var(--background));
+}
+.paper-spiral-step.is-on:not(:disabled):hover :is(circle, polygon) {
+  fill: color-mix(in srgb, var(--sheet-accent) 80%, var(--background));
+}
+
 /* ---------- Commun aux thèmes de jeu ---------- */
 
 .paper-root[data-sheet-theme="starwars"],
@@ -149,7 +187,8 @@
 .paper-root[data-sheet-theme="cthulhu"],
 .paper-root[data-sheet-theme="onering"],
 .paper-root[data-sheet-theme="tedeum"],
-.paper-root[data-sheet-theme="l5r"] {
+.paper-root[data-sheet-theme="l5r"],
+.paper-root[data-sheet-theme="septmer"] {
   color-scheme: light;
   position: relative;
   color: var(--foreground);
@@ -167,7 +206,8 @@
   .paper-root[data-sheet-theme="cthulhu"],
   .paper-root[data-sheet-theme="onering"],
   .paper-root[data-sheet-theme="tedeum"],
-  .paper-root[data-sheet-theme="l5r"] {
+  .paper-root[data-sheet-theme="l5r"],
+  .paper-root[data-sheet-theme="septmer"] {
     padding: 0.85rem 0.6rem;
   }
   .paper-root[data-sheet-theme="starwars"] .paper-section {
@@ -182,7 +222,8 @@
   .paper-root[data-sheet-theme="dnd"],
   .paper-root[data-sheet-theme="cthulhu"],
   .paper-root[data-sheet-theme="onering"],
-  .paper-root[data-sheet-theme="l5r"] {
+  .paper-root[data-sheet-theme="l5r"],
+  .paper-root[data-sheet-theme="septmer"] {
     padding: 1.75rem;
   }
   .paper-root[data-sheet-theme="tedeum"] {
@@ -766,4 +807,126 @@
 }
 .paper-root[data-sheet-theme="l5r"] .paper-skill-line {
   border-bottom: 1px solid #b9b5a8;
+}
+
+/* ---------- 7e Mer : carte marine délavée, bandeaux cramoisis de la feuille officielle, rose des vents ---------- */
+
+.paper-root[data-sheet-theme="septmer"] {
+  --sm-red: #7a1212;
+  --sm-gold: #a98438;
+  --sm-rose: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><g fill=%22none%22 stroke=%22%237a1212%22><circle cx=%22100%22 cy=%22100%22 r=%2280%22 stroke-width=%221.4%22/><circle cx=%22100%22 cy=%22100%22 r=%2284%22 stroke-width=%22.6%22/><circle cx=%22100%22 cy=%22100%22 r=%2250%22 stroke=%22%239a7a3c%22 stroke-width=%22.8%22/></g><g stroke=%22%234a2a18%22 stroke-width=%22.5%22><path fill=%22%239a7a3c%22 d=%22M100 100L123.7 42.7 110.6 89.4z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L123.7 42.7 100.0 85.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L157.3 76.3 115.0 100.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L157.3 76.3 110.6 89.4z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L157.3 123.7 110.6 110.6z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L157.3 123.7 115.0 100.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L123.7 157.3 100.0 115.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L123.7 157.3 110.6 110.6z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L76.3 157.3 89.4 110.6z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L76.3 157.3 100.0 115.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L42.7 123.7 85.0 100.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L42.7 123.7 89.4 110.6z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L42.7 76.3 89.4 89.4z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L42.7 76.3 85.0 100.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L76.3 42.7 100.0 85.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L76.3 42.7 89.4 89.4z%22/><path fill=%22%232f5f74%22 d=%22M100 100L152.3 47.7 118.0 100.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L152.3 47.7 100.0 82.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L152.3 152.3 100.0 118.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L152.3 152.3 118.0 100.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L47.7 152.3 82.0 100.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L47.7 152.3 100.0 118.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L47.7 47.7 100.0 82.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L47.7 47.7 82.0 100.0z%22/><path fill=%22%237a1212%22 d=%22M100 100L100.0 6.0 114.1 85.9z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L100.0 6.0 85.9 85.9z%22/><path fill=%22%237a1212%22 d=%22M100 100L194.0 100.0 114.1 114.1z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L194.0 100.0 114.1 85.9z%22/><path fill=%22%237a1212%22 d=%22M100 100L100.0 194.0 85.9 114.1z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L100.0 194.0 114.1 114.1z%22/><path fill=%22%237a1212%22 d=%22M100 100L6.0 100.0 85.9 85.9z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L6.0 100.0 85.9 114.1z%22/></g><circle cx=%22100%22 cy=%22100%22 r=%225%22 fill=%22%23f3e3c4%22 stroke=%22%237a1212%22/></svg>");
+  --background: #fbf4ec;
+  --foreground: #221a17;
+  --card: #fffdfa;
+  --card-foreground: #221a17;
+  --popover: #fffdfa;
+  --popover-foreground: #221a17;
+  --primary: #7a1212;
+  --primary-foreground: #fff8f0;
+  --secondary: #efe4d8;
+  --secondary-foreground: #221a17;
+  --muted: #efe4d8;
+  --muted-foreground: #66574f;
+  --accent: #efe4d8;
+  --accent-foreground: #221a17;
+  --border: #cdb9a6;
+  --input: #b9a18c;
+  --ring: #7a1212;
+  --sheet-accent: #7a1212;
+  font-family: var(--font-sheet-dnd), Georgia, serif;
+  font-size: 16px;
+  border: 1px solid var(--sm-red);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 4px #fbf4ec, inset 0 0 0 5px var(--sm-gold);
+  background:
+    url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22 opacity=%22.22%22><g fill=%22none%22 stroke=%22%237a1212%22><circle cx=%22100%22 cy=%22100%22 r=%2280%22 stroke-width=%221.4%22/><circle cx=%22100%22 cy=%22100%22 r=%2284%22 stroke-width=%22.6%22/><circle cx=%22100%22 cy=%22100%22 r=%2250%22 stroke=%22%239a7a3c%22 stroke-width=%22.8%22/></g><g stroke=%22%234a2a18%22 stroke-width=%22.5%22><path fill=%22%239a7a3c%22 d=%22M100 100L123.7 42.7 110.6 89.4z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L123.7 42.7 100.0 85.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L157.3 76.3 115.0 100.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L157.3 76.3 110.6 89.4z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L157.3 123.7 110.6 110.6z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L157.3 123.7 115.0 100.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L123.7 157.3 100.0 115.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L123.7 157.3 110.6 110.6z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L76.3 157.3 89.4 110.6z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L76.3 157.3 100.0 115.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L42.7 123.7 85.0 100.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L42.7 123.7 89.4 110.6z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L42.7 76.3 89.4 89.4z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L42.7 76.3 85.0 100.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L76.3 42.7 100.0 85.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L76.3 42.7 89.4 89.4z%22/><path fill=%22%232f5f74%22 d=%22M100 100L152.3 47.7 118.0 100.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L152.3 47.7 100.0 82.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L152.3 152.3 100.0 118.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L152.3 152.3 118.0 100.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L47.7 152.3 82.0 100.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L47.7 152.3 100.0 118.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L47.7 47.7 100.0 82.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L47.7 47.7 82.0 100.0z%22/><path fill=%22%237a1212%22 d=%22M100 100L100.0 6.0 114.1 85.9z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L100.0 6.0 85.9 85.9z%22/><path fill=%22%237a1212%22 d=%22M100 100L194.0 100.0 114.1 114.1z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L194.0 100.0 114.1 85.9z%22/><path fill=%22%237a1212%22 d=%22M100 100L100.0 194.0 85.9 114.1z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L100.0 194.0 114.1 114.1z%22/><path fill=%22%237a1212%22 d=%22M100 100L6.0 100.0 85.9 85.9z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L6.0 100.0 85.9 114.1z%22/></g><circle cx=%22100%22 cy=%22100%22 r=%225%22 fill=%22%23f3e3c4%22 stroke=%22%237a1212%22/></svg>") right -110px top -110px / 380px no-repeat,
+    url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22 opacity=%22.22%22><g fill=%22none%22 stroke=%22%237a1212%22><circle cx=%22100%22 cy=%22100%22 r=%2280%22 stroke-width=%221.4%22/><circle cx=%22100%22 cy=%22100%22 r=%2284%22 stroke-width=%22.6%22/><circle cx=%22100%22 cy=%22100%22 r=%2250%22 stroke=%22%239a7a3c%22 stroke-width=%22.8%22/></g><g stroke=%22%234a2a18%22 stroke-width=%22.5%22><path fill=%22%239a7a3c%22 d=%22M100 100L123.7 42.7 110.6 89.4z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L123.7 42.7 100.0 85.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L157.3 76.3 115.0 100.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L157.3 76.3 110.6 89.4z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L157.3 123.7 110.6 110.6z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L157.3 123.7 115.0 100.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L123.7 157.3 100.0 115.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L123.7 157.3 110.6 110.6z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L76.3 157.3 89.4 110.6z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L76.3 157.3 100.0 115.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L42.7 123.7 85.0 100.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L42.7 123.7 89.4 110.6z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L42.7 76.3 89.4 89.4z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L42.7 76.3 85.0 100.0z%22/><path fill=%22%239a7a3c%22 d=%22M100 100L76.3 42.7 100.0 85.0z%22/><path fill=%22%23e9d9ae%22 d=%22M100 100L76.3 42.7 89.4 89.4z%22/><path fill=%22%232f5f74%22 d=%22M100 100L152.3 47.7 118.0 100.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L152.3 47.7 100.0 82.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L152.3 152.3 100.0 118.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L152.3 152.3 118.0 100.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L47.7 152.3 82.0 100.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L47.7 152.3 100.0 118.0z%22/><path fill=%22%232f5f74%22 d=%22M100 100L47.7 47.7 100.0 82.0z%22/><path fill=%22%23cfe0e0%22 d=%22M100 100L47.7 47.7 82.0 100.0z%22/><path fill=%22%237a1212%22 d=%22M100 100L100.0 6.0 114.1 85.9z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L100.0 6.0 85.9 85.9z%22/><path fill=%22%237a1212%22 d=%22M100 100L194.0 100.0 114.1 114.1z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L194.0 100.0 114.1 85.9z%22/><path fill=%22%237a1212%22 d=%22M100 100L100.0 194.0 85.9 114.1z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L100.0 194.0 114.1 114.1z%22/><path fill=%22%237a1212%22 d=%22M100 100L6.0 100.0 85.9 85.9z%22/><path fill=%22%23f3e3c4%22 d=%22M100 100L6.0 100.0 85.9 114.1z%22/></g><circle cx=%22100%22 cy=%22100%22 r=%225%22 fill=%22%23f3e3c4%22 stroke=%22%237a1212%22/></svg>") left -170px bottom -170px / 520px no-repeat,
+    repeating-conic-gradient(from 11.25deg at calc(100% - 80px) 80px, rgb(90 70 40 / 14%) 0 0.12deg, transparent 0.12deg 22.5deg),
+    repeating-conic-gradient(from 0deg at 90px calc(100% - 90px), rgb(90 70 40 / 11%) 0 0.12deg, transparent 0.12deg 22.5deg),
+    linear-gradient(100deg, #bcd0cf, #f3eee3 24%, #fbf4ec 52%, #eceadb 78%, #d3dac8);
+}
+.paper-root[data-sheet-theme="septmer"] .paper-section {
+  padding: 1rem;
+  border: none;
+  border-radius: 0;
+  background: rgb(255 253 250 / 93%);
+  box-shadow: 0 1px 5px rgb(70 45 25 / 22%);
+}
+/* Le bandeau dépasse du cadre, aux bords un peu déchirés. */
+.paper-root[data-sheet-theme="septmer"] .paper-title {
+  margin: -1rem calc(-1rem - 5px) 0.85rem;
+  padding: 0.3rem 1rem 0.35rem;
+  background: linear-gradient(90deg, #6b0e0e, #861818 45%, #6b0e0e);
+  color: #fff8f0;
+  font-family: var(--font-sheet-7m-title), var(--font-sheet-dnd), Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  text-align: center;
+  clip-path: polygon(0 6%, 14% 0, 37% 4%, 62% 0, 86% 5%, 100% 0, 99.4% 48%, 100% 96%, 81% 100%, 55% 95%, 30% 100%, 9% 96%, 0 100%, 0.6% 52%);
+}
+.paper-root[data-sheet-theme="septmer"] [role="tab"],
+.paper-root[data-sheet-theme="septmer"] .paper-note-title,
+.paper-root[data-sheet-theme="septmer"] .paper-table thead th {
+  font-family: var(--font-sheet-7m-title), var(--font-sheet-dnd), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.paper-root[data-sheet-theme="septmer"] [role="tab"] {
+  font-size: 17px;
+}
+.paper-root[data-sheet-theme="septmer"] .paper-table thead th,
+.paper-root[data-sheet-theme="septmer"] .paper-note-title {
+  color: var(--sm-red);
+  text-transform: none;
+}
+.paper-root[data-sheet-theme="septmer"] .paper-note {
+  border: none;
+  border-top: 1px solid var(--sm-gold);
+  border-radius: 0;
+  padding: 0.6rem 0 0;
+  text-align: center;
+}
+/* Les cases de saisie restent couleur papier, même quand le site est en sombre. */
+.paper-root[data-sheet-theme="septmer"] :is(input:not([type="checkbox"]), textarea) {
+  border-color: var(--border);
+  border-radius: 3px;
+  background: rgb(251 244 236 / 85%);
+}
+/* L'identité s'écrit sur un trait de pinceau, comme sur la feuille. */
+.paper-root[data-sheet-theme="septmer"] :is([data-section="identite"], [data-section="navire"], [data-section="duel"]) :is(input:not(.paper-table input), .paper-line) {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 100%, var(--sm-red) 0 55%, transparent 100%) center bottom / 100% 2.5px no-repeat;
+}
+.paper-root[data-sheet-theme="septmer"] :is([data-section="identite"], [data-section="navire"], [data-section="duel"]) input:focus-visible {
+  outline: 2px solid var(--sm-red);
+  outline-offset: 1px;
+}
+/* Le portrait en médaillon, sur la rose des vents. */
+.paper-root[data-sheet-theme="septmer"] [data-section="portrait"] {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.paper-root[data-sheet-theme="septmer"] [data-section="portrait"] .text-xs.text-muted-foreground:first-child {
+  display: none;
+}
+.paper-root[data-sheet-theme="septmer"] [data-section="portrait"] .paper-image {
+  width: 74%;
+  max-width: 15rem;
+  margin-inline: auto;
+  border: none;
+  border-radius: 50%;
+  background-color: #f6ecdd;
+  box-shadow: 0 0 0 4px #fffdfa, 0 0 0 6px var(--sm-red), 0 0 0 9px #fffdfa, 0 0 0 10.5px var(--sm-gold), 0 4px 14px rgb(70 45 25 / 45%);
+}
+.paper-root[data-sheet-theme="septmer"] .paper-pips {
+  font-size: 17px;
+}
+.paper-root[data-sheet-theme="septmer"] .paper-spiral-stages .is-reached {
+  color: var(--sm-red);
 }
