@@ -13718,6 +13718,10 @@ a.settings-row:active,
 }
 
 /* Fiches façon papier : losanges, groupes de compétences, blocs de caractéristique, détail sous une ligne. */
+.sheet-dot--square {
+  border-radius: 3px;
+}
+
 .sheet-dot--diamond {
   border-radius: 3px;
   transform: rotate(45deg) scale(0.8);

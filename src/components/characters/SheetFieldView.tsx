@@ -4,6 +4,7 @@ import {
   groupSkillRows,
   signed,
   skillRows,
+  skillTotal,
   type CardValue,
   type ComputedSheet,
   type FileValue,
@@ -158,7 +159,7 @@ function DotsField({ field, computed, editable, onOps, big }: FieldViewProps & {
               disabled={!editable}
               aria-label={`${field.label} ${index + 1}`}
               aria-pressed={on}
-              className={`sheet-dot${big ? " sheet-dot--big" : ""}${field.look === "diamond" ? " sheet-dot--diamond" : ""}`}
+              className={`sheet-dot${big ? " sheet-dot--big" : ""}${field.look === "diamond" ? " sheet-dot--diamond" : field.look === "square" ? " sheet-dot--square" : ""}`}
               style={on ? { background: color, borderColor: color } : undefined}
               onClick={() => onOps([{ op: "set", key: field.key, value: on && index === checked - 1 ? index : index + 1 }])}
             />
@@ -244,7 +245,7 @@ function SkillLine({ skills, row, label, result, as = "li" }: { as?: "li" | "div
       ) : skills.mode === "rank" ? (
         <span className={`sheet-skills__total${result.rank === 0 ? " sheet-skills__total--zero" : ""}`}>{result.rank}</span>
       ) : (
-        <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
+        <span className="sheet-skills__total">{skillTotal(skills, result.total)}</span>
       )}
       <SkillRaise skills={skills} rowKey={row.key} label={row.label} />
     </Tag>

@@ -2,6 +2,7 @@
   Copie de joutes-app `components/characters/sheet-themes.css` : les habillages
   des fiches officielles, à garder identiques à l'original à ces détails près :
   - `.sheet-…` devient `.paper-…` (`styles.css` a déjà ses classes `.sheet-…`) ;
+  - `.sheet-box` devient `.paper-box-step` (`.paper-box` sert déjà) ;
   - `.aspect-square` devient `.paper-image` ;
   - les largeurs se lisent sur la place de la fiche (`@container paper`), pas
     sur l'écran : en paysage, le panneau Séance en prend une partie.
@@ -180,6 +181,229 @@
   fill: color-mix(in srgb, var(--sheet-accent) 80%, var(--background));
 }
 
+/* ---------- Cadrans octogonaux, plaques et cases (Alien) ---------- */
+
+.paper-octagon {
+  --d: 3rem;
+  position: relative;
+  display: inline-flex;
+  width: var(--d);
+  height: var(--d);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.paper-octagon.is-sm { --d: 2.6rem; }
+.paper-octagon.is-lg { --d: 3.9rem; }
+.paper-octagon > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.paper-octagon polygon {
+  fill: var(--background);
+}
+.paper-octagon path {
+  fill: none;
+  stroke: var(--sheet-accent);
+  stroke-width: 6;
+}
+.paper-octagon-value {
+  position: relative;
+  color: var(--foreground);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.paper-octagon.is-sm .paper-octagon-value {
+  font-size: 0.95rem;
+}
+.paper-octagon.is-lg .paper-octagon-value {
+  font-size: 1.5rem;
+}
+/* Une valeur calculée reste au centre : son crayon se tient à gauche du cadran. */
+.paper-octagon-value button {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1.1rem);
+  transform: translateY(-50%);
+}
+.paper-root .paper-octagon input,
+.paper-octagon input {
+  width: calc(var(--d) - 0.6rem);
+  height: calc(var(--d) - 0.9rem);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: center;
+  appearance: textfield;
+}
+.paper-octagon input::-webkit-inner-spin-button,
+.paper-octagon input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.paper-octagon-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+.paper-octagon-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.paper-octagon-block {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.6rem;
+}
+.paper-plate {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--muted);
+}
+.paper-plate-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.15;
+  hyphens: auto;
+}
+.paper-plate .paper-plate-dice {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+/* Les compétences d'un attribut, trois de front ; trop à l'étroit, le nom passe sous le cadran. */
+.paper-compass-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.paper-compass {
+  container-type: inline-size;
+}
+.paper-compass-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+.paper-compass-core {
+  position: relative;
+  width: 14rem;
+  height: 13.5rem;
+  margin-inline: auto;
+}
+.paper-compass-core > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.paper-compass-core > svg path {
+  fill: none;
+  stroke: var(--sheet-accent);
+  stroke-width: 1.5;
+}
+.paper-compass-core > div {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.paper-compass-core > .is-n { left: 50%; top: 0; }
+.paper-compass-core > .is-w { left: 17%; top: 35%; }
+.paper-compass-core > .is-e { left: 83%; top: 35%; }
+.paper-compass-core > .is-s { left: 50%; bottom: 0; }
+.paper-compass-core > .is-n .paper-octagon-stat {
+  flex-direction: column-reverse;
+}
+.paper-compass-title {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+@container (max-width: 23.99rem) {
+  .paper-plate.is-skill {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: 0.35rem 0.25rem 0.45rem;
+    text-align: center;
+  }
+  .paper-plate.is-skill .paper-plate-label {
+    flex: none;
+    max-width: 100%;
+    font-size: 0.62rem;
+    letter-spacing: 0;
+    hyphens: auto;
+  }
+}
+@container (min-width: 27rem) {
+  .paper-compass-grid {
+    grid-template: "n n n" auto "w c e" auto "s s s" auto / minmax(0, 1fr) 12.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .paper-compass-core { grid-area: c; width: 12.5rem; }
+  .paper-compass-side.is-n { grid-area: n; }
+  .paper-compass-side.is-w { grid-area: w; }
+  .paper-compass-side.is-e { grid-area: e; }
+  .paper-compass-side.is-s { grid-area: s; }
+  .paper-compass-title { display: none; }
+  .paper-compass-side:is(.is-w, .is-e) .paper-compass-group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  /* Au-dessus et au-dessous du losange, le cadran surmonte le nom ; sur les côtés il se tient à l'extérieur, comme sur la feuille. */
+  .paper-compass-side:is(.is-n, .is-s) .paper-plate {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.3rem 0.4rem 0.45rem;
+    text-align: center;
+  }
+  .paper-compass-side:is(.is-n, .is-s) .paper-plate-label {
+    flex: none;
+    max-width: 100%;
+  }
+  .paper-compass-side:is(.is-w, .is-e) .paper-plate {
+    padding-left: 0.55rem;
+    gap: 0.3rem;
+  }
+  .paper-compass-side:is(.is-w, .is-e) .paper-plate-label {
+    font-size: 0.64rem;
+    letter-spacing: 0;
+  }
+  .paper-compass-side.is-w .paper-plate {
+    flex-direction: row-reverse;
+    padding: 0.2rem 0.55rem 0.2rem 0.2rem;
+    text-align: right;
+  }
+}
+.paper-box-step {
+  padding: 0;
+  border: 1.5px solid var(--muted-foreground);
+  border-radius: 1px;
+  background: var(--background);
+}
+.paper-box-step.is-on {
+  border-color: var(--sheet-accent);
+  background: var(--sheet-accent);
+}
+
 /* ---------- Commun aux thèmes de jeu ---------- */
 
 .paper-root[data-sheet-theme="starwars"],
@@ -188,7 +412,8 @@
 .paper-root[data-sheet-theme="onering"],
 .paper-root[data-sheet-theme="tedeum"],
 .paper-root[data-sheet-theme="l5r"],
-.paper-root[data-sheet-theme="septmer"] {
+.paper-root[data-sheet-theme="septmer"],
+.paper-root[data-sheet-theme="alien"] {
   color-scheme: light;
   position: relative;
   color: var(--foreground);
@@ -207,7 +432,8 @@
   .paper-root[data-sheet-theme="onering"],
   .paper-root[data-sheet-theme="tedeum"],
   .paper-root[data-sheet-theme="l5r"],
-  .paper-root[data-sheet-theme="septmer"] {
+  .paper-root[data-sheet-theme="septmer"],
+  .paper-root[data-sheet-theme="alien"] {
     padding: 0.85rem 0.6rem;
   }
   .paper-root[data-sheet-theme="starwars"] .paper-section {
@@ -223,7 +449,8 @@
   .paper-root[data-sheet-theme="cthulhu"],
   .paper-root[data-sheet-theme="onering"],
   .paper-root[data-sheet-theme="l5r"],
-  .paper-root[data-sheet-theme="septmer"] {
+  .paper-root[data-sheet-theme="septmer"],
+  .paper-root[data-sheet-theme="alien"] {
     padding: 1.75rem;
   }
   .paper-root[data-sheet-theme="tedeum"] {
@@ -929,4 +1156,292 @@
 }
 .paper-root[data-sheet-theme="septmer"] .paper-spiral-stages .is-reached {
   color: var(--sm-red);
+}
+
+/* ---------- Alien : console de bord sur fond d'étoiles, plaques vert pâle aux coins coupés, cadrans octogonaux ---------- */
+
+.paper-root[data-sheet-theme="alien"] {
+  --al-mint: #9fd8c3;
+  --al-plate: linear-gradient(160deg, #b4c9bd, #d5ddd3 45%, #b7cdc1);
+  color-scheme: dark;
+  --background: #0a1110;
+  --foreground: #cfe9df;
+  --card: #101a18;
+  --card-foreground: #cfe9df;
+  --popover: #101a18;
+  --popover-foreground: #cfe9df;
+  --primary: #9fd8c3;
+  --primary-foreground: #0a1110;
+  --secondary: #1b2a26;
+  --secondary-foreground: #cfe9df;
+  --muted: #1b2a26;
+  --muted-foreground: #93b5a9;
+  --accent: #1b2a26;
+  --accent-foreground: #cfe9df;
+  --border: #35564b;
+  --input: #35564b;
+  --ring: #9fd8c3;
+  --sheet-accent: #9fd8c3;
+  font-family: var(--font-sheet-alien), sans-serif;
+  font-size: 15px;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--al-mint), var(--al-mint)) 26px 6px / calc(100% - 52px) 2px no-repeat,
+    linear-gradient(var(--al-mint), var(--al-mint)) 26px calc(100% - 6px) / calc(100% - 52px) 2px no-repeat,
+    linear-gradient(var(--al-mint), var(--al-mint)) 6px 26px / 2px calc(100% - 52px) no-repeat,
+    linear-gradient(var(--al-mint), var(--al-mint)) calc(100% - 6px) 26px / 2px calc(100% - 52px) no-repeat,
+    linear-gradient(135deg, transparent 21.4px, var(--al-mint) 21.4px 23.4px, transparent 23.4px) 0 0 / 34px 34px no-repeat,
+    linear-gradient(225deg, transparent 21.4px, var(--al-mint) 21.4px 23.4px, transparent 23.4px) 100% 0 / 34px 34px no-repeat,
+    linear-gradient(45deg, transparent 21.4px, var(--al-mint) 21.4px 23.4px, transparent 23.4px) 0 100% / 34px 34px no-repeat,
+    linear-gradient(315deg, transparent 21.4px, var(--al-mint) 21.4px 23.4px, transparent 23.4px) 100% 100% / 34px 34px no-repeat,
+    repeating-linear-gradient(0deg, rgb(150 220 195 / 3%) 0 1px, transparent 1px 4px),
+    url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22><circle cx=%22170%22 cy=%2282%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%2229%22 cy=%2242%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22303%22 cy=%2234%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%2249%22 cy=%22227%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22128%22 cy=%2251%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22294%22 cy=%2268%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22326%22 cy=%22303%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22304%22 cy=%22208%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%2228%22 cy=%22290%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22219%22 cy=%2278%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22162%22 cy=%22291%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22302%22 cy=%22297%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%2254%22 cy=%22285%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%2235%22 cy=%22321%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22353%22 cy=%22277%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22243%22 cy=%22304%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22158%22 cy=%22132%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22129%22 cy=%2246%22 r=%221%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22258%22 cy=%22180%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22316%22 cy=%2242%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22219%22 cy=%2289%22 r=%221%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22255%22 cy=%22220%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%2244%22 cy=%22290%22 r=%221%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22360%22 cy=%22184%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22238%22 cy=%2240%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22247%22 cy=%22361%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22379%22 cy=%22364%22 r=%221%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%22300%22 cy=%22353%22 r=%221.5%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22371%22 cy=%22202%22 r=%221%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22241%22 cy=%22186%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.8%22/><circle cx=%2264%22 cy=%22257%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22152%22 cy=%2271%22 r=%220.8%22 fill=%22%23dff%22 opacity=%220.5%22/><circle cx=%22205%22 cy=%22259%22 r=%220.6%22 fill=%22%23dff%22 opacity=%220.3%22/><circle cx=%22234%22 cy=%22210%22 r=%221%22 fill=%22%23dff%22 opacity=%220.3%22/></svg>"),
+    #070b0a;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+/* Le titre sur l'espace, et la languette de la plaque qui remonte à sa droite. */
+.paper-root[data-sheet-theme="alien"] .paper-title {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 0.6rem;
+  color: var(--al-mint);
+  font-family: var(--font-sheet-alien-title), ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="alien"] .paper-title::after {
+  content: "";
+  flex: 1;
+  height: 9px;
+  background: #c3d2c8;
+  clip-path: polygon(9px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+}
+/* Les plaques : encre foncée sur métal pâle. */
+.paper-root[data-sheet-theme="alien"] .paper-section > :not(.paper-title),
+.paper-root[data-sheet-theme="alien"] .paper-plate,
+.paper-root[data-sheet-theme="alien"] .paper-section[data-section="identite"] > * > div,
+.paper-root[data-sheet-theme="alien"] .paper-section[data-section="v_identite"] > * > div {
+  color-scheme: light;
+  --background: #dbe8df;
+  --foreground: #15302a;
+  --card: #dbe8df;
+  --card-foreground: #15302a;
+  --primary: #1d5c4e;
+  --primary-foreground: #eef6f1;
+  --secondary: #a9c3b6;
+  --secondary-foreground: #15302a;
+  --muted: #a9c3b6;
+  --muted-foreground: #35564b;
+  --accent: #a9c3b6;
+  --accent-foreground: #15302a;
+  --border: #7fa294;
+  --input: #7fa294;
+  --ring: #1d5c4e;
+  color: var(--foreground);
+}
+.paper-root[data-sheet-theme="alien"] .paper-section > :not(.paper-title) {
+  padding: 0.75rem 0.85rem 1rem;
+  background: linear-gradient(rgb(255 255 255 / 12%), transparent 40%), repeating-linear-gradient(90deg, rgb(20 60 50 / 3%) 0 1px, transparent 1px 3px), var(--al-plate);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 46% 100%, calc(46% - 9px) calc(100% - 8px), 11px calc(100% - 8px), 0 calc(100% - 19px));
+}
+/* Sans titre, consommables, cadrans, attributs : pas de plaque commune, chacun la sienne. */
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="portrait"], [data-section="identite"], [data-section="v_identite"], [data-section="attributs"], [data-section="consommables"], [data-section="encombrement_section"], [data-section="progression"], [data-section="v_caracteristiques"]) > :not(.paper-title) {
+  padding: 0;
+  background: transparent;
+  clip-path: none;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="attributs"], [data-section="consommables"], [data-section="encombrement_section"], [data-section="progression"], [data-section="v_caracteristiques"]) .paper-title {
+  margin-bottom: 0.4rem;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="attributs"], [data-section="consommables"], [data-section="encombrement_section"], [data-section="progression"], [data-section="v_caracteristiques"]) .paper-title::after {
+  height: 1px;
+  margin-bottom: 0.65em;
+  background: var(--al-mint);
+  opacity: 0.45;
+  clip-path: none;
+}
+.paper-root[data-sheet-theme="alien"] .paper-plate {
+  border-radius: 0;
+  background: linear-gradient(100deg, #8fab9c, #a9c0b3 60%, #b9ccc1);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+.paper-root[data-sheet-theme="alien"] .paper-octagon {
+  --sheet-accent: #a9ddca;
+}
+.paper-root[data-sheet-theme="alien"] .paper-octagon polygon {
+  fill: #dbe5dc;
+  stroke: #2f6a5a;
+  stroke-width: 1.5;
+}
+.paper-root[data-sheet-theme="alien"] .paper-octagon-value {
+  color: #15302a;
+}
+.paper-root[data-sheet-theme="alien"] .paper-octagon-value .text-amber-300 {
+  color: #9a4a06;
+}
+.paper-root[data-sheet-theme="alien"] .paper-plate-label {
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="alien"] .paper-octagon-label,
+.paper-root[data-sheet-theme="alien"] .paper-compass-title {
+  color: var(--al-mint);
+  font-family: var(--font-sheet-alien-title), ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Nom, carrière, apparence : trois plaques empilées, le libellé au milieu. */
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="identite"], [data-section="v_identite"]) > * {
+  gap: 5px;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="identite"], [data-section="v_identite"]) > * > div {
+  padding: 0.3rem 1rem 0.55rem;
+  background: var(--al-plate);
+  clip-path: polygon(0 18px, 9px 9px, 30% 9px, calc(30% + 9px) 0, calc(70% - 9px) 0, 70% 9px, calc(100% - 9px) 9px, 100% 18px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px));
+}
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="identite"], [data-section="v_identite"]) > * > div:nth-child(2) {
+  margin-inline: 9%;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="identite"], [data-section="v_identite"]) :is(.text-muted-foreground:first-child, .paper-label) {
+  justify-content: center;
+  text-align: center;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section:is([data-section="identite"], [data-section="v_identite"]) :is(input, .paper-line) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+/* Les libellés des champs, en petites capitales espacées. */
+.paper-root[data-sheet-theme="alien"] .paper-section :is(.paper-label, .text-muted-foreground.text-xs) {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section > * :is(input:not([type="checkbox"], .paper-octagon input), textarea) {
+  border-color: rgb(47 106 90 / 40%);
+  border-radius: 0;
+  background: rgb(255 255 255 / 28%);
+}
+.paper-root[data-sheet-theme="alien"] .paper-section .paper-table input {
+  background: transparent;
+}
+/* Cases de points et d'états. */
+.paper-root[data-sheet-theme="alien"] .paper-box-step,
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] input[type="checkbox"],
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] .paper-mark {
+  border: 1px solid #5fa892;
+  border-radius: 0;
+  background: #dcebe3;
+  box-shadow: 0 0 6px rgb(20 70 58 / 45%);
+}
+.paper-root[data-sheet-theme="alien"] .paper-boxes {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1.55rem));
+  gap: 0.4rem;
+}
+.paper-root[data-sheet-theme="alien"] .paper-box-step {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.paper-root[data-sheet-theme="alien"] .paper-box-step.is-on {
+  border-color: #0d2b24;
+  background: #174a3e;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="stress_section"] .paper-box-step.is-on { background: #b86a12; border-color: #6d3c05; }
+.paper-root[data-sheet-theme="alien"] [data-section="radiations_section"] .paper-box-step.is-on { background: #7d8f12; border-color: #475206; }
+.paper-root[data-sheet-theme="alien"] [data-section="v_degats_section"] .paper-box-step.is-on { background: #a5301f; border-color: #611709; }
+.paper-root[data-sheet-theme="alien"] .paper-box-step:not(:disabled):hover {
+  outline: 2px solid #1d5c4e;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] :is(label, .paper-checkbox) {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding-block: 0.15rem;
+  border-bottom: 1px dashed #5fa892;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] > :not(.paper-title) {
+  gap: 0.35rem;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] input[type="checkbox"] {
+  display: grid;
+  width: 1.4rem;
+  height: 1.4rem;
+  appearance: none;
+  place-content: center;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] input[type="checkbox"]:checked,
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] .paper-mark.is-on {
+  border-color: #611709;
+  background: #a5301f;
+  color: #fff;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="etats"] input[type="checkbox"]:checked::after {
+  content: "×";
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+/* Le texte d'un talent ou d'une blessure se lit, il ne s'annonce pas. */
+.paper-root[data-sheet-theme="alien"] .paper-section[data-section="talents_section"] .text-muted-foreground.text-xs,
+.paper-root[data-sheet-theme="alien"] .paper-section .paper-table .text-muted-foreground.text-xs {
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+/* Tableaux : des lignes pointillées, sans cadre. */
+.paper-root[data-sheet-theme="alien"] .paper-section .paper-table {
+  border: none;
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section .paper-table thead,
+.paper-root[data-sheet-theme="alien"] .paper-section .paper-table thead th {
+  background: transparent;
+  color: #35564b;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.paper-root[data-sheet-theme="alien"] .paper-section .paper-table tbody tr {
+  border-top: 1px dashed #5fa892;
+}
+.paper-root[data-sheet-theme="alien"] [role="tab"] {
+  font-family: var(--font-sheet-alien-title), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* Le portrait dans un cadran, comme sur un badge. */
+.paper-root[data-sheet-theme="alien"] [data-section="portrait"] :is(.text-muted-foreground:first-child:not(.paper-image *), .paper-label) {
+  display: none;
+}
+.paper-root[data-sheet-theme="alien"] [data-section="portrait"] .paper-image {
+  width: 11rem;
+  max-width: 100%;
+  margin-inline: auto;
+  border: none;
+  border-radius: 0;
+  background-color: #1b2a26;
+  clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
 }

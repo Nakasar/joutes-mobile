@@ -378,6 +378,11 @@ export function signed(value: number): string {
   return "0";
 }
 
+/** Le total d'une compétence : un bonus (+6) ou un nombre de dés (6D). */
+export function skillTotal(skills: { dice?: boolean }, total: number | null): string {
+  return skills.dice ? `${total ?? 0}D` : signed(total ?? 0);
+}
+
 /** Texte court d'une valeur, pour les listes, le MCP et la tablée. */
 export function displayValue(computed: ComputedSheet, field: SheetField, values: SheetValues): string {
   switch (field.type) {
