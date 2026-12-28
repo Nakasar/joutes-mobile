@@ -3312,6 +3312,25 @@
         "epilogue": "The book of your life",
         "portraitLabel": "Portrait of {{name}}: {{who}}"
       }
+    },
+    "xp": {
+      "mode": "Experience mode",
+      "intro": "End of scenario: spend each characteristic's experience to raise it or its skills. A skill costs the score to reach; a new skill costs 1 point, but needs a teacher and successful Teaching and Memorise tests.",
+      "gain": "Add an experience point in {{stat}}",
+      "loss": "Remove an experience point in {{stat}}",
+      "grace": "Acquire a Grace ({{cost}} XP)",
+      "graceHelp": "Taken from: {{from}}",
+      "graceShort": "Not enough experience yet",
+      "graceWhat": "Grace no. {{n}}",
+      "undo": "Undo: {{what}}",
+      "nothing": "No spending yet",
+      "raise": "→ {{to}} ({{cost}} XP)",
+      "raiseTitle": "Raise {{label}} from {{from}} to {{to}}: {{cost}} experience points in {{pool}} ({{available}} left)",
+      "short": "Needs {{cost}} experience points in {{pool}} ({{available}} left)",
+      "max": "At the top",
+      "spent": "{{what}}: −{{cost}} XP",
+      "undone": "Spending undone: {{what}}",
+      "last": "Last spending: {{what}}"
     }
   },
   "library": {

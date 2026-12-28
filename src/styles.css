@@ -13885,6 +13885,154 @@ a.settings-row:active,
   font-size: 0.82rem;
 }
 
+/* ---- Mode expérience (Te Deum) ---- */
+
+.sheet-body__head--xp .sheet-look {
+  margin-left: 0;
+}
+
+/* Sur un téléphone, les deux boutons passent sous les onglets. */
+@container sheet (max-width: 620px) {
+  .sheet-body__head--xp {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sheet-body__head--xp .sheet-tabs {
+    flex-basis: 100%;
+  }
+
+  .sheet-body__head--xp .sheet-look {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+.sheet-xp {
+  margin-bottom: 12px;
+}
+
+.sheet-xp__intro {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+}
+
+.sheet-xp__pools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-xp__pools li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.sheet-xp__pools .sheet-stepper__btn {
+  width: 34px;
+  height: 34px;
+}
+
+.sheet-xp__pools .sheet-stepper__btn:disabled {
+  opacity: 0.4;
+}
+
+.sheet-xp__amount {
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-xp__grace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: 0.8rem;
+}
+
+/* Reste visible pendant qu'on fait défiler la fiche : on annule sans remonter. */
+.sheet-xp-bar {
+  position: sticky;
+  top: calc(var(--safe-top) + 4px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--primary);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+
+/* En plein écran, l'en-tête tient déjà compte de l'encoche ; on rattrape la marge de la zone qui défile. */
+.sheet-full__main .sheet-xp-bar {
+  top: -8px;
+}
+
+.sheet-xp-bar--failed {
+  border-color: var(--sheet-red);
+}
+
+.sheet-xp-bar .btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 0.9em;
+  font-size: 0.8rem;
+}
+
+/* Prend les couleurs de la feuille qui le porte (vue simple ou fiche du jeu). */
+.sheet-xp-raise {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 2px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sheet-xp-raise[aria-disabled="true"] {
+  border-style: dashed;
+  background: none;
+  opacity: 0.7;
+}
+
+/* Avec les boutons, deux colonnes couperaient les noms des compétences. */
+@container paper (max-width: 899px) {
+  .paper-band__skills:has(.sheet-xp-raise) {
+    columns: auto;
+  }
+}
+
+.paper-band__head .sheet-xp-raise {
+  margin: 4px 0 6px;
+}
+
+.sheet-xp-max {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
 .sheet-portrait--button {
   padding: 0;
   border: 0;

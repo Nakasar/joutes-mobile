@@ -3312,6 +3312,25 @@
         "epilogue": "Le livre de votre vie",
         "portraitLabel": "Portrait de {{name}} : {{who}}"
       }
+    },
+    "xp": {
+      "mode": "Mode expérience",
+      "intro": "Fin de scénario : dépensez l'expérience de chaque caractéristique pour la faire monter, elle ou ses compétences. Une compétence coûte le score à atteindre ; une nouvelle compétence coûte 1 point, mais il faut un maître et réussir Enseigner et Mémoriser.",
+      "gain": "Ajouter un point d'expérience en {{stat}}",
+      "loss": "Retirer un point d'expérience en {{stat}}",
+      "grace": "Acquérir une Grâce ({{cost}} XP)",
+      "graceHelp": "Prise dans : {{from}}",
+      "graceShort": "Pas encore assez d'expérience",
+      "graceWhat": "Grâce n° {{n}}",
+      "undo": "Annuler : {{what}}",
+      "nothing": "Aucune dépense pour l'instant",
+      "raise": "→ {{to}} ({{cost}} XP)",
+      "raiseTitle": "Monter {{label}} de {{from}} à {{to}} : {{cost}} points d'expérience en {{pool}} (il en reste {{available}})",
+      "short": "Il faut {{cost}} points d'expérience en {{pool}} (il en reste {{available}})",
+      "max": "Au plus haut",
+      "spent": "{{what}} : −{{cost}} XP",
+      "undone": "Dépense annulée : {{what}}",
+      "last": "Dernière dépense : {{what}}"
     }
   },
   "library": {

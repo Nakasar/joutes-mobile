@@ -3312,6 +3312,25 @@
         "epilogue": "Das Buch deines Lebens",
         "portraitLabel": "Porträt von {{name}}: {{who}}"
       }
+    },
+    "xp": {
+      "mode": "Erfahrungsmodus",
+      "intro": "Ende des Szenarios: Gib die Erfahrung jedes Merkmals aus, um es oder seine Fertigkeiten zu steigern. Eine Fertigkeit kostet den zu erreichenden Wert; eine neue Fertigkeit kostet 1 Punkt, braucht aber einen Lehrmeister und gelungene Proben auf Lehren und Merken.",
+      "gain": "Einen Erfahrungspunkt in {{stat}} hinzufügen",
+      "loss": "Einen Erfahrungspunkt in {{stat}} entfernen",
+      "grace": "Eine Gnade erwerben ({{cost}} EP)",
+      "graceHelp": "Genommen aus: {{from}}",
+      "graceShort": "Noch nicht genug Erfahrung",
+      "graceWhat": "Gnade Nr. {{n}}",
+      "undo": "Rückgängig: {{what}}",
+      "nothing": "Noch keine Ausgabe",
+      "raise": "→ {{to}} ({{cost}} EP)",
+      "raiseTitle": "{{label}} von {{from}} auf {{to}} steigern: {{cost}} Erfahrungspunkte in {{pool}} ({{available}} übrig)",
+      "short": "Benötigt {{cost}} Erfahrungspunkte in {{pool}} ({{available}} übrig)",
+      "max": "Am höchsten",
+      "spent": "{{what}}: −{{cost}} EP",
+      "undone": "Ausgabe rückgängig gemacht: {{what}}",
+      "last": "Letzte Ausgabe: {{what}}"
     }
   },
   "library": {

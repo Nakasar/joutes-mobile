@@ -20,6 +20,7 @@ import type { FieldOf, SheetField, SheetSection, SheetTab, SheetTheme, TemplateB
 import { sheetColor } from "./SheetFieldView";
 import { isDerivedSkill } from "../../lib/sheet-edit";
 import { PlusIcon } from "../icons";
+import { SkillRaise, StatRaise } from "./ExperienceMode";
 import { NEW_ITEM, useSheetEditing, useTap } from "./sheet-editing";
 import { isStatBlock, pageBlocks } from "./sheet-layout";
 import "./paper.css";
@@ -226,6 +227,7 @@ function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldPro
         <Ranks rank={result.rank} max={rankMax} />
         <span className="paper-skill-total">{signed(result.total ?? 0)}</span>
         {name}
+        <SkillRaise skills={skills} rowKey={row.key} label={row.label} />
       </div>
     );
   }
@@ -247,6 +249,7 @@ function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldPro
           {result.pool && <PoolDice pool={result.pool} />}
         </>
       )}
+      <SkillRaise skills={skills} rowKey={row.key} label={row.label} />
     </div>
   );
 }
@@ -341,6 +344,7 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
             <div className="paper-band-title" {...tap(field)}>
               {field.label} ({value})
             </div>
+            <StatRaise field={field} value={value} />
             <dl className="paper-band__extras">
               {extras.map((extra) => (
                 <div key={extra.key} {...tap(extra)}>
@@ -525,6 +529,7 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
                             {row.stat && <small> ({statLabel(row.stat)})</small>}
                           </span>
                         </span>
+                        <SkillRaise skills={field} rowKey={row.key} label={row.label} />
                       </td>
                       {field.mode !== "percent" && (
                         <td className="is-ranks">
@@ -752,7 +757,13 @@ function PaperField(props: FieldProps) {
         </div>
       );
     case "stat":
-      return <PaperStat {...props} field={field} />;
+      return (
+        <>
+          <PaperStat {...props} field={field} />
+          {/* Le bandeau place lui-même son bouton, sous son titre. */}
+          {field.look !== "band" && <StatRaise field={field} value={computed.stat(field.key).value} />}
+        </>
+      );
     case "percent":
       return <PaperPercent {...props} field={field} />;
     case "gauge":

@@ -3312,6 +3312,25 @@
         "epilogue": "Il libro della tua vita",
         "portraitLabel": "Ritratto di {{name}}: {{who}}"
       }
+    },
+    "xp": {
+      "mode": "Modalità esperienza",
+      "intro": "Fine dello scenario: spendi l'esperienza di ogni caratteristica per aumentarla o aumentare le sue abilità. Un'abilità costa il punteggio da raggiungere; una nuova abilità costa 1 punto, ma servono un maestro e prove riuscite di Insegnare e Memorizzare.",
+      "gain": "Aggiungi un punto esperienza in {{stat}}",
+      "loss": "Togli un punto esperienza in {{stat}}",
+      "grace": "Acquisisci una Grazia ({{cost}} PE)",
+      "graceHelp": "Presa da: {{from}}",
+      "graceShort": "Esperienza ancora insufficiente",
+      "graceWhat": "Grazia n. {{n}}",
+      "undo": "Annulla: {{what}}",
+      "nothing": "Nessuna spesa per ora",
+      "raise": "→ {{to}} ({{cost}} PE)",
+      "raiseTitle": "Aumenta {{label}} da {{from}} a {{to}}: {{cost}} punti esperienza in {{pool}} (ne restano {{available}})",
+      "short": "Servono {{cost}} punti esperienza in {{pool}} (ne restano {{available}})",
+      "max": "Al massimo",
+      "spent": "{{what}}: −{{cost}} PE",
+      "undone": "Spesa annullata: {{what}}",
+      "last": "Ultima spesa: {{what}}"
     }
   },
   "library": {

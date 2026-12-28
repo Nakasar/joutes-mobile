@@ -3,13 +3,14 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getCharacter, type CharacterView } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
+import { ExperienceBar, ExperienceContext, ExperiencePanel, useExperienceState } from "../components/characters/ExperienceMode";
 import { NARROW_TYPES, SheetFieldView } from "../components/characters/SheetFieldView";
 import { isIdentityFact, SheetIdentity, SheetPortrait } from "../components/characters/SheetIdentity";
 import { SheetEditor } from "../components/characters/SheetEditor";
 import { SheetEditingContext, type EditTarget, type SheetEditing } from "../components/characters/sheet-editing";
 import { isStatBlock, pageBlocks } from "../components/characters/sheet-layout";
 import { useSheetState } from "../components/characters/useSheetState";
-import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, ScrollIcon, SunIcon, XIcon } from "../components/icons";
+import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, ScrollIcon, SunIcon, TrendingUpIcon, XIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { JournalPanel, JournalPicker, JournalProvider, JournalView, NoteComposer, useOptionalJournal } from "../components/characters/Journal";
 import { Tabs } from "../components/Tabs";
@@ -99,7 +100,18 @@ function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterVi
   useEffect(() => {
     sync({ values: character.values, overrides: character.overrides });
   }, [character.rev, character.values, character.overrides, sync]);
-  const editable = useCallback((field: SheetField) => (editableKeys ? editableKeys.has(field.key) : true), [editableKeys]);
+  // Le propriétaire seul : le MJ ne touche ni aux caractéristiques ni à l'expérience.
+  const [xpMode, setXpMode] = useState(false);
+  const hasXp = access.isOwner && Boolean(body.experience);
+  const rules = (hasXp && xpMode && (fullscreen || mode === "sheet") && body.experience) || null;
+  const editable = useCallback(
+    (field: SheetField) => {
+      // En mode expérience, caractéristiques et compétences montent en payant : elles ne se saisissent plus.
+      if (rules && (rules.pools[field.key] || rules.skills === field.key)) return false;
+      return editableKeys ? editableKeys.has(field.key) : true;
+    },
+    [editableKeys, rules],
+  );
   const [target, setTarget] = useState<EditTarget | null>(null);
   const canEditAny = access.isOwner || (editableKeys?.size ?? 0) > 0;
   /** Le nom, le sous-titre et le portrait des listes se tirent de la fiche, côté serveur. */
@@ -112,6 +124,7 @@ function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterVi
     },
     [apply, body, onHeader],
   );
+  const experience = useExperienceState(rules, computed, state.values, save);
   const editing = useMemo<SheetEditing>(
     () => ({
       canEdit: (field) => editable(field) && isInputField(field, access.isOwner),
@@ -201,8 +214,8 @@ function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterVi
   const looseFields = firstTab ? loose.map((extra) => extra.field).filter((field) => !field.private || access.isOwner) : [];
   const sheet = (
     <div className="sheet-body">
-      {(body.tabs.length > 1 || hasPaper) && (
-        <div className="sheet-body__head">
+      {(body.tabs.length > 1 || hasPaper || hasXp) && (
+        <div className={`sheet-body__head${hasXp ? " sheet-body__head--xp" : ""}`}>
           {body.tabs.length > 1 && (
             <Tabs
               className="sheet-tabs"
@@ -210,6 +223,11 @@ function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterVi
               current={current.key}
               onSelect={setTab}
             />
+          )}
+          {hasXp && (
+            <button type="button" className={`btn ${xpMode ? "btn--grad" : "btn--outline"} sheet-look`} aria-pressed={xpMode} onClick={() => setXpMode((on) => !on)}>
+              <TrendingUpIcon size={16} /> {t("characters.xp.mode")}
+            </button>
           )}
           {hasPaper && (
             <button
@@ -223,6 +241,8 @@ function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterVi
           )}
         </div>
       )}
+      <ExperiencePanel />
+      <ExperienceBar />
       {paper ? (
         <Suspense fallback={<StatusView loading error={null} />}>
           <PaperSheet
@@ -264,7 +284,7 @@ function Sheet({ view, mode, fullscreen, onExit, onHeader }: { view: CharacterVi
 
   const withEditor = (content: React.ReactNode) => (
     <SheetEditingContext.Provider value={editing}>
-      {content}
+      <ExperienceContext.Provider value={experience}>{content}</ExperienceContext.Provider>
       {target && (
         <SheetEditor
           key={`${target.field}.${target.item ?? ""}`}

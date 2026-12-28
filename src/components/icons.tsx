@@ -784,3 +784,11 @@ export function PanelLeftIcon(p: IconProps) {
     </Icon>
   );
 }
+
+export function TrendingUpIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />
+    </Icon>
+  );
+}

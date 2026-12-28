@@ -19,6 +19,7 @@ import { isDerivedSkill } from "../../lib/sheet-edit";
 import type { SheetOp } from "../../sheets/ops";
 import type { FieldOf, SheetField } from "../../sheets/template";
 import { MinusIcon, PencilIcon, PlusIcon } from "../icons";
+import { SkillRaise, StatRaise } from "./ExperienceMode";
 import { NEW_ITEM, useSheetEditing, useTap } from "./sheet-editing";
 
 /**
@@ -234,6 +235,7 @@ function SkillLine({ skills, row, label, result, as = "li" }: { as?: "li" | "div
       ) : (
         <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
       )}
+      <SkillRaise skills={skills} rowKey={row.key} label={row.label} />
     </Tag>
   );
 }
@@ -302,6 +304,7 @@ function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field:
         <span className="sheet-stat__sub">
           {field.modLabel} {mod}
         </span>
+        <StatRaise field={field} value={value} />
       </div>
     );
   }
@@ -322,6 +325,7 @@ function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field:
       ) : (
         <span className="sheet-stat__main">{value}</span>
       )}
+      <StatRaise field={field} value={value} />
     </div>
   );
 }
