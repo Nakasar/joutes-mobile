@@ -13695,7 +13695,9 @@ a.settings-row:active,
 }
 
 .sheet-image {
+  display: block;
   max-width: 100%;
+  max-height: 220px;
   border-radius: 12px;
 }
 
@@ -13817,9 +13819,13 @@ a.settings-row:active,
   border-radius: 8px;
 }
 
+.sheet-zones__hit {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .sheet-zones__head {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 8px;
   font-weight: 600;
@@ -13847,6 +13853,219 @@ a.settings-row:active,
   opacity: 0.85;
   padding-left: 8px;
   border-left: 2px solid var(--muted);
+}
+
+/* La fiche suit la largeur qu'on lui donne, pas celle de l'écran : en paysage,
+   le panneau Séance en prend une partie. */
+.sheet-body {
+  container: sheet / inline-size;
+}
+
+.sheet-body__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sheet-body__head .sheet-tabs {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.sheet-look {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 0.9em;
+  font-size: 0.82rem;
+}
+
+.sheet-portrait--button {
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.sheet-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sheet-identity + .sheet-grid {
+  margin-top: 14px;
+}
+
+.sheet-identity__portrait {
+  flex-shrink: 0;
+  width: 88px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--chip);
+}
+
+.sheet-identity__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.sheet-identity__facts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 105px), 1fr));
+  gap: 10px 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.sheet-identity__facts dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sheet-identity__facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sheet-identity__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.sheet-identity__stepper .sheet-stepper__btn {
+  width: 26px;
+  height: 26px;
+}
+
+.sheet-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 16px) 16px calc(var(--safe-bottom) + 16px);
+  background: rgba(4, 18, 27, 0.88);
+}
+
+.sheet-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+}
+
+.sheet-lightbox__close {
+  position: absolute;
+  top: calc(var(--safe-top) + 12px);
+  right: 12px;
+}
+
+/* La caractéristique d'un bloc tient sur une ligne : son nom, puis sa valeur. */
+.sheet-stat-block > .sheet-stat {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 6px 10px;
+}
+
+.sheet-stat-block > .sheet-stat .sheet-stat__label {
+  flex: 1;
+  text-align: left;
+  font-size: 0.78rem;
+}
+
+.sheet-stat-block .sheet-skills__row:has(.sheet-skills__total--zero) {
+  color: var(--muted);
+}
+
+@container sheet (min-width: 600px) {
+  .sheet-section .sheet-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  /* Deux longs textes côte à côte ; seul, il garde toute la largeur. */
+  .sheet-section .sheet-grid__cell--wide.sheet-grid__cell--text:not(:only-child) {
+    grid-column: span 2;
+  }
+
+  .sheet-section .sheet-grid--blocks {
+    display: block;
+    columns: 260px;
+    column-gap: 14px;
+  }
+
+  .sheet-grid--blocks > .sheet-grid__cell {
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+
+  .sheet-section .sheet-zones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .sheet-identity__portrait {
+    width: 128px;
+  }
+
+  .sheet-identity__facts {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  .sheet-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    align-items: start;
+    gap: 0 14px;
+  }
+
+  .sheet-columns > div {
+    min-width: 0;
+  }
+
+  .sheet-columns > div:not(:only-child) .sheet-identity__portrait {
+    width: 96px;
+  }
+
+  .sheet-columns > div:not(:only-child) .sheet-identity__facts {
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  }
+
+  /* Trois colonnes de page ne tiennent pas toujours : les sections coulent dans celles qu'il y a. */
+  .sheet-columns--flow {
+    display: block;
+    /* La marge d'une section en bas de colonne se perd : celle-ci la remplace. */
+    margin-bottom: 14px;
+    columns: 290px;
+    column-gap: 14px;
+  }
+
+  .sheet-columns--flow > div {
+    display: contents;
+  }
+
+  .sheet-columns--flow .sheet-section {
+    break-inside: avoid;
+  }
+
+  /* Une demi-page : deux pavés de front, comme sur un téléphone. */
+  .sheet-columns > div:not(:only-child) .sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------------------------------------------------------------------------

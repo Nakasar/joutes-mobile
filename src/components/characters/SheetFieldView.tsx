@@ -206,7 +206,7 @@ function SkillLine({ skills, row, label, result }: { skills: FieldOf<"skills">; 
       ) : result.pool ? (
         <PoolDice pool={result.pool} />
       ) : skills.mode === "rank" ? (
-        <span className="sheet-skills__total">{result.rank}</span>
+        <span className={`sheet-skills__total${result.rank === 0 ? " sheet-skills__total--zero" : ""}`}>{result.rank}</span>
       ) : (
         <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
       )}

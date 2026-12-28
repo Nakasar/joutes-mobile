@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getCharacter, type CharacterView } from "../api/characters";
 import { BackHeader } from "../components/BackHeader";
 import { NARROW_TYPES, SheetFieldView } from "../components/characters/SheetFieldView";
+import { isIdentityFact, SheetIdentity, SheetPortrait } from "../components/characters/SheetIdentity";
+import { isStatBlock, pageBlocks } from "../components/characters/sheet-layout";
 import { useSheetState } from "../components/characters/useSheetState";
-import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, SunIcon, XIcon } from "../components/icons";
+import { ChevronIcon, ExternalLinkIcon, MaximizeIcon, MinimizeIcon, MoonIcon, PanelLeftIcon, PencilIcon, ScrollIcon, SunIcon, XIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
 import { JournalPanel, JournalPicker, JournalProvider, JournalView, NoteComposer, useOptionalJournal } from "../components/characters/Journal";
 import { Tabs } from "../components/Tabs";
@@ -13,20 +15,28 @@ import { useApi } from "../hooks/useApi";
 import { useWakeLock } from "../hooks/useWakeLock";
 import { useSearchParam, useSearchParamState } from "../hooks/useSearchParamState";
 import { config } from "../config";
+import { useSheetLook } from "../lib/sheet-look";
 import { computeSheet, displayValue, fieldsShownIn, type ComputedSheet, type SheetValues } from "../sheets/compute";
 import type { SheetOp } from "../sheets/ops";
-import { embeddedKeys, templateFields, type SheetField } from "../sheets/template";
+import { embeddedKeys, templateFields, type SheetField, type SheetSection } from "../sheets/template";
+
+/** La fiche du jeu, ses styles et ses polices : chargés quand on la demande. */
+const PaperSheet = lazy(() => import("../components/characters/PaperSheet").then((module) => ({ default: module.PaperSheet })));
 
 type Mode = "session" | "sheet" | "journal";
 
 /** Un texte d'une ligne (nom, espèce) tient dans une demi-largeur. */
 function isNarrow(field: SheetField): boolean {
   // Une caractéristique qui porte ses compétences ou ses champs prend toute la largeur.
-  if (field.type === "stat" && ((field.with?.length ?? 0) > 0 || (field.extras?.length ?? 0) > 0)) return false;
+  if (isStatBlock(field)) return false;
   return NARROW_TYPES.includes(field.type) || (field.type === "text" && !field.multiline);
 }
 
-/** Champs posés en grille : les étroits deux par ligne, les autres sur toute la largeur. */
+/**
+ * Champs posés en grille : les étroits deux par ligne (quatre quand la place le
+ * permet), les autres sur toute la largeur. Les blocs de caractéristique, de
+ * hauteurs très inégales, coulent en colonnes.
+ */
 function FieldGrid({
   fields,
   computed,
@@ -43,9 +53,9 @@ function FieldGrid({
   big?: boolean;
 }) {
   return (
-    <div className="sheet-grid">
+    <div className={`sheet-grid${fields.every(isStatBlock) ? " sheet-grid--blocks" : ""}`}>
       {fields.map((field) => (
-        <div key={field.key} className={`sheet-grid__cell${isNarrow(field) ? "" : " sheet-grid__cell--wide"}`}>
+        <div key={field.key} className={`sheet-grid__cell${isNarrow(field) ? "" : " sheet-grid__cell--wide"}${field.type === "text" ? " sheet-grid__cell--text" : ""}`}>
           <SheetFieldView field={field} computed={computed} values={values} editable={editable(field)} onOps={onOps} big={big} />
         </div>
       ))}
@@ -119,8 +129,51 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
   const session = sessionFields.length > 0 ? (
     <FieldGrid fields={sessionFields} computed={computed} values={state.values} editable={editable} onOps={apply} big />
   ) : null;
+  // La fiche du jeu n'existe que pour les modèles officiels ; les autres gardent celle de l'app.
+  const [look, setLook] = useSheetLook();
+  const hasPaper = Boolean(body.theme && body.theme !== "joutes");
+  const paper = hasPaper && look === "paper";
+  const firstTab = current.key === body.tabs[0]?.key;
+  /** Le portrait est déjà en tête d'écran, ou dans l'en-tête de la fiche : pas une seconde fois en grand. */
+  const portrait = character.portrait || (body.portraitField ? (state.values[body.portraitField] as string | undefined) : undefined);
+  const fieldsOf = (section: SheetSection) =>
+    [...section.fields, ...character.extraFields.filter((extra) => extra.section === section.key).map((extra) => extra.field)]
+      .filter((field) => !field.private || access.isOwner)
+      // Ce qui est rangé dans le bloc d'une caractéristique ne s'affiche pas seul.
+      .filter((field) => !embedded.has(field.key) && field.key !== body.portraitField);
+  const identityKey = firstTab ? current.sections.find((section) => section.fields.some((field) => field.key === body.nameField))?.key : undefined;
+  const renderSection = (section: SheetSection) => {
+    let fields = fieldsOf(section);
+    let identity: React.ReactNode = null;
+    if (section.key === identityKey) {
+      const facts = fields.filter(isIdentityFact);
+      fields = fields.filter((field) => !isIdentityFact(field));
+      identity = (
+        <SheetIdentity
+          portrait={fullscreen ? portrait : undefined}
+          name={character.name || t("characters.unnamed")}
+          facts={facts.filter((field) => field.key !== body.nameField)}
+          computed={computed}
+          values={state.values}
+          editable={editable}
+          onOps={apply}
+        />
+      );
+    }
+    if (fields.length === 0 && !identity) return null;
+    return (
+      <section key={section.key} className="card sheet-section">
+        {section.title && <h2 className="card__title">{section.title}</h2>}
+        {identity}
+        {fields.length > 0 && <FieldGrid fields={fields} computed={computed} values={state.values} editable={editable} onOps={apply} />}
+      </section>
+    );
+  };
+  const looseFields = firstTab ? loose.map((extra) => extra.field).filter((field) => !field.private || access.isOwner) : [];
   const sheet = (
-        <>
+    <div className="sheet-body">
+      {(body.tabs.length > 1 || hasPaper) && (
+        <div className="sheet-body__head">
           {body.tabs.length > 1 && (
             <Tabs
               className="sheet-tabs"
@@ -129,30 +182,55 @@ function Sheet({ view, mode, fullscreen, onExit }: { view: CharacterView; mode: 
               onSelect={setTab}
             />
           )}
-          {current.sections.map((section) => {
-            const fields = [
-              ...section.fields,
-              ...character.extraFields.filter((extra) => extra.section === section.key).map((extra) => extra.field),
-            ]
-              .filter((field) => !field.private || access.isOwner)
-              // Ce qui est rangé dans le bloc d'une caractéristique ne s'affiche pas seul.
-              .filter((field) => !embedded.has(field.key));
-            if (fields.length === 0) return null;
+          {hasPaper && (
+            <button
+              type="button"
+              className={`btn ${paper ? "btn--grad" : "btn--outline"} sheet-look`}
+              aria-pressed={paper}
+              onClick={() => setLook(paper ? "simple" : "paper")}
+            >
+              <ScrollIcon size={16} /> {t("characters.gameSheet")}
+            </button>
+          )}
+        </div>
+      )}
+      {paper ? (
+        <Suspense fallback={<StatusView loading error={null} />}>
+          <PaperSheet
+            body={body}
+            tab={current}
+            computed={computed}
+            values={state.values}
+            extraFields={character.extraFields}
+            loose={looseFields}
+            embedded={embedded}
+            isOwner={access.isOwner}
+          />
+        </Suspense>
+      ) : (
+        <>
+          {pageBlocks(current).map((block, index) => {
+            if (block.kind === "full") return renderSection(block.section);
+            // Une colonne dont il ne reste rien (celle du portrait) ne garde pas sa place.
+            const columns = block.columns.filter((sections) => sections.some((section) => section.key === identityKey || fieldsOf(section).length > 0));
             return (
-              <section key={section.key} className="card sheet-section">
-                {section.title && <h2 className="card__title">{section.title}</h2>}
-                <FieldGrid fields={fields} computed={computed} values={state.values} editable={editable} onOps={apply} />
-              </section>
+              <div key={`band-${index}`} className={`sheet-columns${columns.length > 2 ? " sheet-columns--flow" : ""}`}>
+                {columns.map((sections) => (
+                  <div key={sections[0].key}>{sections.map(renderSection)}</div>
+                ))}
+              </div>
             );
           })}
-          {current.key === body.tabs[0]?.key && loose.length > 0 && (
+          {looseFields.length > 0 && (
             <section className="card sheet-section">
               <h2 className="card__title">{t("characters.addedFields")}</h2>
-              <FieldGrid fields={loose.map((extra) => extra.field)} computed={computed} values={state.values} editable={editable} onOps={apply} />
+              <FieldGrid fields={looseFields} computed={computed} values={state.values} editable={editable} onOps={apply} />
             </section>
           )}
-          <p className="muted sheet-web-hint">{t("characters.editOnWeb")}</p>
         </>
+      )}
+      <p className="muted sheet-web-hint">{t(paper ? "characters.gameSheetHint" : "characters.editOnWeb")}</p>
+    </div>
   );
 
   if (fullscreen) {
@@ -396,9 +474,11 @@ export function CharacterScreen() {
       {data && character && (
         <>
           <div className="sheet-hero">
-            <span className="sheet-portrait">
-              {character.portrait ? <img src={character.portrait} alt="" /> : (character.name || "?").slice(0, 1).toUpperCase()}
-            </span>
+            {character.portrait ? (
+              <SheetPortrait src={character.portrait} name={character.name || t("characters.unnamed")} className="sheet-portrait" />
+            ) : (
+              <span className="sheet-portrait">{(character.name || "?").slice(0, 1).toUpperCase()}</span>
+            )}
             <div className="sheet-hero__body">
               {character.subtitle && <p className="sheet-hero__sub">{character.subtitle}</p>}
               <div className="chip-set">
