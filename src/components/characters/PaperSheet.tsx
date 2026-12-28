@@ -5,6 +5,7 @@ import {
   groupSkillRows,
   signed,
   skillRows,
+  skillTotal,
   type CardValue,
   type ComputedSheet,
   type ExtraField,
@@ -16,6 +17,7 @@ import {
   type ZonesValue,
 } from "../../sheets/compute";
 import { formulaNumber } from "../../sheets/formula";
+import { COMPASS_SIDES, OCTAGON_EDGE, OCTAGON_FILL } from "../../sheets/octagon";
 import { SPIRAL_STAR, spiralPoints, spiralStages } from "../../sheets/spiral";
 import type { FieldOf, SheetField, SheetSection, SheetTab, SheetTheme, TemplateBody } from "../../sheets/template";
 import { sheetColor } from "./SheetFieldView";
@@ -45,6 +47,7 @@ const FONTS: Partial<Record<SheetTheme, string>> = {
   onering: "family=Uncial+Antiqua&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700",
   septmer: "family=EB+Garamond:wght@400;600;700&family=Alegreya+Sans+SC:wght@700;800",
   tedeum: "family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC",
+  alien: "family=Share+Tech+Mono&family=Montserrat:wght@500;600;700",
   l5r: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans+Condensed:wght@500;600",
 };
 
@@ -108,8 +111,29 @@ function Enso({ children }: { children: ReactNode }) {
   );
 }
 
+/** Un cadran octogonal entre deux crochets (Alien). */
+function Octagon({ children, size = "md" }: { children: ReactNode; size?: "sm" | "md" | "lg" }) {
+  return (
+    <span className={`paper-octagon is-${size}`}>
+      <svg viewBox="0 0 64 64" aria-hidden>
+        <polygon points={OCTAGON_FILL} />
+        <path d={OCTAGON_EDGE} />
+      </svg>
+      <span className="paper-octagon-value">{children}</span>
+    </span>
+  );
+}
+
 function PaperNumber({ field, computed, values }: FieldProps<FieldOf<"number">>) {
   const text = displayValue(computed, field, values);
+  if (field.look === "octagon") {
+    return (
+      <div className="paper-plate">
+        <span className="paper-plate-label">{field.label}</span>
+        <Octagon size="sm">{text}</Octagon>
+      </div>
+    );
+  }
   if (field.look === "diamond" || field.look === "ring") {
     return (
       <div className="paper-shape">
@@ -227,7 +251,7 @@ function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldPro
       <div className="paper-skill-line" {...tap(skills, row, label)}>
         <SkillMark skills={skills} row={row} values={values} />
         <Ranks rank={result.rank} max={rankMax} />
-        <span className="paper-skill-total">{signed(result.total ?? 0)}</span>
+        <span className="paper-skill-total">{skillTotal(skills, result.total)}</span>
         {name}
         <SkillRaise skills={skills} rowKey={row.key} label={row.label} />
       </div>
@@ -278,6 +302,69 @@ function StatRing({ field, computed }: FieldProps<FieldOf<"stat">>) {
         {field.glyph && <span className="paper-ring__glyph">{field.glyph}</span>}
       </span>
       <span className="paper-ring__label">{field.label}</span>
+    </div>
+  );
+}
+
+/** L'attribut dans son cadran, son nom dessous (Alien). */
+function OctagonStat({ field, computed }: FieldProps<FieldOf<"stat">>) {
+  const tap = useTap();
+  return (
+    <div className="paper-octagon-stat" {...tap(field)}>
+      <Octagon size="lg">{computed.stat(field.key).value}</Octagon>
+      <span className="paper-octagon-label">{field.label}</span>
+    </div>
+  );
+}
+
+/** Les compétences d'un attribut, chacune sur sa plaque : le niveau dans le cadran, les dés à lancer sous le nom. */
+function OctagonSkills({ field, computed, values }: FieldProps<FieldOf<"stat">>) {
+  const tap = useSkillTap();
+  return (field.with ?? [])
+    .map((key) => computed.fields.get(key))
+    .filter((item): item is FieldOf<"skills"> => item?.type === "skills")
+    .flatMap((skills) =>
+      skillRows(skills, values[skills.key])
+        .filter((row) => row.stat === field.key)
+        .map((row) => {
+          const { rank, total } = computed.skill(skills.key, row.key);
+          return (
+            <div key={`${skills.key}.${row.key}`} className="paper-plate is-skill" {...tap(skills, row)}>
+              <span className="paper-plate-label">
+                {row.label}
+                {skills.mode !== "rank" && <small className="paper-plate-dice">{skillTotal(skills, total)}</small>}
+              </span>
+              <Octagon size="sm">{rank}</Octagon>
+            </div>
+          );
+        }),
+    );
+}
+
+/** Les quatre attributs en losange, chacun bordé de ses compétences (Alien) ; sur un téléphone, les compétences passent dessous. */
+function CompassStats({ fields, computed, values }: { fields: FieldOf<"stat">[]; computed: ComputedSheet; values: SheetValues }) {
+  return (
+    <div className="paper-compass">
+      <div className="paper-compass-grid">
+        <div className="paper-compass-core">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <path d="M50 20L20 50L50 80L80 50Z" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {fields.map((field, index) => (
+            <div key={field.key} className={`is-${COMPASS_SIDES[index]}`}>
+              <OctagonStat field={field} computed={computed} values={values} />
+            </div>
+          ))}
+        </div>
+        {fields.map((field, index) => (
+          <div key={field.key} className={`paper-compass-side is-${COMPASS_SIDES[index]}`}>
+            <span className="paper-compass-title">{field.label}</span>
+            <div className="paper-compass-group">
+              <OctagonSkills field={field} computed={computed} values={values} />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -338,6 +425,17 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
       );
     case "ring":
       return <StatRing {...props} />;
+    case "octagon":
+      return (
+        <div className="paper-octagon-block">
+          <OctagonStat {...props} />
+          {field.with?.length ? (
+            <div className="paper-compass-group">
+              <OctagonSkills {...props} />
+            </div>
+          ) : null}
+        </div>
+      );
     case "pips": {
       const max = Math.min(field.max ?? 5, 10);
       return (
@@ -460,6 +558,17 @@ function Spiral({ field, current, max }: { field: FieldOf<"gauge">; current: num
   );
 }
 
+/** Une rangée de cases carrées (Alien). */
+function BoxRow({ label, count, filled }: { label: string; count: number; filled: number }) {
+  return (
+    <div className="paper-boxes" role="img" aria-label={`${label} : ${filled} / ${count}`}>
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} className={`paper-box-step${index < filled ? " is-on" : ""}`} />
+      ))}
+    </div>
+  );
+}
+
 function PaperGauge({ field, computed }: FieldProps<FieldOf<"gauge">>) {
   const { t } = useTranslation();
   const { current, max, temp } = computed.gauge(field.key);
@@ -492,6 +601,18 @@ function PaperGauge({ field, computed }: FieldProps<FieldOf<"gauge">>) {
             <span className="paper-shape-label">{t("characters.paper.current")}</span>
           </div>
         </div>
+      </div>
+    );
+  }
+  if (field.look === "boxes" && max !== null && max >= 1 && max <= 40) {
+    return (
+      <div>
+        <Label field={field}>
+          <span>
+            {current} / {max}
+          </span>
+        </Label>
+        <BoxRow label={field.label} count={max} filled={current} />
       </div>
     );
   }
@@ -543,11 +664,11 @@ function PaperDots({ field, computed }: FieldProps<FieldOf<"dots">>) {
           {checked} / {max}
         </span>
       </Label>
-      <div className="paper-dots">
+      {field.look === "square" ? <BoxRow label={field.label} count={max} filled={checked} /> : <div className="paper-dots">
         {Array.from({ length: max }, (_, index) => (
           <span key={index} className={`paper-dot${field.look === "diamond" ? " is-diamond" : ""}`} style={index < checked ? { background: color, borderColor: color } : undefined} />
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -601,7 +722,7 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
                         </td>
                       )}
                       {field.mode !== "rank" && (
-                        <td className="is-total">{result.pool ? <PoolDice pool={result.pool} /> : <strong>{field.mode === "percent" ? result.rank : signed(result.total ?? 0)}</strong>}</td>
+                        <td className="is-total">{result.pool ? <PoolDice pool={result.pool} /> : <strong>{field.mode === "percent" ? result.rank : skillTotal(field, result.total)}</strong>}</td>
                       )}
                     </tr>
                   );
@@ -944,14 +1065,16 @@ export function PaperSheet({
       .filter((field) => !field.private || isOwner)
       .filter((field) => !embedded.has(field.key) && !(field.type === "skills" && field.look === "nested"));
     if (fields.length === 0) return null;
-    // Les anneaux de L5A : les cinq premières caractéristiques en pentagone, le reste en grille dessous.
-    const rings = section.arrange === "pentagon" ? fields.filter((field): field is FieldOf<"stat"> => field.type === "stat").slice(0, 5) : [];
+    // Les cinq anneaux de L5A en pentagone, les quatre attributs d'Alien en losange ; le reste en grille dessous.
+    const shaped = section.arrange === "pentagon" ? 5 : section.arrange === "compass" ? 4 : 0;
+    const rings = fields.filter((field): field is FieldOf<"stat"> => field.type === "stat").slice(0, shaped);
     fields = fields.filter((field) => !rings.some((ring) => ring.key === field.key));
     return (
       <section key={section.key} data-section={section.key} className="paper-section">
         {section.title && <h3 className="paper-title">{section.title}</h3>}
         <SectionTitle.Provider value={section.title ?? ""}>
-          {rings.length > 0 && (
+          {rings.length > 0 && section.arrange === "compass" && <CompassStats fields={rings} computed={computed} values={values} />}
+          {rings.length > 0 && section.arrange === "pentagon" && (
             <div className="paper-pentagon">
               {rings.map((ring) => (
                 <StatRing key={ring.key} field={ring} computed={computed} values={values} />

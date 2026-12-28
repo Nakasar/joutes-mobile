@@ -22,6 +22,8 @@
   --font-sheet-l5r: "Cormorant Garamond";
   --font-sheet-l5r-band: "Fira Sans Condensed";
   --font-sheet-7m-title: "Alegreya Sans SC";
+  --font-sheet-alien-title: "Share Tech Mono";
+  --font-sheet-alien: Montserrat;
   --font-sans: var(--font-body);
   line-height: 1.4;
 }

@@ -51,7 +51,7 @@ export const FIELD_COLORS = ["green", "red", "amber", "violet", "cyan", "slate"]
 export type FieldColor = (typeof FIELD_COLORS)[number];
 
 /** Les habillages des fiches : celui de Joutes, ou celui d'un jeu (modèles officiels). */
-export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r", "septmer"] as const;
+export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r", "septmer", "alien"] as const;
 export type SheetTheme = (typeof SHEET_THEMES)[number];
 
 /** Le style des titres de section, pour les modèles de joueurs. */
@@ -61,12 +61,12 @@ export type HeadingStyle = (typeof HEADING_STYLES)[number];
 
 /** Présentations possibles, par type de champ (la première est celle par défaut). */
 export const FIELD_LOOKS = {
-  number: ["plain", "diamond", "ring"],
+  number: ["plain", "diamond", "ring", "octagon"],
   select: ["menu", "checks"],
-  stat: ["card", "medallion", "block", "diamond", "ring", "band", "pips"],
+  stat: ["card", "medallion", "block", "diamond", "ring", "band", "pips", "octagon"],
   percent: ["card", "triple"],
-  gauge: ["bar", "threshold", "track", "diamond", "spiral"],
-  dots: ["circle", "diamond"],
+  gauge: ["bar", "threshold", "track", "diamond", "spiral", "boxes"],
+  dots: ["circle", "diamond", "square"],
   skills: ["list", "table", "nested"],
   zones: ["silhouette", "list"],
 } as const satisfies Partial<Record<FieldType, readonly string[]>>;
@@ -285,6 +285,8 @@ export const fieldSchema = z.discriminatedUnion("type", [
        * pour la ligne ; les autres clés de la fiche restent lisibles.
        */
       total: formulaSchema.optional(),
+      /** Le total est un nombre de dés à lancer (Alien) : « 6D », sans signe. */
+      dice: z.boolean().optional(),
       /** Les joueurs peuvent ajouter leurs propres lignes. */
       custom: z.boolean().optional(),
       /** Une case par ligne pour noter une réussite (expérience de l'Appel de Cthulhu). */
@@ -332,8 +334,11 @@ export const sectionSchema = z
     column: z.number().int().min(0).max(3).optional(),
     /** Commence une nouvelle bande de colonnes : sur téléphone, les sections d'avant passent d'abord. */
     band: z.boolean().optional(),
-    /** `pentagon` : les cinq premières caractéristiques de la section en pentagone (les anneaux de L5A). */
-    arrange: z.enum(["grid", "pentagon"]).optional(),
+    /**
+     * `pentagon` : les cinq premières caractéristiques de la section en pentagone (les anneaux de L5A) ;
+     * `compass` : les quatre premières en losange, chacune entourée de ses compétences (Alien).
+     */
+    arrange: z.enum(["grid", "pentagon", "compass"]).optional(),
     fields: z.array(fieldSchema).max(80),
   })
   .strict();
