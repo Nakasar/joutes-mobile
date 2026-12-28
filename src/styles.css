@@ -13950,6 +13950,161 @@ a.settings-row:active,
   height: 26px;
 }
 
+/* ---- Modifier la fiche : ce qui se touche, puis le formulaire ---- */
+
+[data-tap] {
+  cursor: pointer;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-tap]:active {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+[data-tap]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.sheet-edit-mark {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* Le crayon suit son libellé, plutôt que de finir contre la colonne voisine. */
+.sheet-field__label:has(.sheet-edit-mark) {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.sheet-add {
+  margin-top: 6px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.sheet-stat__main[data-tap],
+.sheet-identity__value[data-tap] {
+  min-width: 24px;
+}
+
+.sheet-identity__value {
+  display: block;
+}
+
+.sheet-identity__portrait--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.sheet-editor {
+  outline: none;
+}
+
+.sheet-editor .sheet__body {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.sheet-editor__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-editor__fields input:not([type="checkbox"], [type="radio"], [type="file"]),
+.sheet-editor__fields select,
+.sheet-editor__fields textarea {
+  width: 100%;
+  /* En dessous de 16 px, iOS zoome sur la case. */
+  font-size: 16px;
+}
+
+.sheet-editor__fields textarea {
+  resize: vertical;
+}
+
+.sheet-editor__help {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.sheet-editor__number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheet-editor__number input {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.sheet-editor__number .sheet-stepper__btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.sheet-editor__fields .check-row input[type="radio"] {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* Les boutons restent sous le pouce quand le formulaire défile. */
+.sheet-editor__actions {
+  position: sticky;
+  bottom: calc((var(--safe-bottom) + 24px) * -1);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 0 calc(var(--safe-bottom) + 12px);
+  background: var(--bg);
+}
+
+.sheet-editor__remove {
+  margin-right: auto;
+  color: var(--danger);
+}
+
+.sheet-editor__image {
+  max-width: 180px;
+  max-height: 220px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.sheet-editor__file {
+  position: relative;
+  align-self: flex-start;
+}
+
+.sheet-editor__file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.sheet-lightbox__edit {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 20px);
+}
+
 .sheet-lightbox {
   position: fixed;
   inset: 0;

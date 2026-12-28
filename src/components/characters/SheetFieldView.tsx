@@ -15,16 +15,18 @@ import {
   type ZonesValue,
 } from "../../sheets/compute";
 import { formulaNumber } from "../../sheets/formula";
+import { isDerivedSkill } from "../../lib/sheet-edit";
 import type { SheetOp } from "../../sheets/ops";
 import type { FieldOf, SheetField } from "../../sheets/template";
-import { MinusIcon, PlusIcon } from "../icons";
+import { MinusIcon, PencilIcon, PlusIcon } from "../icons";
+import { NEW_ITEM, useSheetEditing, useTap } from "./sheet-editing";
 
 /**
  * Un champ de fiche sur mobile.
  *
- * Tout ce qui bouge pendant une séance se touche ici (jauges, points, pistes,
- * cases, compteurs, cartes actives) ; le reste se lit, et s'écrit sur le site :
- * un clavier de téléphone n'est pas l'endroit où rédiger un historique.
+ * Ce qui bouge pendant une séance se règle sur place (jauges, points, pistes,
+ * cases, compteurs, cartes actives) ; toucher une valeur, une localisation ou
+ * une ligne ouvre son formulaire (`SheetEditor`).
  */
 export interface FieldViewProps {
   field: SheetField;
@@ -58,15 +60,32 @@ function Label({ field, children }: { field: SheetField; children?: React.ReactN
   );
 }
 
+/** Le crayon qui dit qu'une ligne se touche. */
+function EditMark({ field }: { field: SheetField }) {
+  return useSheetEditing()?.canEdit(field) ? <PencilIcon size={12} className="sheet-edit-mark" /> : null;
+}
+
+/** « Ajouter » sous un tableau, une liste de cartes ou de compétences. */
+function AddButton({ field, label }: { field: SheetField; label: string }) {
+  const editing = useSheetEditing();
+  if (!editing?.canEdit(field)) return null;
+  return (
+    <button type="button" className="btn btn--ghost sheet-add" onClick={() => editing.open({ field: field.key, item: NEW_ITEM })}>
+      <PlusIcon size={14} /> {label}
+    </button>
+  );
+}
+
 function GaugeField({ field, computed, editable, onOps, big }: FieldViewProps & { field: FieldOf<"gauge"> }) {
   const { t } = useTranslation();
+  const tap = useTap();
   const { current, max, temp } = computed.gauge(field.key);
   const ratio = max ? Math.max(0, Math.min(1, current / max)) : 0;
   const color = sheetColor(field.color, field.inverted ? "amber" : "green");
   const steps = big ? [-5, -1, 1, 5] : [-1, 1];
   return (
     <div className={`sheet-gauge${big ? " sheet-gauge--big" : ""}`}>
-      <div className="sheet-gauge__head">
+      <div className="sheet-gauge__head" {...tap(field)}>
         <span className="sheet-gauge__label">{field.label}</span>
         <span className="sheet-gauge__value">
           {current}
@@ -139,12 +158,13 @@ function DotsField({ field, computed, editable, onOps, big }: FieldViewProps & {
 }
 
 function TrackField({ field, computed, editable, onOps }: FieldViewProps & { field: FieldOf<"track"> }) {
+  const tap = useTap();
   const value = formulaNumber(computed.value(field.key));
   const span = field.max - field.min + 1;
   return (
     <div>
       <Label field={field}>
-        <strong>{value}</strong>
+        <strong {...tap(field)}>{value}</strong>
       </Label>
       {span <= 30 ? (
         <div className="sheet-track">
@@ -186,11 +206,15 @@ function Stepper({ label, onStep, children }: { label: string; onStep: (by: numb
   );
 }
 
-/** Une ligne de compétence en lecture : rangs, nom, total (réserve ou valeur). */
-function SkillLine({ skills, row, label, result }: { skills: FieldOf<"skills">; row: SkillRowValue; label: string; result: SkillResult }) {
+/** Une ligne de compétence : rangs, nom, total (réserve ou valeur). */
+function SkillLine({ skills, row, label, result, as = "li" }: { as?: "li" | "div"; skills: FieldOf<"skills">; row: SkillRowValue; label: string; result: SkillResult }) {
+  const tap = useTap();
   const rankMax = skills.rankMax ?? (skills.mode === "bonus" ? 2 : 5);
+  // Une compétence calculée n'a rien à saisir, sauf sa case.
+  const locked = isDerivedSkill(skills, row.key) && !skills.marks;
+  const Tag = as;
   return (
-    <li key={row.key} className="sheet-skills__row">
+    <Tag className="sheet-skills__row" {...(locked ? {} : tap(skills, row.key, label))}>
       {skills.mode !== "percent" && rankMax <= 5 && (
         <span className="sheet-skills__ranks">
           {Array.from({ length: rankMax }, (_, index) => (
@@ -210,7 +234,7 @@ function SkillLine({ skills, row, label, result }: { skills: FieldOf<"skills">; 
       ) : (
         <span className="sheet-skills__total">{signed(result.total ?? 0)}</span>
       )}
-    </li>
+    </Tag>
   );
 }
 
@@ -229,6 +253,7 @@ function PoolDice({ pool }: { pool: { proficiency: number; ability: number } }) 
 
 function StatField(props: FieldViewProps & { field: FieldOf<"stat"> }) {
   const { field, computed, values } = props;
+  const tap = useTap();
   const extras = (field.extras ?? []).map((key) => computed.fields.get(key)).filter((item): item is SheetField => Boolean(item));
   if (!field.with?.length && !extras.length) return <StatBox {...props} />;
   // Bloc (D&D, L'Anneau Unique, Te Deum) : la caractéristique, ses champs, puis ses compétences.
@@ -239,7 +264,7 @@ function StatField(props: FieldViewProps & { field: FieldOf<"stat"> }) {
       {extras.length > 0 && (
         <dl className="sheet-stat-extras">
           {extras.map((extra) => (
-            <div key={extra.key}>
+            <div key={extra.key} {...tap(extra)}>
               <dt>{extra.label}</dt>
               <dd>{displayValue(computed, extra, values) || "—"}</dd>
             </div>
@@ -258,6 +283,7 @@ function StatField(props: FieldViewProps & { field: FieldOf<"stat"> }) {
 }
 
 function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field: FieldOf<"stat"> }) {
+  const tap = useTap();
   const { value, mod } = computed.stat(field.key);
   if (field.modLabel && mod !== null) {
     // L'Anneau Unique : la valeur se règle, le seuil de réussite se lit dessous.
@@ -266,7 +292,9 @@ function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field:
         <span className="sheet-stat__label">{field.label}</span>
         {editable ? (
           <Stepper label={field.label} onStep={(by) => onOps([{ op: "inc", key: field.key, by }])}>
-            <span className="sheet-stat__main">{value}</span>
+            <span className="sheet-stat__main" {...tap(field)}>
+              {value}
+            </span>
           </Stepper>
         ) : (
           <span className="sheet-stat__main">{value}</span>
@@ -278,7 +306,7 @@ function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field:
     );
   }
   return (
-    <div className="sheet-stat">
+    <div className="sheet-stat" {...(mod !== null ? tap(field) : {})}>
       <span className="sheet-stat__label">{field.label}</span>
       {mod !== null ? (
         <>
@@ -287,7 +315,9 @@ function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field:
         </>
       ) : editable ? (
         <Stepper label={field.label} onStep={(by) => onOps([{ op: "inc", key: field.key, by }])}>
-          <span className="sheet-stat__main">{value}</span>
+          <span className="sheet-stat__main" {...tap(field)}>
+            {value}
+          </span>
         </Stepper>
       ) : (
         <span className="sheet-stat__main">{value}</span>
@@ -297,6 +327,7 @@ function StatBox({ field, computed, editable, onOps }: FieldViewProps & { field:
 }
 
 function NumberField({ field, computed, editable, onOps }: FieldViewProps & { field: FieldOf<"number"> }) {
+  const tap = useTap();
   const value = formulaNumber(computed.value(field.key));
   const text = `${field.signed ? signed(value) : value}${field.unit ? ` ${field.unit}` : ""}`;
   return (
@@ -304,19 +335,24 @@ function NumberField({ field, computed, editable, onOps }: FieldViewProps & { fi
       <span className="sheet-stat__label">{field.label}</span>
       {editable && !field.formula ? (
         <Stepper label={field.label} onStep={(by) => onOps([{ op: "inc", key: field.key, by }])}>
-          <span className="sheet-stat__main">{text}</span>
+          <span className="sheet-stat__main" {...tap(field)}>
+            {text}
+          </span>
         </Stepper>
       ) : (
-        <span className="sheet-stat__main">{text}</span>
+        <span className="sheet-stat__main" {...tap(field)}>
+          {text}
+        </span>
       )}
     </div>
   );
 }
 
 function PercentField({ field, computed }: FieldViewProps & { field: FieldOf<"percent"> }) {
+  const tap = useTap();
   const { value, half, fifth } = computed.percent(field.key);
   return (
-    <div className="sheet-stat">
+    <div className="sheet-stat" {...tap(field)}>
       <span className="sheet-stat__label">{field.label}</span>
       <span className="sheet-stat__main">{value}</span>
       <span className="sheet-stat__sub">
@@ -359,7 +395,7 @@ function SkillsField({ field, computed, values, editable, onOps }: FieldViewProp
           <ul className="sheet-skills">
             {rows.map((row) =>
               field.marks ? (
-                <div key={row.key} className="sheet-skills__marked">
+                <li key={row.key} className="sheet-skills__marked">
                   <input
                     type="checkbox"
                     aria-label={field.marksLabel ? `${field.marksLabel} : ${row.label}` : t("characters.skillMark", { skill: row.label })}
@@ -367,8 +403,8 @@ function SkillsField({ field, computed, values, editable, onOps }: FieldViewProp
                     disabled={!editable}
                     onChange={() => toggle(row.key)}
                   />
-                  <SkillLine skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
-                </div>
+                  <SkillLine as="div" skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
+                </li>
               ) : (
                 <SkillLine key={row.key} skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
               ),
@@ -376,6 +412,7 @@ function SkillsField({ field, computed, values, editable, onOps }: FieldViewProp
           </ul>
         </div>
       ))}
+      {field.custom && <AddButton field={field} label={t("characters.edit.newSkill")} />}
     </div>
   );
 }
@@ -409,6 +446,7 @@ function SkillGroupInfo({ field, group, computed }: { field: FieldOf<"skills">; 
 /** Te Deum : chaque localisation, son armure, sa protection, son Touché et ses blessures. */
 function ZonesField({ field, computed, values }: FieldViewProps & { field: FieldOf<"zones"> }) {
   const { t } = useTranslation();
+  const tap = useTap();
   const stored = (values[field.key] as ZonesValue | undefined) ?? {};
   return (
     <div>
@@ -419,26 +457,28 @@ function ZonesField({ field, computed, values }: FieldViewProps & { field: Field
           const { protection, hit } = computed.zone(field.key, zone.key);
           return (
             <li key={zone.key} className="sheet-zones__row">
-              <div className="sheet-zones__head">
-                <span className="sheet-zones__name">
-                  {zone.range && <span className="muted">{zone.range}. </span>}
-                  {zone.label}
-                  {zone.mod ? <span className="muted"> ({zone.mod})</span> : null}
-                </span>
-                {hit !== null && (
-                  <span className="sheet-zones__hit">
-                    {field.hitLabel ?? t("characters.zoneHit")} <strong>{hit}</strong>
+              <div {...tap(field, zone.key, zone.label)}>
+                <div className="sheet-zones__head">
+                  <span className="sheet-zones__name">
+                    {zone.range && <span className="muted">{zone.range}. </span>}
+                    {zone.label}
+                    {zone.mod ? <span className="muted"> ({zone.mod})</span> : null} <EditMark field={field} />
                   </span>
+                  {hit !== null && (
+                    <span className="sheet-zones__hit">
+                      {field.hitLabel ?? t("characters.zoneHit")} <strong>{hit}</strong>
+                    </span>
+                  )}
+                </div>
+                <div className="sheet-zones__detail muted">
+                  {t("characters.zoneArmor")} : {value.armor || "—"} · {t("characters.zoneProtection")} {protection}
+                </div>
+                {value.wounds && (
+                  <div className="sheet-zones__detail">
+                    {t("characters.zoneWounds")} : {value.wounds}
+                  </div>
                 )}
               </div>
-              <div className="sheet-zones__detail muted">
-                {t("characters.zoneArmor")} : {value.armor || "—"} · {t("characters.zoneProtection")} {protection}
-              </div>
-              {value.wounds && (
-                <div className="sheet-zones__detail">
-                  {t("characters.zoneWounds")} : {value.wounds}
-                </div>
-              )}
             </li>
           );
         })}
@@ -457,16 +497,20 @@ function NoteField({ field }: { field: FieldOf<"note"> }) {
 }
 
 function CardsField({ field, values, editable, onOps }: FieldViewProps & { field: FieldOf<"cards"> }) {
+  const { t } = useTranslation();
+  const tap = useTap();
   const cards = Array.isArray(values[field.key]) ? (values[field.key] as CardValue[]) : [];
-  if (cards.length === 0) return <EmptyField field={field} />;
   return (
     <div>
       <Label field={field} />
+      {cards.length === 0 && <p className="sheet-text muted">—</p>}
       <div className="sheet-cards">
         {cards.map((card) => (
           <div key={card.id} className={`sheet-card${card.active ? " sheet-card--active" : ""}`}>
             <div className="sheet-card__head">
-              <strong>{card.title}</strong>
+              <strong {...tap(field, card.id, card.title)}>
+                {card.title} <EditMark field={field} />
+              </strong>
               {editable && (
                 <input
                   type="checkbox"
@@ -491,13 +535,15 @@ function CardsField({ field, values, editable, onOps }: FieldViewProps & { field
           </div>
         ))}
       </div>
+      <AddButton field={field} label={t("characters.edit.add")} />
     </div>
   );
 }
 
 function TableField({ field, values, computed }: FieldViewProps & { field: FieldOf<"table"> }) {
+  const { t } = useTranslation();
+  const tap = useTap();
   const rows = Array.isArray(values[field.key]) ? (values[field.key] as TableRow[]) : [];
-  if (rows.length === 0) return <EmptyField field={field} />;
   const detail = field.detail ? field.columns.find((column) => column.key === field.detail) : undefined;
   const [first, ...rest] = field.columns.filter((column) => column !== detail && !column.hidden);
   // Une colonne calculée se lit de la compétence nommée dans la ligne.
@@ -514,43 +560,55 @@ function TableField({ field, values, computed }: FieldViewProps & { field: Field
   return (
     <div>
       <Label field={field} />
+      {rows.length === 0 && <p className="sheet-text muted">—</p>}
       <ul className="sheet-table">
         {rows.map((row) => (
-          <li key={row.id} className="sheet-table__row">
-            <strong>{String(row[first.key] ?? "")}</strong>
-            <span className="muted">
-              {rest
-                .map((column) => {
-                  const cell = cellOf(row, column);
-                  if (cell === undefined || cell === "" || cell === false) return null;
-                  return cell === true ? column.label : `${column.label} ${cell}`;
-                })
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-            {detail && typeof row[detail.key] === "string" && row[detail.key] && <span className="sheet-table__detail">{String(row[detail.key])}</span>}
+          <li key={row.id}>
+            <div className="sheet-table__row" {...tap(field, row.id, String(row[first.key] ?? field.label))}>
+              <strong>
+                {String(row[first.key] ?? "—")} <EditMark field={field} />
+              </strong>
+              <span className="muted">
+                {rest
+                  .map((column) => {
+                    const cell = cellOf(row, column);
+                    if (cell === undefined || cell === "" || cell === false) return null;
+                    return cell === true ? column.label : `${column.label} ${cell}`;
+                  })
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+              {detail && typeof row[detail.key] === "string" && row[detail.key] && <span className="sheet-table__detail">{String(row[detail.key])}</span>}
+            </div>
           </li>
         ))}
       </ul>
+      <AddButton field={field} label={t("characters.edit.add")} />
     </div>
   );
 }
 
 function TextField({ field, computed, values }: FieldViewProps & { field: FieldOf<"text"> }) {
+  const tap = useTap();
   const value = field.formula ? String(computed.value(field.key) ?? "") : typeof values[field.key] === "string" ? (values[field.key] as string) : "";
   if (!value) return <EmptyField field={field} />;
   return (
-    <div>
-      <Label field={field} />
+    <div {...tap(field)}>
+      <Label field={field}>
+        <EditMark field={field} />
+      </Label>
       <p className={field.multiline ? "sheet-text sheet-text--long" : "sheet-text"}>{value}</p>
     </div>
   );
 }
 
 function EmptyField({ field }: { field: SheetField }) {
+  const tap = useTap();
   return (
-    <div>
-      <Label field={field} />
+    <div {...tap(field)}>
+      <Label field={field}>
+        <EditMark field={field} />
+      </Label>
       <p className="sheet-text muted">—</p>
     </div>
   );
@@ -558,10 +616,13 @@ function EmptyField({ field }: { field: SheetField }) {
 
 function MediaField({ field, values }: FieldViewProps & { field: FieldOf<"image"> | FieldOf<"file"> }) {
   const raw = values[field.key];
+  const tap = useTap();
   if (field.type === "image") {
     return typeof raw === "string" && raw ? (
-      <div>
-        <Label field={field} />
+      <div {...tap(field)}>
+        <Label field={field}>
+          <EditMark field={field} />
+        </Label>
         <img className="sheet-image" src={raw} alt={field.label} />
       </div>
     ) : (
@@ -571,7 +632,11 @@ function MediaField({ field, values }: FieldViewProps & { field: FieldOf<"image"
   const file = raw as FileValue | undefined;
   return file?.url ? (
     <div>
-      <Label field={field} />
+      <Label field={field}>
+        <span {...tap(field)}>
+          <EditMark field={field} />
+        </span>
+      </Label>
       <a className="sheet-text" href={file.url} target="_blank" rel="noreferrer">
         {file.name}
       </a>
@@ -586,6 +651,7 @@ export const NARROW_TYPES: SheetField["type"][] = ["stat", "number", "percent", 
 
 export function SheetFieldView(props: FieldViewProps) {
   const { field } = props;
+  const tap = useTap();
   switch (field.type) {
     case "gauge":
       return <GaugeField {...props} field={field} />;
@@ -619,7 +685,7 @@ export function SheetFieldView(props: FieldViewProps) {
     default: {
       const text = displayValue(props.computed, field, props.values);
       return (
-        <div className="sheet-stat">
+        <div className="sheet-stat" {...tap(field)}>
           <span className="sheet-stat__label">{field.label}</span>
           <span className={field.type === "dice" ? "sheet-text sheet-text--mono" : "sheet-text"}>{text || "—"}</span>
         </div>

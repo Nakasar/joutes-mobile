@@ -1,4 +1,5 @@
 import { currentLocale } from "../i18n";
+import { shrinkToFile } from "../lib/photo";
 import type { ExtraField, SheetOverrides, SheetValues } from "../sheets/compute";
 import type { SheetOp } from "../sheets/ops";
 import type { TemplateBody } from "../sheets/template";
@@ -90,6 +91,14 @@ export function patchCharacter(
   ops: SheetOp[],
 ): Promise<{ rev: number; values: SheetValues; overrides: SheetOverrides }> {
   return api.patch(endpoints.characters.detail(characterId), { ops });
+}
+
+/** Dépose une image et rend son adresse, à ranger ensuite dans la fiche par une opération `set`. */
+export async function uploadSheetImage(file: File): Promise<{ url: string; name: string }> {
+  const form = new FormData();
+  // La route refuse au-delà de 4 Mo : une photo de téléphone se réduit d'abord.
+  form.append("file", file.size > 3_500_000 ? await shrinkToFile(file) : file);
+  return api.upload<{ url: string; name: string }>(endpoints.characters.images, form);
 }
 
 export async function getSheetTemplates(): Promise<SheetTemplateInfo[]> {

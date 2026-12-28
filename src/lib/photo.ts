@@ -33,3 +33,10 @@ export async function shrinkPhoto(file: File, maxLength = 3_800_000): Promise<st
     URL.revokeObjectURL(url);
   }
 }
+
+/** La même réduction, rendue en fichier, pour un envoi en formulaire. */
+export async function shrinkToFile(file: File): Promise<File> {
+  const dataUrl = await shrinkPhoto(file);
+  const bytes = Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), (char) => char.charCodeAt(0));
+  return new File([bytes], `${file.name.replace(/\.[^.]+$/, "") || "image"}.jpg`, { type: "image/jpeg" });
+}

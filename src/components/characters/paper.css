@@ -955,3 +955,31 @@
     grid-column: span 2;
   }
 }
+
+/* Une valeur qui se touche : un filet au survol ou au clavier, une teinte sous le doigt. */
+.paper [data-tap]:active {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.paper [data-tap]:focus-visible {
+  outline-color: currentColor;
+}
+
+/* Un bouton éteint avale le toucher : il le laisse à la case qui le porte. */
+.paper [data-tap] button:disabled {
+  pointer-events: none;
+}
+
+.paper-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px dashed currentColor;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.8em;
+}

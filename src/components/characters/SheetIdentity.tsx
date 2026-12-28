@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { displayValue, type ComputedSheet, type SheetValues } from "../../sheets/compute";
 import type { SheetOp } from "../../sheets/ops";
 import type { SheetField } from "../../sheets/template";
-import { MinusIcon, PlusIcon, XIcon } from "../icons";
+import { ImageIcon, MinusIcon, PencilIcon, PlusIcon, XIcon } from "../icons";
+import { useTap } from "./sheet-editing";
 
 /** Ce qui tient sur une ligne d'état civil ; le reste de la section garde sa place dans la grille. */
 export function isIdentityFact(field: SheetField): boolean {
@@ -13,8 +14,8 @@ export function isIdentityFact(field: SheetField): boolean {
   return field.type === "number" && !field.look;
 }
 
-/** Le portrait en vignette ; un toucher l'ouvre en grand. */
-export function SheetPortrait({ src, name, className }: { src: string; name: string; className: string }) {
+/** Le portrait en vignette ; un toucher l'ouvre en grand, d'où il se change (`onEdit`). */
+export function SheetPortrait({ src, name, className, onEdit }: { src: string; name: string; className: string; onEdit?: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const close = useRef<HTMLButtonElement>(null);
@@ -39,6 +40,11 @@ export function SheetPortrait({ src, name, className }: { src: string; name: str
           <button ref={close} type="button" className="back-header__button sheet-lightbox__close" aria-label={t("characters.closePortrait")}>
             <XIcon size={18} />
           </button>
+          {onEdit && (
+            <button type="button" className="btn btn--outline sheet-lightbox__edit" onClick={onEdit}>
+              <PencilIcon size={16} /> {t("characters.edit.changeImage")}
+            </button>
+          )}
         </div>,
         document.body,
       )}
@@ -48,10 +54,11 @@ export function SheetPortrait({ src, name, className }: { src: string; name: str
 
 /**
  * L'en-tête de la fiche : le portrait en vignette, l'état civil à côté. Les
- * textes vides ne prennent pas de place, ils s'écrivent sur le site.
+ * textes vides ne prennent de place que pour qui peut les remplir.
  */
 export function SheetIdentity({
   portrait,
+  onEditPortrait,
   name,
   facts,
   computed,
@@ -60,6 +67,8 @@ export function SheetIdentity({
   onOps,
 }: {
   portrait?: string;
+  /** Absent : le portrait ne se change pas ici. */
+  onEditPortrait?: () => void;
   name: string;
   facts: SheetField[];
   computed: ComputedSheet;
@@ -67,13 +76,21 @@ export function SheetIdentity({
   editable: (field: SheetField) => boolean;
   onOps: (ops: SheetOp[]) => void;
 }) {
+  const { t } = useTranslation();
+  const tap = useTap();
   const shown = facts
     .map((field) => ({ field, value: field.type === "text" && field.formula ? String(computed.value(field.key) ?? "") : field.type === "text" ? String(values[field.key] ?? "") : displayValue(computed, field, values) }))
-    .filter(({ field, value }) => value !== "" || field.type === "number");
-  if (!portrait && shown.length === 0) return null;
+    .filter(({ field, value }) => value !== "" || field.type === "number" || Boolean(tap(field).onClick));
+  if (!portrait && !onEditPortrait && shown.length === 0) return null;
   return (
     <div className="sheet-identity">
-      {portrait && <SheetPortrait src={portrait} name={name} className="sheet-identity__portrait" />}
+      {portrait && <SheetPortrait src={portrait} name={name} className="sheet-identity__portrait" onEdit={onEditPortrait} />}
+      {!portrait && onEditPortrait && (
+        <button type="button" className="sheet-identity__portrait sheet-identity__portrait--empty" onClick={onEditPortrait}>
+          <ImageIcon size={22} />
+          {t("characters.edit.pickImage")}
+        </button>
+      )}
       {shown.length > 0 && (
         <dl className="sheet-identity__facts">
           {shown.map(({ field, value }) => (
@@ -85,13 +102,15 @@ export function SheetIdentity({
                     <button type="button" className="sheet-stepper__btn" aria-label={`${field.label} −1`} onClick={() => onOps([{ op: "inc", key: field.key, by: -1 }])}>
                       <MinusIcon size={14} />
                     </button>
-                    {value}
+                    <span {...tap(field)}>{value}</span>
                     <button type="button" className="sheet-stepper__btn" aria-label={`${field.label} +1`} onClick={() => onOps([{ op: "inc", key: field.key, by: 1 }])}>
                       <PlusIcon size={14} />
                     </button>
                   </span>
                 ) : (
-                  value
+                  <span className="sheet-identity__value" {...tap(field)}>
+                    {value || "—"}
+                  </span>
                 )}
               </dd>
             </div>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 /**
- * L'apparence des fiches de personnage : `simple` (celle de l'app, où tout se
- * règle au doigt) ou `paper` (la fiche du jeu, à lire). Le choix vaut pour
+ * L'apparence des fiches de personnage : `simple` (celle de l'app) ou
+ * `paper` (la fiche du jeu, habillée comme sur le site). Le choix vaut pour
  * toutes les fiches et pour cet appareil seulement : il vit dans le stockage local.
  */
 export type SheetLook = "simple" | "paper";

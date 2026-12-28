@@ -24,7 +24,7 @@ export function useSheetState(
   const [state, setStateRaw] = useState<SheetState>(initial);
   const latest = useRef<SheetState>(initial);
   const confirmed = useRef<SheetState>(initial);
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const pending = useRef<SheetOp[][]>([]);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -46,20 +46,22 @@ export function useSheetState(
     setState(next);
   }, [body, writer, extra, setState]);
 
+  /** Rend, une fois le serveur d'accord, `null` ; sinon le message de ce qui n'est pas passé. */
   const apply = useCallback(
-    (ops: SheetOp[]) => {
+    (ops: SheetOp[]): Promise<string | null> => {
       let next: SheetState;
       try {
         next = applySheetOps(body, latest.current, ops, { writer, extra });
       } catch (err) {
-        setError((err as Error).message);
-        return;
+        const message = (err as Error).message;
+        setError(message);
+        return Promise.resolve(message);
       }
       setError(null);
       setState(next);
       setStatus("saving");
       pending.current.push(ops);
-      queue.current = queue.current.then(async () => {
+      const sent = queue.current.then(async () => {
         try {
           const result = await patchCharacter(characterId, ops);
           // Le MJ ne reçoit que les champs publics, ceux qu'il voit déjà : la réponse remplace l'état confirmé.
@@ -67,13 +69,18 @@ export function useSheetState(
           pending.current.shift();
           replay();
           if (pending.current.length === 0) setStatus("saved");
+          return null;
         } catch (err) {
+          const message = (err as Error).message;
           pending.current.shift();
-          setError((err as Error).message);
+          setError(message);
           replay();
           setStatus("error");
+          return message;
         }
       });
+      queue.current = sent;
+      return sent;
     },
     [body, writer, extra, characterId, setState, replay],
   );

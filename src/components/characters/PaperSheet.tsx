@@ -18,6 +18,9 @@ import {
 import { formulaNumber } from "../../sheets/formula";
 import type { FieldOf, SheetField, SheetSection, SheetTab, SheetTheme, TemplateBody } from "../../sheets/template";
 import { sheetColor } from "./SheetFieldView";
+import { isDerivedSkill } from "../../lib/sheet-edit";
+import { PlusIcon } from "../icons";
+import { NEW_ITEM, useSheetEditing, useTap } from "./sheet-editing";
 import { isStatBlock, pageBlocks } from "./sheet-layout";
 import "./paper.css";
 import "./paper-themes.css";
@@ -26,10 +29,10 @@ import "./paper-themes.css";
  * La fiche telle que le jeu l'imprime : l'habillage des modèles officiels du
  * site (cadres, polices, bandeaux, localisations autour de la silhouette).
  *
- * Elle se lit, elle ne se touche pas : sans les saisies, la feuille reste
- * propre et tient sur un téléphone. Ce qui bouge pendant la partie est dans le
- * panneau Séance, à côté. La mise en page suit
- * `components/characters/SheetFields.tsx` et `SheetView.tsx` de joutes-app.
+ * Aucune case de saisie ne s'y pose : la feuille reste propre et tient sur un
+ * téléphone. Toucher une valeur ouvre son formulaire (`SheetEditor`). La mise
+ * en page suit `components/characters/SheetFields.tsx` et `SheetView.tsx` de
+ * joutes-app.
  */
 
 /** Les polices de chaque habillage, demandées seulement quand on l'ouvre (hors ligne : Georgia et consorts). */
@@ -183,8 +186,27 @@ function SkillMark({ skills, row, values }: { skills: FieldOf<"skills">; row: Sk
   return <Tick on={on} label={row.label} />;
 }
 
+/** « Ajouter » sous un tableau, une liste de cartes ou de compétences. */
+function AddButton({ field, label }: { field: SheetField; label: string }) {
+  const editing = useSheetEditing();
+  if (!editing?.canEdit(field)) return null;
+  return (
+    <button type="button" className="paper-add" onClick={() => editing.open({ field: field.key, item: NEW_ITEM })}>
+      <PlusIcon size={13} /> {label}
+    </button>
+  );
+}
+
+/** Rend une ligne de compétence touchable, sauf si elle n'est que calculée. */
+function useSkillTap() {
+  const tap = useTap();
+  return (skills: FieldOf<"skills">, row: SkillRowValue, label = row.label) =>
+    isDerivedSkill(skills, row.key) && !skills.marks ? {} : tap(skills, row.key, label);
+}
+
 /** Une ligne de compétence : case, nom, rangs, total. */
 function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldProps, "field"> & { skills: FieldOf<"skills">; row: SkillRowValue; label?: string; stat?: string }) {
+  const tap = useSkillTap();
   const result = computed.skill(skills.key, row.key);
   const rankMax = rankMaxOf(skills);
   const strong = skills.rows.find((item) => item.key === row.key)?.strong;
@@ -199,7 +221,7 @@ function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldPro
   );
   if (skills.mode === "bonus") {
     return (
-      <div className="paper-skill-line">
+      <div className="paper-skill-line" {...tap(skills, row, label)}>
         <SkillMark skills={skills} row={row} values={values} />
         <Ranks rank={result.rank} max={rankMax} />
         <span className="paper-skill-total">{signed(result.total ?? 0)}</span>
@@ -208,7 +230,7 @@ function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldPro
     );
   }
   return (
-    <div className="paper-skill-line">
+    <div className="paper-skill-line" {...tap(skills, row, label)}>
       <SkillMark skills={skills} row={row} values={values} />
       {name}
       {skills.mode === "percent" ? (
@@ -242,9 +264,10 @@ function NestedSkills({ field, computed, values }: FieldProps<FieldOf<"stat">>) 
 }
 
 function StatRing({ field, computed }: FieldProps<FieldOf<"stat">>) {
+  const tap = useTap();
   const color = RING_COLORS[field.color ?? "slate"] ?? RING_COLORS.slate;
   return (
-    <div className="paper-ring" style={{ "--ring": color } as CSSProperties}>
+    <div className="paper-ring" {...tap(field)} style={{ "--ring": color } as CSSProperties}>
       <span className="paper-ring__disc">
         <span className="paper-ring__value">{computed.stat(field.key).value}</span>
         {field.glyph && <span className="paper-ring__glyph">{field.glyph}</span>}
@@ -266,11 +289,12 @@ const RING_COLORS: Record<string, string> = {
 function PaperStat(props: FieldProps<FieldOf<"stat">>) {
   const { field, computed, values } = props;
   const { t } = useTranslation();
+  const tap = useTap();
   const { value, mod } = computed.stat(field.key);
   switch (field.look) {
     case "medallion":
       return (
-        <div className="paper-medallion">
+        <div className="paper-medallion" {...tap(field)}>
           <span className="paper-medallion-value">{mod !== null ? signed(mod) : value}</span>
           <span className="paper-medallion-label">{field.label}</span>
         </div>
@@ -279,7 +303,7 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
       return (
         <div>
           <div className="paper-block-title">{field.label}</div>
-          <div className="paper-block-head">
+          <div className="paper-block-head" {...tap(field)}>
             <span className="paper-block-mod">{mod !== null ? signed(mod) : value}</span>
             {mod !== null && <span className="paper-block-value">{value}</span>}
           </div>
@@ -290,7 +314,7 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
       return (
         <div>
           <div className="paper-block-title">{field.label}</div>
-          <div className="paper-diamonds">
+          <div className="paper-diamonds" {...tap(field)}>
             <div className="paper-shape">
               <Diamond size="md">{value}</Diamond>
               <span className="paper-shape-label">{t("characters.paper.value")}</span>
@@ -314,12 +338,12 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
       return (
         <div className="paper-band">
           <div className="paper-band__head">
-            <div className="paper-band-title">
+            <div className="paper-band-title" {...tap(field)}>
               {field.label} ({value})
             </div>
             <dl className="paper-band__extras">
               {extras.map((extra) => (
-                <div key={extra.key}>
+                <div key={extra.key} {...tap(extra)}>
                   <dt>{extra.label}</dt>
                   <dd>{displayValue(computed, extra, values) || "—"}</dd>
                 </div>
@@ -335,7 +359,7 @@ function PaperStat(props: FieldProps<FieldOf<"stat">>) {
     default:
       return (
         <div>
-          <div className="paper-box">
+          <div className="paper-box" {...tap(field)}>
             <span className="paper-box__label">{field.label}</span>
             <strong className="paper-box__value">{mod !== null ? signed(mod) : value}</strong>
             {mod !== null && <span className="paper-box__sub">{value}</span>}
@@ -462,6 +486,8 @@ function PaperDots({ field, computed }: FieldProps<FieldOf<"dots">>) {
 
 function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>) {
   const { t, i18n } = useTranslation();
+  const tap = useSkillTap();
+  const adder = field.custom && <AddButton field={field} label={t("characters.edit.newSkill")} />;
   // Rangées dans le bloc de chaque caractéristique : rien à afficher ici.
   if (field.look === "nested") return null;
   const groups = groupSkillRows(skillRows(field, values[field.key]), i18n.language);
@@ -492,7 +518,7 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
                   return (
                     <tr key={row.key}>
                       <td>
-                        <span className="paper-skill-cell">
+                        <span className="paper-skill-cell" {...tap(field, row)}>
                           <SkillMark skills={field} row={row} values={values} />
                           <span>
                             {row.label}
@@ -515,6 +541,7 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
             ))}
           </tbody>
         </table>
+        {adder}
       </div>
     );
   }
@@ -558,12 +585,14 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
           </div>
         );
       })}
+      {adder}
     </div>
   );
 }
 
 function PaperTable({ field, computed, values }: FieldProps<FieldOf<"table">>) {
   const { t } = useTranslation();
+  const tap = useTap();
   const rows = Array.isArray(values[field.key]) ? (values[field.key] as TableRow[]) : [];
   const detail = field.detail ? field.columns.find((column) => column.key === field.detail) : undefined;
   const columns = field.columns.filter((column) => !column.hidden && column !== detail);
@@ -597,10 +626,11 @@ function PaperTable({ field, computed, values }: FieldProps<FieldOf<"table">>) {
           <tbody>
             {rows.map((row) => (
               <Fragment key={row.id}>
-                <tr>
-                  {columns.map((column) => (
+                {/* Toute la ligne se touche ; au clavier, c'est sa première case qui l'ouvre. */}
+                <tr onClick={tap(field, row.id).onClick}>
+                  {columns.map((column, index) => (
                     <td key={column.key} className={column.type === "dice" ? "paper-mono" : undefined}>
-                      {cellOf(row, column)}
+                      {index === 0 ? <span {...tap(field, row.id)}>{cellOf(row, column) || "—"}</span> : cellOf(row, column)}
                     </td>
                   ))}
                 </tr>
@@ -621,11 +651,14 @@ function PaperTable({ field, computed, values }: FieldProps<FieldOf<"table">>) {
           </tbody>
         </table>
       </div>
+      <AddButton field={field} label={t("characters.edit.add")} />
     </div>
   );
 }
 
 function PaperCards({ field, values }: FieldProps<FieldOf<"cards">>) {
+  const { t } = useTranslation();
+  const tap = useTap();
   const cards = Array.isArray(values[field.key]) ? (values[field.key] as CardValue[]) : [];
   return (
     <div>
@@ -633,7 +666,7 @@ function PaperCards({ field, values }: FieldProps<FieldOf<"cards">>) {
       {cards.length === 0 && <p className="paper-line">—</p>}
       <div className="paper-cards">
         {cards.map((card) => (
-          <div key={card.id} className={`paper-card${card.active === false ? " is-off" : ""}`}>
+          <div key={card.id} className={`paper-card${card.active === false ? " is-off" : ""}`} {...tap(field, card.id, card.title)}>
             <div className="paper-card__head">
               <strong>{card.title}</strong>
               {card.tags?.length ? <small>{card.tags.join(" · ")}</small> : null}
@@ -642,6 +675,7 @@ function PaperCards({ field, values }: FieldProps<FieldOf<"cards">>) {
           </div>
         ))}
       </div>
+      <AddButton field={field} label={t("characters.edit.add")} />
     </div>
   );
 }
@@ -649,6 +683,7 @@ function PaperCards({ field, values }: FieldProps<FieldOf<"cards">>) {
 /** Les localisations (Te Deum) : une carte par zone, autour d'une silhouette tracée en traits. */
 function PaperZones({ field, computed, values }: FieldProps<FieldOf<"zones">>) {
   const { t } = useTranslation();
+  const tap = useTap();
   const stored = (values[field.key] as ZonesValue | undefined) ?? {};
   const silhouette = field.look !== "list";
   return (
@@ -667,7 +702,7 @@ function PaperZones({ field, computed, values }: FieldProps<FieldOf<"zones">>) {
           const value = stored[zone.key] ?? {};
           const { protection, hit } = computed.zone(field.key, zone.key);
           return (
-            <div key={zone.key} className={`paper-zone${silhouette && zone.wide ? " is-wide" : ""}`}>
+            <div key={zone.key} className={`paper-zone${silhouette && zone.wide ? " is-wide" : ""}`} {...tap(field, zone.key, zone.label)}>
               <div className="paper-zone-title">
                 {zone.range ? `${zone.range}. ` : ""}
                 {zone.label}
@@ -701,6 +736,8 @@ function PaperZones({ field, computed, values }: FieldProps<FieldOf<"zones">>) {
 }
 
 function PaperField(props: FieldProps) {
+  const { t } = useTranslation();
+  const tap = useTap();
   const { field, computed, values } = props;
   switch (field.type) {
     case "number":
@@ -762,7 +799,9 @@ function PaperField(props: FieldProps) {
       const file = values[field.key] as FileValue | undefined;
       return (
         <div>
-          <Label field={field} />
+          <Label field={field}>
+            <span {...tap(field)}>{t("characters.edit.changeImage")}</span>
+          </Label>
           <p className="paper-line">
             {file?.url ? (
               <a href={file.url} target="_blank" rel="noreferrer">
@@ -783,6 +822,9 @@ function PaperField(props: FieldProps) {
 }
 
 const WIDE: SheetField["type"][] = ["table", "skills", "cards", "zones"];
+
+/** Ces champs ont leurs propres cibles (une ligne, une zone…) ; la case entière des autres se touche. */
+const OWN_TARGETS: SheetField["type"][] = [...WIDE, "stat", "file"];
 
 export function PaperSheet({
   body,
@@ -806,6 +848,7 @@ export function PaperSheet({
 }) {
   const theme = body.theme ?? "joutes";
   usePaperFonts(theme);
+  const tap = useTap();
 
   const renderFields = (all: SheetField[], columns: number) => (
     <div className={`paper-grid is-${columns}${all.some(isStatBlock) ? " is-stacked" : ""}`}>
@@ -813,7 +856,7 @@ export function PaperSheet({
         const span = Math.min(field.span ?? 1, columns);
         const wide = WIDE.includes(field.type) || (span > 1 && span >= columns);
         return (
-          <div key={field.key} className={wide ? "is-wide" : span > 1 ? "is-span" : undefined}>
+          <div key={field.key} className={wide ? "is-wide" : span > 1 ? "is-span" : undefined} {...(OWN_TARGETS.includes(field.type) ? {} : tap(field))}>
             <PaperField field={field} computed={computed} values={values} />
           </div>
         );
