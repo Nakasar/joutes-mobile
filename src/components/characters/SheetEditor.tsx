@@ -226,14 +226,15 @@ function GaugeEditor({ field, computed, values, isOwner, ...shared }: Props<Fiel
   const gauge = computed.gauge(field.key);
   const [current, setCurrent] = useState(String(gauge.current));
   const [temp, setTemp] = useState(String(gauge.temp));
+  const [aggravated, setAggravated] = useState(String(gauge.aggravated ?? 0));
   const [max, setMax] = useState(gauge.max === null ? "" : String(gauge.max));
   // Un maximum du modèle se force ; un maximum absent du modèle se saisit.
   const typed = field.max === undefined;
   const forced = useOverride({ node: `${field.key}.max`, computed, value: gauge.max ?? 0 });
   const build = () => {
     const ops: SheetOp[] = [];
-    const next = { current: parseNumber(current), temp: parseNumber(temp), max: parseNumber(max) };
-    if (next.current === undefined || next.temp === undefined || next.max === undefined) return t("characters.edit.badNumber");
+    const next = { current: parseNumber(current), temp: parseNumber(temp), max: parseNumber(max), aggravated: parseNumber(aggravated) };
+    if (next.current === undefined || next.temp === undefined || next.max === undefined || next.aggravated === undefined) return t("characters.edit.badNumber");
     if (typed && next.max !== null && next.max !== gauge.max) ops.push({ op: "part", key: field.key, part: "max", value: next.max });
     if (!typed) ops.push(...forced.ops());
     if (next.current !== null && next.current !== gauge.current) {
@@ -242,11 +243,14 @@ function GaugeEditor({ field, computed, values, isOwner, ...shared }: Props<Fiel
       ops.push({ op: "part", key: field.key, part: "current", value: Math.max(0, Math.min(next.current, top)) });
     }
     if (field.temp && (next.temp ?? 0) !== gauge.temp) ops.push({ op: "part", key: field.key, part: "temp", value: next.temp ?? 0 });
+    // Après le total : les aggravés en font partie.
+    if (field.aggravated && (next.aggravated ?? 0) !== (gauge.aggravated ?? 0)) ops.push({ op: "part", key: field.key, part: "aggravated", value: next.aggravated ?? 0 });
     return ops;
   };
   return (
     <Shell {...shared} field={field} title={field.label} build={build}>
-      <NumberRow label={t("characters.paper.current")} value={current} onChange={setCurrent} min={0} />
+      <NumberRow label={field.aggravated ? t("characters.damage.total") : t("characters.paper.current")} value={current} onChange={setCurrent} min={0} />
+      {field.aggravated && <NumberRow label={t("characters.damage.ofWhich")} value={aggravated} onChange={setAggravated} min={0} max={Math.max(0, parseNumber(current) ?? 0)} />}
       {field.temp && <NumberRow label={t("characters.edit.temp")} value={temp} onChange={setTemp} min={0} />}
       {typed ? <NumberRow label={t("characters.edit.max")} value={max} onChange={setMax} min={0} /> : isOwner && forced.row(t("characters.edit.max"))}
     </Shell>
@@ -326,10 +330,10 @@ function TableRowEditor({ field, item, values, computed, ...shared }: Props<Fiel
     for (const column of columns) {
       const cell = cells[column.key];
       delete next[column.key];
-      if (column.type === "number") {
+      if (column.type === "number" || column.type === "dots") {
         const number = parseNumber(String(cell));
         if (number === undefined) return `${column.label} : ${t("characters.edit.badNumber")}`;
-        if (number !== null) next[column.key] = number;
+        if (number !== null && (number || column.type === "number")) next[column.key] = number;
       } else if (typeof cell === "string") {
         if (cell.trim()) next[column.key] = cell.trim();
       } else if (cell) next[column.key] = true;
@@ -354,6 +358,7 @@ function TableRowEditor({ field, item, values, computed, ...shared }: Props<Fiel
             </Choice>
           );
         if (column.type === "number") return <NumberRow key={column.key} label={column.label} value={cell} onChange={(value) => set(column.key, value)} />;
+        if (column.type === "dots") return <NumberRow key={column.key} label={column.label} value={cell} onChange={(value) => set(column.key, value)} min={0} max={column.max ?? 5} />;
         if (column.type === "select")
           return (
             <Row key={column.key} label={column.label}>
@@ -439,6 +444,7 @@ function SkillEditor({ field, item = "", values, computed, isOwner, ...shared }:
   const wasMarked = (value.marked ?? []).includes(item);
   const [rank, setRank] = useState(String(result.rank));
   const [marked, setMarked] = useState(wasMarked);
+  const [note, setNote] = useState(value.notes?.[item] ?? "");
   const forced = useOverride({ node: `${field.key}.${item}`, computed, value: result.total ?? 0 });
   if (!row) return null;
   const derived = isDerivedSkill(field, item);
@@ -455,6 +461,7 @@ function SkillEditor({ field, item = "", values, computed, isOwner, ...shared }:
     }
     // La case s'écrit avec la liste entière : le rang passe après, pour ne pas être repris à l'ancienne valeur.
     if (field.marks && marked !== wasMarked) ops.unshift(...markSkill(field, values, item, marked));
+    if (field.notes && note.trim() !== (value.notes?.[item] ?? "")) ops.push({ op: "note", key: field.key, row: item, value: note.trim() || null });
     return field.mode === "bonus" ? [...ops, ...forced.ops()] : ops;
   };
   return (
@@ -468,6 +475,11 @@ function SkillEditor({ field, item = "", values, computed, isOwner, ...shared }:
           max={field.mode === "percent" ? 999 : (field.rankMax ?? 10)}
           fallback={row.base}
         />
+      )}
+      {field.notes && (
+        <Row label={field.notesLabel ?? t("characters.edit.note")}>
+          <input maxLength={120} value={note} onChange={(event) => setNote(event.target.value)} />
+        </Row>
       )}
       {field.marks && (
         <Choice type="checkbox" checked={marked} onChange={() => setMarked(!marked)}>

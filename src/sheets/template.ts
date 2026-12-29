@@ -2,7 +2,7 @@
 // modifier une fiche sans attendre le serveur. À garder identique à l'original.
 
 import { z } from "zod";
-import { FormulaError, formulaRefs, parseFormula } from "./formula.ts";
+import { FormulaError, formulaRefs, MAX_FORMULA_LENGTH, parseFormula } from "./formula.ts";
 
 /**
  * Le modèle d'une fiche : sa forme, jamais ses valeurs.
@@ -36,7 +36,7 @@ export const FIELD_TYPES = [
 export type FieldType = (typeof FIELD_TYPES)[number];
 
 /** Les colonnes d'un tableau : un sous-ensemble des types simples. */
-export const COLUMN_TYPES = ["text", "number", "dice", "select", "checkbox"] as const;
+export const COLUMN_TYPES = ["text", "number", "dice", "select", "checkbox", "dots"] as const;
 export type ColumnType = (typeof COLUMN_TYPES)[number];
 
 /** Où un champ paraît en plus de la fiche. */
@@ -51,7 +51,7 @@ export const FIELD_COLORS = ["green", "red", "amber", "violet", "cyan", "slate"]
 export type FieldColor = (typeof FIELD_COLORS)[number];
 
 /** Les habillages des fiches : celui de Joutes, ou celui d'un jeu (modèles officiels). */
-export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r", "septmer", "alien"] as const;
+export const SHEET_THEMES = ["joutes", "starwars", "dnd", "cthulhu", "onering", "tedeum", "l5r", "septmer", "alien", "vampire"] as const;
 export type SheetTheme = (typeof SHEET_THEMES)[number];
 
 /** Le style des titres de section, pour les modèles de joueurs. */
@@ -67,14 +67,15 @@ export const FIELD_LOOKS = {
   percent: ["card", "triple"],
   gauge: ["bar", "threshold", "track", "diamond", "spiral", "boxes"],
   dots: ["circle", "diamond", "square"],
-  skills: ["list", "table", "nested"],
+  skills: ["list", "table", "nested", "columns"],
+  table: ["rows", "blocks"],
   zones: ["silhouette", "list"],
 } as const satisfies Partial<Record<FieldType, readonly string[]>>;
 
 const KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 const keySchema = z.string().regex(KEY_PATTERN, "Clé : lettres minuscules, chiffres et _, en commençant par une lettre");
 const labelSchema = z.string().trim().min(1, "Libellé requis").max(80);
-const formulaSchema = z.string().trim().min(1).max(300);
+const formulaSchema = z.string().trim().min(1).max(MAX_FORMULA_LENGTH);
 const numberOrFormula = z.union([z.number().finite(), formulaSchema]);
 
 const optionSchema = z.string().trim().min(1).max(80);
@@ -85,6 +86,8 @@ const columnSchema = z
     label: labelSchema,
     type: z.enum(COLUMN_TYPES),
     options: z.array(optionSchema).max(50).optional(),
+    /** Colonne en ronds à cocher (`dots`) : leur nombre, 5 par défaut. */
+    max: z.number().int().min(1).max(10).optional(),
     width: z.number().int().min(40).max(400).optional(),
     /** Colonne de texte sur plusieurs lignes (retour à la ligne permis). */
     multiline: z.boolean().optional(),
@@ -239,6 +242,12 @@ export const fieldSchema = z.discriminatedUnion("type", [
       major: z.number().int().min(2).max(20).optional(),
       /** Présentation « spiral » : l'effet de chaque étoile ; la dernière étoile porte toujours le dernier. */
       stages: z.array(z.string().trim().min(1).max(120)).max(10).optional(),
+      /**
+       * Jauge de dégâts superficiels et aggravés (Vampire) : `current` compte
+       * toutes les cases marquées, `aggravated` celles barrées d'une croix. Une
+       * jauge pleine qui prend un dégât superficiel en change un en aggravé.
+       */
+      aggravated: z.boolean().optional(),
     })
     .strict(),
   z
@@ -246,6 +255,8 @@ export const fieldSchema = z.discriminatedUnion("type", [
       ...fieldBase,
       type: z.literal("dots"),
       count: z.union([z.number().int().min(1).max(30), formulaSchema]),
+      /** Cases cochées d'une fiche neuve (Humanité 7 de Vampire). */
+      default: z.number().int().min(0).max(30).optional(),
       color: z.enum(FIELD_COLORS).optional(),
       look: z.enum(FIELD_LOOKS.dots).optional(),
     })
@@ -270,6 +281,8 @@ export const fieldSchema = z.discriminatedUnion("type", [
       columns: z.array(columnSchema).min(1).max(12),
       /** Une colonne de texte affichée sous sa ligne, sur toute la largeur (le « spécial » d'une arme). */
       detail: keySchema.optional(),
+      /** `blocks` : un bloc par ligne, trois de front (les Disciplines de Vampire). */
+      look: z.enum(FIELD_LOOKS.table).optional(),
     })
     .strict(),
   z
@@ -291,7 +304,14 @@ export const fieldSchema = z.discriminatedUnion("type", [
       custom: z.boolean().optional(),
       /** Une case par ligne pour noter une réussite (expérience de l'Appel de Cthulhu). */
       marks: z.boolean().optional(),
-      /** `nested` : les lignes s'affichent dans le bloc de leur caractéristique (voir `with`). */
+      /** Une précision libre par ligne (les spécialités de Vampire). */
+      notes: z.boolean().optional(),
+      /** Ce que demande cette précision (« Spécialité »). */
+      notesLabel: z.string().trim().min(1).max(40).optional(),
+      /**
+       * `nested` : les lignes s'affichent dans le bloc de leur caractéristique (voir `with`) ;
+       * `columns` : une colonne par groupe (Vampire).
+       */
       look: z.enum(FIELD_LOOKS.skills).optional(),
       /** Libellé commun des lignes dans le bloc d'une caractéristique (« Sauvegarde »). */
       nestedLabel: labelSchema.optional(),
@@ -537,6 +557,9 @@ export function validateTemplate(body: TemplateBody): TemplateIssue[] {
       for (const info of field.groups ?? []) {
         if (!groups.has(info.group)) issues.push({ path: `${field.key}.groups`, message: `Aucune ligne n'est du groupe « ${info.group} »` });
       }
+    }
+    if (field.type === "gauge" && field.aggravated && !field.inverted) {
+      issues.push({ path: field.key, message: "Une jauge de dégâts aggravés se remplit quand ça va mal (« inverted »)" });
     }
     if (field.type === "zones") {
       const seen = new Set<string>();

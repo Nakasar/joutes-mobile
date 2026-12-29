@@ -38,7 +38,7 @@ export const FORMULA_FUNCTIONS = ["floor", "ceil", "round", "abs", "min", "max",
 export type FormulaFunction = (typeof FORMULA_FUNCTIONS)[number];
 
 /** Une formule trop longue est refusée : elle n'a rien à faire dans une fiche. */
-export const MAX_FORMULA_LENGTH = 300;
+export const MAX_FORMULA_LENGTH = 1000;
 const MAX_DEPTH = 40;
 
 export class FormulaError extends Error {

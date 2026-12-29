@@ -1,0 +1,1253 @@
+/*
+ * L'assistant « Crée ton vampire » : une ville de nuit, du sang et de l'os.
+ * Tout est préfixé `vw-` et porté par des variables, pour que le mode simple
+ * (`.vw--simple`) reprenne les couleurs de l'application. Copié dans l'app mobile.
+ */
+.vw {
+  --vw-ground: #0b0407;
+  --vw-ink: #f4e9de;
+  --vw-soft: #cdb9b3;
+  --vw-panel: #14080ded;
+  --vw-line: #6d1226;
+  --vw-edge: #cdb9b355;
+  --vw-on: #a8142e;
+  --vw-on-ink: #fff6ee;
+  --vw-hot: #ff6b7d;
+  --vw-flaw: #f0b569;
+  --vw-card: linear-gradient(#230b13, #12060c);
+  --vw-card-on: linear-gradient(#5d0e21, #2a0812);
+  --vw-title-font: var(--font-sheet-vampire-title), "Bodoni MT", Didot, serif;
+  --vw-font: var(--font-sheet-vampire-label), "Gill Sans", Calibri, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--vw-ground);
+  color: var(--vw-ink);
+  color-scheme: dark;
+  font-family: var(--vw-font);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.vw :where(h1, h2, h3, p, ul, ol, dl, dd, fieldset) {
+  margin: 0;
+  padding: 0;
+}
+.vw :is(ul, ol) {
+  list-style: none;
+}
+.vw fieldset {
+  min-width: 0;
+  border: 0;
+}
+.vw button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.vw button:disabled {
+  cursor: not-allowed;
+}
+.vw :is(button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--vw-hot);
+  outline-offset: 2px;
+}
+.vw h1:focus {
+  outline: none;
+}
+.vw :is(h1, h2) {
+  font-family: var(--vw-title-font);
+  font-weight: 500;
+}
+.vw h2 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.vw h3 {
+  color: var(--vw-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.vw small {
+  display: block;
+  color: var(--vw-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Décor */
+.vw-art,
+.vw-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vw-art {
+  animation: vw-in 0.7s ease-out;
+}
+.vw-art svg {
+  display: block;
+}
+.vw-shade {
+  background: #0b0407a6;
+}
+.vw--clan .vw-shade {
+  background: linear-gradient(90deg, #0b0407e6 0, #0b040799 38%, #0b040726 80%);
+}
+.vw--attributes .vw-shade {
+  background: linear-gradient(90deg, #0b0407e6 0, #0b0407b3 66%, #0b040700 88%);
+}
+.vw--embrace .vw-shade {
+  background: linear-gradient(#0b0407e0 0, #0b0407cc 32%, #0b04074d 65%);
+}
+.vw--disciplines .vw-shade {
+  background: #0b040766;
+}
+.vw--sheet .vw-shade {
+  background: linear-gradient(90deg, #0b040700 25%, #0b0407e6 50%);
+}
+@keyframes vw-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vw-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw-art,
+  .vw-screen {
+    animation: none !important;
+  }
+}
+
+/* En-tête : les dix étapes */
+.vw-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 2rem;
+  background: linear-gradient(#0b0407f2, #0b040799);
+}
+.vw-steps {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+.vw-steps button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 5.2rem;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.25rem;
+  border: 0;
+  background: none;
+  font-size: 0.85rem;
+}
+.vw-steps button > span {
+  width: 0.85rem;
+  height: 0.85rem;
+  transform: rotate(45deg);
+  border: 2px solid var(--vw-soft);
+  background: var(--vw-ground);
+}
+.vw-steps button:disabled {
+  color: var(--vw-soft);
+}
+.vw-steps button:disabled > span {
+  opacity: 0.6;
+}
+.vw-steps .is-past > span {
+  border-color: var(--vw-hot);
+  background: var(--vw-hot);
+}
+.vw-steps [aria-current] {
+  font-weight: 700;
+}
+.vw-steps [aria-current] > span {
+  border-color: var(--vw-hot);
+  background: var(--vw-ink);
+}
+.vw-head-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.vw-progress {
+  display: none;
+}
+
+/* Corps et pied */
+.vw-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vw-screen {
+  max-width: 86rem;
+  margin: 0 auto;
+  padding: 1.5rem 3rem 2.5rem;
+  animation: vw-up 0.45s ease-out;
+}
+.vw-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 5rem;
+  padding: 0.8rem 3rem;
+  border-top: 1px solid var(--vw-line);
+  background: #0b0407f0;
+}
+.vw-foot p {
+  flex: 1;
+  color: var(--vw-soft);
+}
+.vw-btn {
+  min-height: 2.9rem;
+  padding: 0.4rem 1.25rem;
+  border: 1px solid var(--vw-edge);
+  border-radius: 4px;
+  background: #12060ccc;
+  font-weight: 600 !important;
+  white-space: nowrap;
+}
+.vw-btn:hover:not(:disabled) {
+  border-color: var(--vw-ink);
+}
+.vw-btn--small {
+  min-height: 2.75rem;
+  padding: 0.2rem 1rem;
+  font-size: 0.95rem !important;
+}
+.vw .vw-btn--main {
+  padding-inline: 1.75rem;
+  border-color: var(--vw-hot);
+  background: var(--vw-on);
+  color: var(--vw-on-ink);
+  font-size: 1.05rem;
+  font-weight: 700 !important;
+}
+.vw .vw-btn:disabled {
+  border-color: var(--vw-edge);
+  background: #2a171c;
+  color: #b09a95;
+}
+.vw-resumed {
+  margin-bottom: 1rem !important;
+  padding: 0.5rem 0.9rem !important;
+  border: 1px solid var(--vw-line);
+  border-radius: 4px;
+  background: var(--vw-panel);
+}
+
+/* Briques */
+.vw-title {
+  margin-bottom: 1.5rem;
+}
+.vw-title h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.vw-title p {
+  max-width: 46rem;
+  margin-top: 0.7rem;
+  color: var(--vw-soft);
+  font-size: 1.1rem;
+}
+.vw-panel {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--vw-line);
+  border-radius: 6px;
+  background: var(--vw-panel);
+}
+.vw-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+.vw-pick {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--vw-edge);
+  border-radius: 5px;
+  background: var(--vw-panel);
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vw-pick:hover:not(:disabled) {
+  border-color: var(--vw-soft);
+}
+.vw-pick > strong {
+  display: block;
+  font-family: var(--vw-title-font);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.vw-pick > span {
+  display: block;
+  color: var(--vw-soft);
+}
+.vw .vw-pick[aria-pressed="true"] {
+  border-color: var(--vw-hot);
+  background: var(--vw-on);
+  color: var(--vw-on-ink);
+}
+.vw-pick[aria-pressed="true"] > :is(span, em) {
+  color: inherit;
+}
+.vw-pick:disabled {
+  border-style: dashed;
+  color: var(--vw-soft);
+  opacity: 0.65;
+}
+.vw-choices {
+  margin-top: 1rem !important;
+}
+.vw-choices legend {
+  padding: 0;
+  color: var(--vw-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.vw-choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+.vw-choices .vw-pick {
+  width: auto;
+  background: none;
+  font-weight: 600 !important;
+}
+.vw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.vw-field label {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.vw :is(input[type="text"], select, textarea) {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--vw-edge);
+  border-radius: 4px;
+  background: #0b0407cc;
+  color: var(--vw-ink);
+  font: inherit;
+}
+.vw option {
+  background: #14080d;
+  color: #f4e9de;
+}
+.vw :is(input, textarea)::placeholder {
+  color: var(--vw-soft);
+  opacity: 0.75;
+}
+.vw textarea {
+  resize: vertical;
+}
+.vw-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.vw-fields + .vw-fields {
+  margin-top: 1rem;
+}
+.vw-dots {
+  --vw-dot: var(--vw-hot);
+  display: inline-flex;
+  flex: none;
+}
+.vw-dots--flaw {
+  --vw-dot: var(--vw-flaw);
+}
+/* Le rond est petit, la zone à toucher ne l'est pas. */
+.vw-dots > button {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.vw-dots > button::before,
+.vw-dots > span {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid var(--vw-soft);
+  border-radius: 50%;
+  content: "";
+}
+.vw-dots > button:hover:not(:disabled)::before {
+  border-color: var(--vw-dot);
+}
+.vw-dots > button:disabled:not(.is-on)::before {
+  opacity: 0.4;
+}
+.vw-dots > .is-on::before,
+.vw-dots > span.is-on {
+  border-color: var(--vw-dot);
+  background: var(--vw-dot);
+}
+.vw-dots > span {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: 0.25rem;
+}
+.vw-lines > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--vw-line) 60%, transparent);
+  font-weight: 600;
+}
+.vw-lines > li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.vw-lines--tall > li {
+  min-height: 4.4rem;
+  font-size: 1.15rem;
+}
+.vw-lines--tall small {
+  color: var(--vw-hot);
+}
+.vw-lines i {
+  display: inline-block;
+  margin-left: 0.45rem;
+  color: var(--vw-hot);
+  font-family: var(--vw-title-font);
+  font-weight: 500;
+}
+.vw-lines .is-empty {
+  color: var(--vw-soft);
+  font-weight: 500;
+}
+.vw-panel > h2 + .vw-lines,
+.vw-panel > div > h2 + .vw-lines {
+  margin-top: 0.7rem;
+}
+.vw-quotas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.2rem;
+  margin-bottom: 1.25rem !important;
+  font-weight: 600;
+}
+.vw-quotas li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.vw-quotas .is-full {
+  color: var(--vw-soft);
+}
+.vw-note {
+  color: var(--vw-soft);
+}
+.vw-link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vw-remove {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  background: none;
+  font-size: 1.3rem !important;
+}
+.vw-add {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.vw-add .vw-field {
+  flex: 1;
+}
+
+/* 1. Clan */
+.vw-clan {
+  display: grid;
+  grid-template-columns: minmax(18rem, 27rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 3rem;
+  padding-top: 1.5rem;
+}
+.vw-wants {
+  display: grid;
+  gap: 0.6rem;
+}
+.vw-wants-select {
+  display: none;
+}
+.vw-clans {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 1.1rem;
+}
+.vw .vw-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 23rem;
+  padding: 1.4rem 1.2rem;
+  border-radius: 8px;
+  background: var(--vw-card);
+}
+.vw .vw-card[aria-pressed="true"] {
+  background: var(--vw-card-on);
+  box-shadow: 0 0 0 1px var(--vw-hot), 0 0 2.2rem #ff6b7d40;
+}
+.vw-emblem {
+  align-self: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0.4rem 0 1.4rem;
+}
+.vw-card > strong {
+  font-size: 1.8rem;
+}
+.vw-card > span:not(.vw-emblem) {
+  margin-top: 0.6rem;
+}
+.vw-card > em {
+  margin-top: auto;
+  padding-top: 1rem;
+  color: var(--vw-soft);
+  font-size: 0.95rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* 2. Attributs */
+.vw-attributes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  column-gap: 2.5rem;
+}
+.vw-attributes > :not(.vw-vitals) {
+  grid-column: 1;
+}
+.vw-vitals {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: end;
+  padding-block: 0.5rem;
+}
+.vw-vitals > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+.vw-vitals > div + div {
+  border-top: 1px solid var(--vw-line);
+}
+.vw-vitals dd {
+  font-family: var(--vw-title-font);
+  font-size: 2.3rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* 3. Compétences */
+.vw-spreads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem !important;
+}
+.vw-spreads .vw-pick {
+  height: 100%;
+}
+.vw-specialties {
+  margin-top: 1.25rem;
+}
+.vw-specialties > p {
+  margin: 0.4rem 0 1rem;
+  color: var(--vw-soft);
+}
+
+/* 4. Étreinte */
+.vw-ages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 3rem !important;
+}
+.vw .vw-age {
+  min-height: 17rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: var(--vw-card);
+}
+.vw .vw-age[aria-pressed="true"] {
+  background: var(--vw-card-on);
+}
+.vw-age > em {
+  min-height: 2.5em;
+  color: var(--vw-soft);
+  font-family: var(--vw-title-font);
+  font-size: 1.15rem;
+}
+.vw-age > strong {
+  margin: 0.8rem 0;
+  font-size: 2rem;
+}
+
+/* 5. Prédation */
+.vw-predation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  align-items: start;
+  gap: 1.5rem;
+}
+.vw-predation-layout > aside {
+  position: sticky;
+  top: 0;
+  scroll-margin-top: 1rem;
+}
+.vw-predation-layout > aside h2 {
+  font-size: 2rem;
+}
+.vw-predation-layout > aside :is(.vw-field, p) {
+  margin-top: 0.9rem;
+}
+.vw-predators {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.vw-predators h2 {
+  min-height: 2.6em;
+  font-family: var(--vw-font);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.vw-predators ul {
+  display: grid;
+  gap: 0.55rem;
+}
+.vw-predators .vw-pick {
+  min-height: 5.2rem;
+}
+.vw-gains {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--vw-line);
+}
+.vw .vw-gains p {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+
+/* 7. Disciplines */
+.vw-disciplines header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.vw-disciplines header h2 {
+  font-size: 1.9rem;
+}
+.vw-disciplines header span {
+  color: var(--vw-hot);
+  font-weight: 600;
+}
+.vw-disciplines .is-chosen {
+  border-color: var(--vw-hot);
+}
+.vw .vw-take {
+  margin-top: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+.vw-disciplines .vw-note {
+  margin-top: 0.6rem;
+}
+.vw-powers {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem !important;
+}
+.vw-powers :is(.vw-pick, .vw-power-preview) > strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--vw-font);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.vw-powers [aria-pressed="true"] .vw-dots {
+  --vw-dot: var(--vw-on-ink);
+}
+.vw-power-preview {
+  padding: 0.5rem 0.9rem;
+  color: var(--vw-soft);
+}
+.vw-power-preview > span {
+  display: block;
+}
+.vw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem !important;
+}
+.vw-chips .vw-pick {
+  width: auto;
+}
+.vw-ritual {
+  margin-top: 1.25rem;
+}
+.vw-ritual > p {
+  margin-top: 0.3rem;
+  color: var(--vw-soft);
+}
+.vw-ritual .vw-powers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.vw-ritual .vw-pick {
+  height: 100%;
+}
+.vw-ritual .vw-field {
+  max-width: 26rem;
+  margin-top: 0.9rem;
+}
+
+/* 8. Attaches et convictions */
+.vw-touchstones > ol {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 0.9rem !important;
+}
+.vw-touchstones > ol > li {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 1rem;
+}
+.vw-examples-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.vw-examples summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.vw-examples ul {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem !important;
+}
+
+/* 9. Avantages et handicaps */
+.vw-traits-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 2.2rem;
+}
+.vw-traits-head .vw-title {
+  flex: 1 1 28rem;
+}
+.vw-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 13rem;
+  font-weight: 600;
+}
+.vw-left strong {
+  font-family: var(--vw-title-font);
+  font-size: 2.6rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.vw-traits-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) 24rem;
+  align-items: start;
+  gap: 1.5rem;
+}
+.vw-categories {
+  display: grid;
+  gap: 0.5rem;
+}
+.vw-categories-select {
+  display: none;
+}
+.vw-flaws h2 {
+  color: var(--vw-flaw);
+}
+.vw-panel > div + .vw-flaws {
+  margin-top: 1.4rem;
+}
+.vw-traits .vw-lines > li {
+  padding-block: 0.4rem;
+}
+.vw-lines .is-blocked > span {
+  color: var(--vw-soft);
+}
+.vw-traits aside > p {
+  margin-top: 0.6rem;
+  color: var(--vw-soft);
+}
+.vw .vw-detail {
+  min-height: 2.2rem;
+  margin-top: 0.25rem;
+  padding-block: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.vw-traits .vw-examples .vw-btn,
+.vw-purchases .vw-btn {
+  margin-top: 1rem;
+}
+.vw-examples form .vw-note {
+  margin-top: 0.7rem;
+}
+
+/* 10. Épilogue */
+.vw-epilogue {
+  max-width: 46rem;
+  margin-left: auto;
+}
+.vw--sheet .vw-title h1 {
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  overflow-wrap: anywhere;
+}
+.vw .vw-quote {
+  color: color-mix(in srgb, var(--vw-hot) 35%, var(--vw-ink));
+  font-family: var(--vw-title-font);
+  font-size: 1.45rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+.vw-epilogue > dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.2rem;
+}
+.vw-epilogue > dl > div {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--vw-line);
+}
+.vw-epilogue dt {
+  color: var(--vw-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.vw-epilogue dd {
+  font-size: 1.1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vw-xp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--vw-hot);
+}
+.vw-xp > p {
+  flex: 1 1 18rem;
+}
+.vw-purchases {
+  flex: 1 1 100%;
+}
+.vw-purchases .vw-fields {
+  margin-top: 1rem;
+}
+.vw-campaign {
+  max-width: 26rem;
+  margin-top: 1.25rem;
+}
+
+/* Entre l'ordinateur et la tablette : les trois colonnes d'attributs se serrent. */
+@media (max-width: 1439px) {
+  .vw-attributes {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    column-gap: 1.5rem;
+  }
+  .vw-attributes .vw-columns {
+    gap: 0.9rem;
+  }
+  .vw-attributes .vw-columns .vw-panel {
+    padding-inline: 1rem;
+  }
+  .vw-lines--tall > li {
+    gap: 0.35rem;
+    font-size: 1.05rem;
+  }
+  .vw-lines--tall .vw-dots > button {
+    width: 1.4rem;
+  }
+}
+
+/* Tablette */
+@media (max-width: 1279px) {
+  .vw-steps button {
+    min-width: 0;
+    padding-inline: 0.55rem;
+    font-size: 0;
+  }
+  .vw-steps [aria-current] {
+    font-size: 0.85rem;
+  }
+  .vw-screen {
+    padding-inline: 1.5rem;
+  }
+  .vw-foot {
+    padding-inline: 1.5rem;
+  }
+  .vw-predators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vw-predators h2 {
+    min-height: 0;
+    margin-bottom: 0.5rem;
+  }
+  .vw-traits-layout {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+  .vw-traits-layout > aside {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 1023px) {
+  .vw-clan,
+  .vw-attributes,
+  .vw-predation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vw-clan {
+    gap: 1.5rem;
+    padding-top: 0;
+  }
+  .vw-vitals {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 1.25rem !important;
+  }
+  .vw-predation-layout > aside {
+    position: static;
+  }
+  .vw-columns,
+  .vw-ritual .vw-powers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vw--sheet .vw-shade {
+    background: linear-gradient(#0b040700 0 32%, #0b0407e6 54%);
+  }
+}
+
+/* Téléphone */
+@media (max-width: 767px) {
+  .vw-head {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.6rem;
+    padding: calc(0.5rem + var(--safe-top, 0px)) 1rem 0.6rem;
+    background: linear-gradient(#0b0407, #0b0407cc);
+  }
+  .vw-steps {
+    display: none;
+  }
+  .vw-progress {
+    display: block;
+    order: 3;
+    flex: 1 1 100%;
+    color: var(--vw-soft);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .vw-progress-bar {
+    display: block;
+    height: 4px;
+    margin-top: 0.3rem;
+    border-radius: 2px;
+    background: #5b3a41;
+  }
+  .vw-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--vw-hot);
+  }
+  .vw-btn--small {
+    padding-inline: 0.75rem;
+  }
+  .vw-screen {
+    padding: 0.9rem 1rem 1.5rem;
+  }
+  .vw-title {
+    margin-bottom: 1rem;
+  }
+  .vw-title p {
+    font-size: 1.02rem;
+  }
+  .vw-foot {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    min-height: 0;
+    padding: 0.6rem 1rem calc(0.8rem + var(--safe-bottom, 0px));
+  }
+  .vw-foot p {
+    flex: 1 1 100%;
+    font-size: 0.95rem;
+  }
+  .vw-foot .vw-btn {
+    order: 1;
+    min-height: 3.2rem;
+  }
+  .vw-foot .vw-btn--main {
+    flex: 1;
+  }
+  .vw-panel {
+    padding: 1rem;
+  }
+  /* Le choix du clan : une liste, puis des cartes à faire glisser. */
+  .vw-clan .vw-wants,
+  .vw-clan .vw-title p {
+    display: none;
+  }
+  .vw-wants-select,
+  .vw-categories-select {
+    display: flex;
+  }
+  .vw-clan {
+    gap: 1rem;
+  }
+  .vw-clans {
+    display: flex;
+    gap: 0.9rem;
+    margin-inline: -1rem !important;
+    padding: 0.25rem 2.2rem 0.9rem !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .vw-clans > li {
+    flex: 0 0 min(17.5rem, 78vw);
+    scroll-snap-align: center;
+  }
+  .vw .vw-card {
+    min-height: 21rem;
+  }
+  .vw-quotas {
+    gap: 0.4rem 1.2rem;
+  }
+  .vw-lines--tall > li {
+    min-height: 3.1rem;
+    font-size: 1.08rem;
+  }
+  .vw-dots > button {
+    width: 1.9rem;
+    height: 2.75rem;
+  }
+  .vw-dots > button::before {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .vw-spreads,
+  .vw-ages,
+  .vw-predators,
+  .vw-examples-row,
+  .vw-traits-layout,
+  .vw-touchstones > ol > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vw-ages {
+    margin-top: 1rem !important;
+  }
+  .vw .vw-age {
+    min-height: 0;
+    padding: 1rem;
+  }
+  .vw-age > em {
+    min-height: 0;
+  }
+  .vw-age > strong {
+    margin: 0.3rem 0 0.4rem;
+    font-size: 1.6rem;
+  }
+  .vw-predators .vw-pick {
+    min-height: 3.6rem;
+  }
+  .vw-categories {
+    display: none;
+  }
+  .vw-left {
+    max-width: none;
+    flex: 1;
+    font-size: 0.95rem;
+  }
+  /* Le portrait est à gauche du décor : on le ramène au centre de l'écran. */
+  .vw--sheet .vw-art svg {
+    width: 160vh;
+    margin-left: calc(50vw - 36.7vh);
+  }
+  .vw--sheet:not(.vw--simple) .vw-screen {
+    padding-top: 19rem;
+  }
+  .vw-lines--tall .vw-dots > button {
+    width: 1.9rem;
+  }
+  .vw-epilogue > dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vw .vw-quote {
+    font-size: 1.2rem;
+  }
+}
+
+/* Mode simple : les mêmes écrans, dans la page, aux couleurs de l'application. */
+.vw.vw--simple {
+  --vw-ground: var(--background);
+  --vw-ink: var(--foreground);
+  --vw-soft: var(--muted-foreground);
+  --vw-panel: var(--card);
+  --vw-line: var(--border);
+  --vw-edge: color-mix(in srgb, var(--foreground) 28%, transparent);
+  --vw-on: var(--primary);
+  --vw-on-ink: var(--primary-foreground);
+  --vw-hot: var(--primary);
+  --vw-flaw: var(--foreground);
+  --vw-card: var(--card);
+  --vw-card-on: var(--primary);
+  --vw-title-font: inherit;
+  --vw-font: inherit;
+  position: static;
+  display: block;
+  background: none;
+  color-scheme: inherit;
+}
+.vw--simple :is(.vw-head, .vw-foot) {
+  padding-inline: 0;
+  background: none;
+}
+.vw--simple .vw-screen {
+  padding-inline: 0;
+  animation: none;
+}
+.vw--simple .vw-body {
+  overflow: visible;
+}
+.vw.vw--simple :is(h1, h2, strong) {
+  font-weight: 700;
+}
+.vw--simple .vw-title h1 {
+  font-size: 1.6rem;
+}
+.vw.vw--simple :is(.vw-btn:not(.vw-btn--main), input[type="text"], select, textarea) {
+  background: var(--background);
+}
+.vw.vw--simple .vw-btn:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.vw--simple option {
+  background: var(--background);
+  color: var(--foreground);
+}
+.vw.vw--simple .vw-card {
+  min-height: 0;
+}
+.vw--simple .vw-emblem {
+  width: 3.2rem;
+  height: 3.2rem;
+  margin: 0 0 0.6rem;
+}
+.vw--simple .vw-card[aria-pressed="true"] {
+  box-shadow: none;
+}
+.vw--simple .vw-epilogue {
+  margin-left: 0;
+}
+.vw--simple .vw-progress-bar {
+  background: var(--vw-edge);
+}
+.vw--simple .vw-quote {
+  color: var(--vw-soft);
+}
+.vw.vw--simple .vw-screen {
+  padding-top: 1rem;
+}
+.vw--simple .vw-pick[aria-pressed="true"] small,
+.vw--simple .vw-pick[aria-pressed="true"] em {
+  color: inherit;
+}
+/* La page est plus étroite que l'écran : les étapes ne gardent que le nom de la leur. */
+.vw--simple .vw-steps button {
+  min-width: 0;
+  padding-inline: 0.55rem;
+  font-size: 0;
+}
+.vw--simple .vw-steps [aria-current] {
+  font-size: 0.85rem;
+}
+.vw--simple .vw-attributes {
+  display: block;
+}
+.vw--simple .vw-vitals {
+  margin-top: 1.25rem;
+}
+.vw--simple .vw-predators {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vw--simple .vw-predators h2 {
+  min-height: 0;
+  margin-bottom: 0.4rem;
+}
+@media (max-width: 767px) {
+  .vw--simple .vw-predators {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

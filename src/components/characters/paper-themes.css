@@ -404,6 +404,17 @@
   background: var(--sheet-accent);
 }
 
+/* Dégâts : une barre pour un superficiel, une croix pour un aggravé. */
+.paper-box-step.is-superficial {
+  background: linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - 1.25px) calc(50% + 1.25px), transparent calc(50% + 1.25px)), var(--background);
+}
+.paper-box-step.is-aggravated {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - 1.25px) calc(50% + 1.25px), transparent calc(50% + 1.25px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1.25px), currentColor calc(50% - 1.25px) calc(50% + 1.25px), transparent calc(50% + 1.25px)),
+    var(--background);
+}
+
 /* ---------- Commun aux thèmes de jeu ---------- */
 
 .paper-root[data-sheet-theme="starwars"],
@@ -413,6 +424,7 @@
 .paper-root[data-sheet-theme="tedeum"],
 .paper-root[data-sheet-theme="l5r"],
 .paper-root[data-sheet-theme="septmer"],
+.paper-root[data-sheet-theme="vampire"],
 .paper-root[data-sheet-theme="alien"] {
   color-scheme: light;
   position: relative;
@@ -433,6 +445,7 @@
   .paper-root[data-sheet-theme="tedeum"],
   .paper-root[data-sheet-theme="l5r"],
   .paper-root[data-sheet-theme="septmer"],
+  .paper-root[data-sheet-theme="vampire"],
   .paper-root[data-sheet-theme="alien"] {
     padding: 0.85rem 0.6rem;
   }
@@ -450,6 +463,7 @@
   .paper-root[data-sheet-theme="onering"],
   .paper-root[data-sheet-theme="l5r"],
   .paper-root[data-sheet-theme="septmer"],
+  .paper-root[data-sheet-theme="vampire"],
   .paper-root[data-sheet-theme="alien"] {
     padding: 1.75rem;
   }
@@ -1444,4 +1458,330 @@
   border-radius: 0;
   background-color: #1b2a26;
   clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+}
+
+/* ---------- Vampire : papier ivoire, double filet rose aux coins coupés, titres cramoisis, cadres à l'encre ---------- */
+
+.paper-root[data-sheet-theme="vampire"] {
+  --va-line: #c99a9a;
+  --va-ink: #2a2021;
+  --va-blood: #7a0c1d;
+  --background: #f8f1e5;
+  --foreground: #2a2021;
+  --card: #f8f1e5;
+  --card-foreground: #2a2021;
+  --popover: #fbf6ec;
+  --popover-foreground: #2a2021;
+  --primary: #7a0c1d;
+  --primary-foreground: #fbf6ec;
+  --secondary: #ecdfcd;
+  --secondary-foreground: #2a2021;
+  --muted: #ecdfcd;
+  --muted-foreground: #65504e;
+  --accent: #ecdfcd;
+  --accent-foreground: #2a2021;
+  --border: #4b3d3c;
+  --input: #8b7472;
+  --ring: #7a0c1d;
+  --sheet-accent: #7a0c1d;
+  font-family: var(--font-sheet-l5r), Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--va-line), var(--va-line)) 30px 8px / calc(100% - 60px) 1px no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) 30px calc(100% - 8px) / calc(100% - 60px) 1px no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) 8px 30px / 1px calc(100% - 60px) no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) calc(100% - 8px) 30px / 1px calc(100% - 60px) no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) 31px 11px / calc(100% - 62px) 1px no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) 31px calc(100% - 11px) / calc(100% - 62px) 1px no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) 11px 31px / 1px calc(100% - 62px) no-repeat,
+    linear-gradient(var(--va-line), var(--va-line)) calc(100% - 11px) 31px / 1px calc(100% - 62px) no-repeat,
+    linear-gradient(135deg, transparent 26.5px, var(--va-line) 26.5px 27.6px, transparent 27.6px 29.2px, var(--va-line) 29.2px 30.3px, transparent 30.3px) 0 0 / 32px 32px no-repeat,
+    linear-gradient(225deg, transparent 26.5px, var(--va-line) 26.5px 27.6px, transparent 27.6px 29.2px, var(--va-line) 29.2px 30.3px, transparent 30.3px) 100% 0 / 32px 32px no-repeat,
+    linear-gradient(45deg, transparent 26.5px, var(--va-line) 26.5px 27.6px, transparent 27.6px 29.2px, var(--va-line) 29.2px 30.3px, transparent 30.3px) 0 100% / 32px 32px no-repeat,
+    linear-gradient(315deg, transparent 26.5px, var(--va-line) 26.5px 27.6px, transparent 27.6px 29.2px, var(--va-line) 29.2px 30.3px, transparent 30.3px) 100% 100% / 32px 32px no-repeat,
+    #f8f1e5;
+}
+@media (min-width: 640px) {
+  .paper-root[data-sheet-theme="vampire"] {
+    padding: 2.25rem;
+  }
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section .text-sm {
+  font-size: 1.02rem;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section :is(input, textarea) {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-title {
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--va-ink);
+  color: var(--va-blood);
+  font-family: var(--font-sheet-vampire-title), "Bodoni MT", Didot, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+/* Les attributs : le groupe en italique, comme sur la feuille. */
+.paper-root[data-sheet-theme="vampire"] [data-section^="attributs_"] .paper-title,
+.paper-root[data-sheet-theme="vampire"] .paper-skill-group-title {
+  color: var(--va-blood);
+  font-family: var(--font-sheet-l5r), Georgia, serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-pips {
+  font-size: 1.2rem;
+}
+/* Identité, puissance du sang : des cases à l'encre, le libellé dedans. */
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"], [data-section="puissance_section"]) > :not(.paper-title) {
+  gap: 0;
+  border-top: 1px solid var(--va-ink);
+  border-left: 1px solid var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"], [data-section="puissance_section"]) > :not(.paper-title) > div {
+  padding: 0.3rem 0.6rem 0.45rem;
+  border-right: 1px solid var(--va-ink);
+  border-bottom: 1px solid var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section[data-section="puissance_section"] > :not(.paper-title) > div {
+  background: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"]) input {
+  height: 1.8rem;
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"]) input:focus-visible {
+  border-bottom-color: var(--va-blood);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section .text-muted-foreground.text-xs {
+  font-size: 0.92rem;
+}
+/* Santé, Volonté, Résonance, Soif, Humanité : le libellé en bâton cramoisi. */
+.paper-root[data-sheet-theme="vampire"] :is([data-section="vitalite"], [data-section="resonance_section"], [data-section="soif_section"], [data-section="humanite_section"]) .text-muted-foreground.text-xs:not(.paper-damage-hint) {
+  color: var(--va-blood);
+  font-family: var(--font-sheet-vampire-label), "Gill Sans", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+/* Ronds et cases à l'encre. */
+.paper-root[data-sheet-theme="vampire"] :is(.paper-pips, .paper-skill-line, .paper-ranks, [data-section="puissance_section"]) button.rounded-full {
+  width: 0.92rem;
+  height: 0.92rem;
+  border: 1.4px solid var(--va-ink);
+  background: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] :is(.paper-pips, .paper-skill-line, .paper-ranks) button.rounded-full.bg-primary,
+.paper-root[data-sheet-theme="vampire"] [data-section="puissance_section"] button.rounded-full:not(.border-muted-foreground\/60) {
+  border-color: var(--va-blood);
+  background: var(--va-blood);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-box-step {
+  border: 1.4px solid var(--va-ink);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--va-blood);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-box-step.is-on {
+  border-color: var(--va-ink);
+  background: var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] [data-section="soif_section"] .paper-box-step.is-on {
+  border-color: var(--va-blood);
+  background: var(--va-blood);
+}
+/* Un blanc toutes les cinq cases, comme sur la feuille. */
+.paper-root[data-sheet-theme="vampire"] .paper-boxes .paper-box-step:nth-child(5n):not(:last-child) {
+  margin-right: 0.45rem;
+}
+/* Compétences : le nom, la ligne pointillée des spécialités, les ronds. */
+.paper-root[data-sheet-theme="vampire"] .paper-skill-line {
+  gap: 0.35rem;
+  padding-block: 0.12rem;
+  font-size: 1.08rem;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-skill-note {
+  border-bottom: 1px dotted #7d6866;
+  color: var(--va-blood);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+/* Disciplines : trois blocs de front, lignés. */
+.paper-root[data-sheet-theme="vampire"] .paper-table-blocks {
+  gap: 0;
+  border-top: 1px solid var(--va-ink);
+  border-left: 1px solid var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-table-block {
+  border: none;
+  border-right: 1px solid var(--va-ink);
+  border-bottom: 1px solid var(--va-ink);
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-table-block-head {
+  border-bottom: 1px solid var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-table-block :is(textarea, p) {
+  min-height: 8.75rem;
+  padding: 0 0.6rem;
+  background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), #b9a5a0 calc(1.75rem - 1px) 1.75rem) local;
+  line-height: 1.75rem;
+}
+/* Tableaux et textes : des filets à l'encre. */
+.paper-root[data-sheet-theme="vampire"] .paper-section .paper-table {
+  border: 1px solid var(--va-ink);
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section .paper-table thead {
+  background: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section .paper-table tbody tr {
+  border-top: 1px solid var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section :is(textarea, input:not([type="checkbox"], .paper-table input, .paper-table-block input, .paper-skill-note, [data-section="identite"] input, [data-section="c_identite"] input)) {
+  border-radius: 0;
+  border-color: #8b7472;
+  background-color: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-table-block textarea {
+  border-color: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] [role="tab"] {
+  font-family: var(--font-sheet-vampire-title), "Bodoni MT", Didot, serif;
+  font-size: 1.05rem;
+}
+.paper-root[data-sheet-theme="vampire"] [role="tab"][aria-selected="true"] {
+  color: var(--va-blood);
+}
+.paper-root[data-sheet-theme="vampire"] [data-section="portrait_section"] .aspect-square {
+  border: 1px solid var(--va-ink);
+  border-radius: 0;
+}
+/* Le site sombre teinte les champs des tableaux : ici le papier reste nu. */
+.paper-root[data-sheet-theme="vampire"] :is(.paper-table, .paper-table-block) :is(input, select) {
+  border-radius: 0;
+  background-color: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-table select {
+  border-color: transparent;
+}
+/* Valeurs calculées de la puissance du sang : la case suffit, sans second cadre. */
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="puissance_section"], [data-section="experience_section"]) .rounded-lg {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+/* Au téléphone : une ligne par case d'identité, et les avantages sur deux rangs plutôt qu'un tableau coupé. */
+@media (max-width: 639px) {
+  .paper-root[data-sheet-theme="vampire"] {
+    padding-inline: 1.35rem;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"]) > :not(.paper-title) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"]) > :not(.paper-title) > div {
+    grid-column: auto;
+    padding-block: 0.15rem 0.2rem;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table table:has(.paper-ranks) :is(thead) {
+    display: none;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table table:has(.paper-ranks) tbody {
+    display: block;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table tr:has(.paper-ranks) {
+    display: grid;
+    grid-template-columns: 1fr auto 2.25rem;
+    padding-block: 0.2rem;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table tr:has(.paper-ranks) > td:first-child {
+    grid-column: 1 / 3;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table tr:has(.paper-ranks) > td:last-child:not(:has(.paper-ranks)) {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table tr:has(.paper-ranks) > td:nth-child(2) {
+    grid-row: 2;
+    max-width: 8rem;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table tr:has(.paper-ranks) > td:nth-child(3) {
+    grid-row: 2;
+    grid-column: 2 / 4;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table th {
+    min-width: 0;
+  }
+}
+/* Les ronds de l'app sont des `.paper-rank`, sans bouton. */
+.paper-root[data-sheet-theme="vampire"] .paper-rank {
+  width: 0.92rem;
+  height: 0.92rem;
+  border: 1.4px solid var(--va-ink);
+  background: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-rank.is-on {
+  border-color: var(--va-blood);
+  background: var(--va-blood);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-skill-name {
+  overflow-wrap: normal;
+}
+.paper-root[data-sheet-theme="vampire"] :is([data-section="vitalite"], [data-section="resonance_section"], [data-section="soif_section"], [data-section="humanite_section"]) .paper-label {
+  color: var(--va-blood);
+  font-family: var(--font-sheet-vampire-label), "Gill Sans", sans-serif;
+  font-weight: 700;
+}
+/* Dans l'app : la valeur d'une case n'a pas sa propre ligne, et une rangée incomplète reste fermée à droite. */
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"], [data-section="puissance_section"]) > :not(.paper-title) {
+  box-shadow: inset -1px 0 var(--va-ink), inset 0 -1px var(--va-ink);
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"], [data-section="puissance_section"]) > :not(.paper-title) > div {
+  border-radius: 0;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="identite"], [data-section="c_identite"], [data-section="puissance_section"]) .paper-line {
+  border: none;
+  padding-bottom: 0;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-section:is([data-section="puissance_section"], [data-section="experience_section"]) .paper-box {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.paper-root[data-sheet-theme="vampire"] .paper-dot {
+  width: 0.92rem;
+  height: 0.92rem;
+  border: 1.4px solid var(--va-ink);
+}
+/* La couleur du champ est posée sur l'élément : ici l'encre est cramoisie. */
+.paper-root[data-sheet-theme="vampire"] .paper-dot[style] {
+  border-color: var(--va-blood) !important;
+  background: var(--va-blood) !important;
+}
+@media (max-width: 639px) {
+  .paper-root[data-sheet-theme="vampire"] {
+    padding-block: 2rem;
+  }
+  .paper-root[data-sheet-theme="vampire"] .paper-table tr:has(.paper-ranks) > td {
+    border: none;
+    padding-block: 0.1rem;
+  }
 }

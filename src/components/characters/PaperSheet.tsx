@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
+import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   displayValue,
@@ -19,11 +19,12 @@ import {
 import { formulaNumber } from "../../sheets/formula";
 import { COMPASS_SIDES, OCTAGON_EDGE, OCTAGON_FILL } from "../../sheets/octagon";
 import { SPIRAL_STAR, spiralPoints, spiralStages } from "../../sheets/spiral";
-import type { FieldOf, SheetField, SheetSection, SheetTab, SheetTheme, TemplateBody } from "../../sheets/template";
+import type { FieldOf, SheetField, SheetSection, SheetTab, TemplateBody } from "../../sheets/template";
 import { sheetColor } from "./SheetFieldView";
 import { isDerivedSkill } from "../../lib/sheet-edit";
 import { PlusIcon } from "../icons";
 import { SkillRaise, StatRaise } from "./ExperienceMode";
+import { usePaperFonts } from "./paper-fonts";
 import { NEW_ITEM, useSheetEditing, useTap } from "./sheet-editing";
 import { isStatBlock, pageBlocks } from "./sheet-layout";
 import "./paper.css";
@@ -38,30 +39,6 @@ import "./paper-themes.css";
  * en page suit `components/characters/SheetFields.tsx` et `SheetView.tsx` de
  * joutes-app.
  */
-
-/** Les polices de chaque habillage, demandées seulement quand on l'ouvre (hors ligne : Georgia et consorts). */
-const FONTS: Partial<Record<SheetTheme, string>> = {
-  starwars: "family=Rajdhani:wght@500;600;700",
-  dnd: "family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600;700",
-  cthulhu: "family=Special+Elite&family=Courier+Prime:wght@400;700",
-  onering: "family=Uncial+Antiqua&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Alegreya+SC:wght@500;700",
-  septmer: "family=EB+Garamond:wght@400;600;700&family=Alegreya+Sans+SC:wght@700;800",
-  tedeum: "family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC",
-  alien: "family=Share+Tech+Mono&family=Montserrat:wght@500;600;700",
-  l5r: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans+Condensed:wght@500;600",
-};
-
-function usePaperFonts(theme: SheetTheme) {
-  useEffect(() => {
-    const id = `sheet-fonts-${theme}`;
-    if (!FONTS[theme] || document.getElementById(id)) return;
-    const link = document.createElement("link");
-    link.id = id;
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?${FONTS[theme]}&display=swap`;
-    document.head.append(link);
-  }, [theme]);
-}
 
 type FieldProps<T extends SheetField = SheetField> = { field: T; computed: ComputedSheet; values: SheetValues };
 
@@ -231,6 +208,9 @@ function useSkillTap() {
     isDerivedSkill(skills, row.key) && !skills.marks ? {} : tap(skills, row.key, label);
 }
 
+/** La précision d'une compétence (spécialité de Vampire), sur sa ligne pointillée. */
+const skillNote = (skills: FieldOf<"skills">, row: SkillRowValue, values: SheetValues) => (values[skills.key] as SkillsValue | undefined)?.notes?.[row.key] ?? "";
+
 /** Une ligne de compétence : case, nom, rangs, total. */
 function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldProps, "field"> & { skills: FieldOf<"skills">; row: SkillRowValue; label?: string; stat?: string }) {
   const tap = useSkillTap();
@@ -258,9 +238,10 @@ function SkillLine({ skills, row, label, computed, values, stat }: Omit<FieldPro
     );
   }
   return (
-    <div className="paper-skill-line" {...tap(skills, row, label)}>
+    <div className={`paper-skill-line${skills.notes ? " has-note" : ""}`} {...tap(skills, row, label)}>
       <SkillMark skills={skills} row={row} values={values} />
       {name}
+      {skills.notes && <span className="paper-skill-note">{skillNote(skills, row, values)}</span>}
       {skills.mode === "percent" ? (
         <span className="paper-skill-total">
           {result.rank}
@@ -569,9 +550,33 @@ function BoxRow({ label, count, filled }: { label: string; count: number; filled
   );
 }
 
+/** Une jauge de dégâts (Vampire) : une croix par dégât aggravé, puis une barre par superficiel. */
+function DamageRow({ label, max, current, aggravated }: { label: string; max: number; current: number; aggravated: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="paper-boxes" role="img" aria-label={t("characters.damage.summary", { label, superficial: current - aggravated, aggravated, max })}>
+      {Array.from({ length: max }, (_, index) => (
+        <span key={index} className={`paper-box-step${index < aggravated ? " is-aggravated" : index < current ? " is-superficial" : ""}`} />
+      ))}
+    </div>
+  );
+}
+
 function PaperGauge({ field, computed }: FieldProps<FieldOf<"gauge">>) {
   const { t } = useTranslation();
-  const { current, max, temp } = computed.gauge(field.key);
+  const { current, max, temp, aggravated = 0 } = computed.gauge(field.key);
+  if (field.aggravated && max !== null && max >= 1 && max <= 40) {
+    return (
+      <div>
+        <Label field={field}>
+          <span>
+            {Math.max(0, max - current)} / {max}
+          </span>
+        </Label>
+        <DamageRow label={field.label} max={max} current={current} aggravated={aggravated} />
+      </div>
+    );
+  }
   if (field.look === "threshold") {
     return (
       <div className="paper-threshold">
@@ -735,6 +740,25 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
       </div>
     );
   }
+  if (field.look === "columns") {
+    // Une colonne par groupe (Vampire), dans l'ordre du modèle.
+    return (
+      <div>
+        <Label field={field} />
+        <div className="paper-skill-groups">
+          {groups.map(({ group, rows }) => (
+            <div key={group ?? "_"}>
+              {group && <div className="paper-skill-group-title">{group}</div>}
+              {rows.map((row) => (
+                <SkillLine key={row.key} skills={field} row={row} computed={computed} values={values} stat={statLabel(row.stat)} />
+              ))}
+            </div>
+          ))}
+        </div>
+        {adder}
+      </div>
+    );
+  }
   return (
     <div>
       <Label field={field} />
@@ -780,6 +804,42 @@ function PaperSkills({ field, computed, values }: FieldProps<FieldOf<"skills">>)
   );
 }
 
+/** Un tableau en blocs (Disciplines de Vampire) : le nom et les ronds en tête, les autres colonnes dessous. */
+function PaperBlocks({ field, values }: FieldProps<FieldOf<"table">>) {
+  const { t } = useTranslation();
+  const tap = useTap();
+  const rows = Array.isArray(values[field.key]) ? (values[field.key] as TableRow[]) : [];
+  const shown = field.columns.filter((column) => !column.hidden && !column.from);
+  const title = shown.find((column) => column.type === "text" && column.key !== field.detail) ?? shown[0];
+  const text = (row: TableRow, key: string) => (row[key] === undefined ? "" : String(row[key]));
+  return (
+    <div>
+      <Label field={field} />
+      {rows.length === 0 && <p className="paper-line">{t("characters.paper.emptyTable")}</p>}
+      <div className="paper-table-blocks">
+        {rows.map((row) => (
+          <div key={row.id} className="paper-table-block" {...tap(field, row.id, text(row, title.key))}>
+            <div className="paper-table-block-head">
+              <strong>{text(row, title.key) || "—"}</strong>
+              {shown
+                .filter((column) => column.type === "dots")
+                .map((column) => (
+                  <Ranks key={column.key} rank={Number(row[column.key]) || 0} max={column.max ?? 5} />
+                ))}
+            </div>
+            {shown
+              .filter((column) => column !== title && column.type !== "dots")
+              .map((column) => (
+                <p key={column.key}>{text(row, column.key)}</p>
+              ))}
+          </div>
+        ))}
+      </div>
+      <AddButton field={field} label={t("characters.edit.add")} />
+    </div>
+  );
+}
+
 function PaperTable({ field, computed, values }: FieldProps<FieldOf<"table">>) {
   const { t } = useTranslation();
   const tap = useTap();
@@ -797,6 +857,7 @@ function PaperTable({ field, computed, values }: FieldProps<FieldOf<"table">>) {
       return (part === "half" ? found.half : part === "fifth" ? found.fifth : found.total) ?? "—";
     }
     const cell = row[column.key];
+    if (column.type === "dots") return <Ranks rank={Number(cell) || 0} max={column.max ?? 5} />;
     return cell === true ? "✓" : cell === false || cell === undefined ? "" : String(cell);
   };
   return (
@@ -970,7 +1031,7 @@ function PaperField(props: FieldProps) {
     case "skills":
       return <PaperSkills {...props} field={field} />;
     case "table":
-      return <PaperTable {...props} field={field} />;
+      return field.look === "blocks" ? <PaperBlocks {...props} field={field} /> : <PaperTable {...props} field={field} />;
     case "cards":
       return <PaperCards {...props} field={field} />;
     case "zones":
