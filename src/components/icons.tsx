@@ -465,6 +465,17 @@ export function ClockIcon(p: IconProps) {
   );
 }
 
+/** Un réveil : les minuteurs de table. */
+export function AlarmIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M12 9v4l2.5 2" />
+      <path d="M5 3.5 2.5 6M19 3.5 21.5 6" />
+    </Icon>
+  );
+}
+
 /** Un chevron vers le bas : une puce qui ouvre un choix, une section à déplier. */
 export function CaretIcon(p: IconProps) {
   return (

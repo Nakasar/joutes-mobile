@@ -146,16 +146,22 @@ export async function cacheSet<T>(key: string, value: T): Promise<void> {
  *   cache à jour et l'affichage se rafraîchit (voir `network-status`) ;
  * - sinon on attend le réseau (et on met le cache à jour), avec repli sur la
  *   dernière réponse en cas d'échec.
+ *
+ * `offline` donne une version de secours quand rien n'est mémorisé : ce que
+ * l'export téléchargé d'un jeu sait en dire, par exemple.
  */
 export async function withCache<T>(
   key: string,
   fetcher: () => Promise<T>,
+  offline?: () => Promise<T | null>,
 ): Promise<T> {
+  const loadStale = async (): Promise<T | null> =>
+    (await cacheGet<T>(key)) ?? (await offline?.().catch(() => null)) ?? null;
   const isOffline =
     typeof navigator !== "undefined" && navigator.onLine === false;
 
   if (isOffline) {
-    const cached = await cacheGet<T>(key);
+    const cached = await loadStale();
     if (cached !== null) return cached;
   }
 
@@ -170,11 +176,11 @@ export async function withCache<T>(
   // Réseau déjà jugé inexploitable : on sert la dernière réponse connue sans
   // refaire patienter, la requête en fond constatera son retour.
   if (isNetworkDegraded()) {
-    const cached = await cacheGet<T>(key);
+    const cached = await loadStale();
     if (cached !== null) return cached;
   }
 
-  const stale = await staleWhileSlow(request, () => cacheGet<T>(key));
+  const stale = await staleWhileSlow(request, loadStale);
   if (stale !== null) return stale;
 
   try {
@@ -185,7 +191,7 @@ export async function withCache<T>(
     // remonter telle quelle, sans resservir de données potentiellement privées
     // ou obsolètes.
     if (error instanceof ApiError && error.status === 0) {
-      const cached = await cacheGet<T>(key);
+      const cached = await loadStale();
       if (cached !== null) {
         reportOfflineFallback();
         return cached;

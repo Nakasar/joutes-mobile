@@ -159,7 +159,8 @@
     "meta": "Meta",
     "companion": "Spielbegleiter",
     "dailyQuiz": "Tagesquiz",
-    "deckCheck": "Deck-Check per Foto"
+    "deckCheck": "Deck-Check per Foto",
+    "timers": "Timer"
   },
   "events": {
     "title": "Events",
@@ -798,7 +799,7 @@
   },
   "offline": {
     "title": "Offline",
-    "description": "Lade die Regeln (FR/EN), Karten samt Preisen und Errata eines Spiels herunter, um sie ohne Verbindung zu lesen.",
+    "description": "Lade die Seite eines Spiels, seine Regeln (FR/EN), Karten samt Preisen und Errata herunter, um sie ohne Verbindung zu lesen.",
     "downloading": "Wird heruntergeladen…",
     "upToDate": "{{size}} · aktualisiert am {{date}}",
     "notDownloaded": "Nicht heruntergeladen",
@@ -4002,6 +4003,56 @@
       "pending": "Wird gelöscht…",
       "failed": "Die Löschung wurde nicht abgeschlossen. Versuche es gleich noch einmal.",
       "admin": "Dieses Konto gehört zum Administrationsteam: Entferne zuerst diese Rolle."
+    }
+  },
+  "timers": {
+    "title": "Timer",
+    "description": "Leg das Handy in die Tischmitte. Alles läuft ohne Netz, und der Timer macht dort weiter, wo er war, wenn du die App schließt.",
+    "choose": "Timer wählen",
+    "phasesTitle": "Phasen",
+    "pickOf": "Wahl {{pick}} von {{picks}}",
+    "cardsInHand_one": "{{count}} Karte auf der Hand",
+    "cardsInHand_other": "{{count}} Karten auf der Hand",
+    "passLeft": "Nach links weitergeben",
+    "passRight": "Nach rechts weitergeben",
+    "next": "Danach: {{step}}",
+    "finished": "Beendet.",
+    "start": "Starten",
+    "resume": "Fortsetzen",
+    "pause": "Pause",
+    "reset": "Neu beginnen",
+    "previousStep": "Vorheriger Schritt",
+    "nextStep": "Nächster Schritt",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "minutes": "Dauer (Minuten)",
+    "minutesShort": "{{minutes}} Min.",
+    "sound": "Töne",
+    "autoAdvance": "Schritte automatisch aneinanderreihen",
+    "swuSource": "Zeiten für das Turnierspiel nach den Star Wars: Unlimited-Turnierregeln v1.4 (2.3.2.1).",
+    "presets": {
+      "swuDraft": "Draft",
+      "free": "Freier Timer"
+    },
+    "phases": {
+      "leaders": "Anführer",
+      "booster1": "Booster 1",
+      "booster2": "Booster 2",
+      "booster3": "Booster 3",
+      "deckBuilding": "Deckbau",
+      "free": "Freier Timer"
+    },
+    "steps": {
+      "lastCard": "Letzte Karte",
+      "review": "Durchsicht",
+      "setAside": "Abschluss"
+    },
+    "hint": {
+      "ready": "Starte, sobald der Tisch bereit ist.",
+      "openBooster": "Alle öffnen ihren Booster. Starte, sobald der Tisch bereit ist.",
+      "review": "Seht eure bereits gewählten Karten durch.",
+      "setAside": "Legt eure Karten beiseite und nehmt den nächsten Booster.",
+      "deckBuilding": "Starte, sobald alle sitzen."
     }
   }
 }

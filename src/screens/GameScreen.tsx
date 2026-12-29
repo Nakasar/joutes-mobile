@@ -9,6 +9,7 @@ import { GameLinks } from "../components/GameLinks";
 import { GameLiveCard } from "../components/GameLiveCard";
 import { SocialPostCard } from "../components/SocialPostCard";
 import {
+  AlarmIcon,
   AwardIcon,
   BackIcon,
   BookIcon,
@@ -185,6 +186,15 @@ export function GameScreen() {
         to: `/games/${gameSlug}/companion`,
         icon: <AwardIcon size={21} />,
         label: t("gameHub.companion"),
+      });
+    }
+    // Les minuteurs aussi sont locaux, mais le jeu choisit de les proposer.
+    if (game.features?.timers) {
+      list.push({
+        key: "timers",
+        to: `/games/${gameSlug}/timers`,
+        icon: <AlarmIcon size={21} />,
+        label: t("gameHub.timers"),
       });
     }
     if (game.features?.deckChecker) {

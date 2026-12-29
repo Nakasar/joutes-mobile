@@ -159,7 +159,8 @@
     "meta": "Meta",
     "companion": "Compagno di partita",
     "dailyQuiz": "Quiz del giorno",
-    "deckCheck": "Deck check con foto"
+    "deckCheck": "Deck check con foto",
+    "timers": "Timer"
   },
   "events": {
     "title": "Eventi",
@@ -798,7 +799,7 @@
   },
   "offline": {
     "title": "Offline",
-    "description": "Scarica le regole (FR/EN), le carte con i loro prezzi e gli errata di un gioco per consultarli senza connessione.",
+    "description": "Scarica la scheda di un gioco, le regole (FR/EN), le carte con i loro prezzi e gli errata per consultarli senza connessione.",
     "downloading": "Download in corso…",
     "upToDate": "{{size}} · aggiornato il {{date}}",
     "notDownloaded": "Non scaricato",
@@ -4002,6 +4003,56 @@
       "pending": "Eliminazione in corso…",
       "failed": "L'eliminazione non è andata a buon fine. Riprova tra poco.",
       "admin": "Questo account fa parte del team di amministrazione: rimuovi prima quel ruolo."
+    }
+  },
+  "timers": {
+    "title": "Timer",
+    "description": "Metti il telefono al centro del tavolo. Funziona tutto senza rete, e il timer riprende da dov'era se chiudi l'app.",
+    "choose": "Scegli un timer",
+    "phasesTitle": "Fasi",
+    "pickOf": "Scelta {{pick}} di {{picks}}",
+    "cardsInHand_one": "{{count}} carta in mano",
+    "cardsInHand_other": "{{count}} carte in mano",
+    "passLeft": "Passate a sinistra",
+    "passRight": "Passate a destra",
+    "next": "Poi: {{step}}",
+    "finished": "Finito.",
+    "start": "Avvia",
+    "resume": "Riprendi",
+    "pause": "Pausa",
+    "reset": "Ricomincia",
+    "previousStep": "Passo precedente",
+    "nextStep": "Passo successivo",
+    "fullscreen": "Schermo intero",
+    "exitFullscreen": "Esci da schermo intero",
+    "minutes": "Durata (minuti)",
+    "minutesShort": "{{minutes}} min",
+    "sound": "Suoni",
+    "autoAdvance": "Concatena i passi automaticamente",
+    "swuSource": "Tempi del gioco competitivo, regolamento dei tornei di Star Wars: Unlimited v1.4 (2.3.2.1).",
+    "presets": {
+      "swuDraft": "Draft",
+      "free": "Timer libero"
+    },
+    "phases": {
+      "leaders": "Leader",
+      "booster1": "Busta 1",
+      "booster2": "Busta 2",
+      "booster3": "Busta 3",
+      "deckBuilding": "Costruzione del mazzo",
+      "free": "Timer libero"
+    },
+    "steps": {
+      "lastCard": "Ultima carta",
+      "review": "Revisione",
+      "setAside": "Chiusura"
+    },
+    "hint": {
+      "ready": "Avvia quando il tavolo è pronto.",
+      "openBooster": "Ognuno apre la sua busta. Avvia quando il tavolo è pronto.",
+      "review": "Rivedete le carte già scelte.",
+      "setAside": "Mettete da parte le carte e prendete la busta successiva.",
+      "deckBuilding": "Avvia quando tutti sono seduti."
     }
   }
 }

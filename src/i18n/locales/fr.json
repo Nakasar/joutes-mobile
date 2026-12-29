@@ -159,7 +159,8 @@
     "meta": "Méta",
     "companion": "Compagnon de partie",
     "dailyQuiz": "Quiz du jour",
-    "deckCheck": "Deck check par photo"
+    "deckCheck": "Deck check par photo",
+    "timers": "Minuteurs"
   },
   "events": {
     "title": "Événements",
@@ -798,7 +799,7 @@
   },
   "offline": {
     "title": "Hors ligne",
-    "description": "Téléchargez les règles (FR/EN), les cartes avec leurs prix et les erratas d'un jeu pour les consulter sans connexion.",
+    "description": "Téléchargez la fiche d'un jeu, ses règles (FR/EN), ses cartes avec leurs prix et ses erratas pour les consulter sans connexion.",
     "downloading": "Téléchargement…",
     "upToDate": "{{size}} · à jour le {{date}}",
     "notDownloaded": "Non téléchargé",
@@ -4002,6 +4003,56 @@
       "pending": "Suppression en cours…",
       "failed": "La suppression n'est pas allée au bout. Réessayez dans un instant.",
       "admin": "Ce compte fait partie de l'équipe d'administration : retirez-lui d'abord ce rôle."
+    }
+  },
+  "timers": {
+    "title": "Minuteurs",
+    "description": "Pose le téléphone au milieu de la table. Tout marche sans réseau, et le minuteur reprend où il en était si tu fermes l'app.",
+    "choose": "Choisir un minuteur",
+    "phasesTitle": "Phases",
+    "pickOf": "Choix {{pick}} sur {{picks}}",
+    "cardsInHand_one": "{{count}} carte en main",
+    "cardsInHand_other": "{{count}} cartes en main",
+    "passLeft": "Passez à gauche",
+    "passRight": "Passez à droite",
+    "next": "Ensuite : {{step}}",
+    "finished": "Terminé.",
+    "start": "Démarrer",
+    "resume": "Reprendre",
+    "pause": "Pause",
+    "reset": "Recommencer",
+    "previousStep": "Étape précédente",
+    "nextStep": "Étape suivante",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran",
+    "minutes": "Durée (minutes)",
+    "minutesShort": "{{minutes}} min",
+    "sound": "Sons",
+    "autoAdvance": "Enchaîner les étapes automatiquement",
+    "swuSource": "Temps du jeu compétitif, règlement des tournois Star Wars: Unlimited v1.4 (2.3.2.1).",
+    "presets": {
+      "swuDraft": "Draft",
+      "free": "Minuteur libre"
+    },
+    "phases": {
+      "leaders": "Leaders",
+      "booster1": "Booster 1",
+      "booster2": "Booster 2",
+      "booster3": "Booster 3",
+      "deckBuilding": "Construction du deck",
+      "free": "Minuteur libre"
+    },
+    "steps": {
+      "lastCard": "Dernière carte",
+      "review": "Révision",
+      "setAside": "Finalisation"
+    },
+    "hint": {
+      "ready": "Lance quand la table est prête.",
+      "openBooster": "Chacun ouvre son booster. Lance quand la table est prête.",
+      "review": "Relisez vos cartes déjà choisies.",
+      "setAside": "Mettez vos cartes de côté et prenez le booster suivant.",
+      "deckBuilding": "Lance quand tout le monde est installé."
     }
   }
 }

@@ -221,6 +221,8 @@ export interface Game extends GameSummary {
     meta?: boolean;
     /** Fiches de personnage du jeu (jeux de rôle) : « Ma table » et l'entrée Personnages. */
     characters?: boolean;
+    /** Page de minuteurs du jeu (draft par phases, minuteur libre). */
+    timers?: boolean;
     /** Campagnes des groupes de jeu sur ce jeu ; elles se consultent dans le groupe, sur le site. */
     campaigns?: boolean;
     /** Ressources de la librairie pour ce jeu (scénarios, aides de jeu, guides…). */
@@ -1528,7 +1530,11 @@ export interface RawRuleEntry {
  * comme ses erratas, un prix hors ligne date du téléchargement.
  */
 export interface GameExport {
-  game: { id?: string; slug?: string; name?: string };
+  /**
+   * L'identité du jeu, et depuis décembre 2026 sa fiche : type, description,
+   * couleur, icône, bannière, liens et fonctionnalités activées.
+   */
+  game: { id?: string } & Partial<Pick<Game, "slug" | "name" | "type" | "description" | "color" | "icon" | "banner" | "links" | "features">>;
   generatedAt: string;
   cards: Record<string, unknown>[];
   erratas: Errata[];
@@ -1549,6 +1555,8 @@ export interface OfflineMeta {
   generatedAt: string;
   /** Date de téléchargement local. */
   downloadedAt: string;
+  /** La fiche du jeu portée par l'export ; absente d'un export d'avant décembre 2026. */
+  game?: Game;
 }
 
 // ---- Vérificateur de deck (Riftbound) ----
