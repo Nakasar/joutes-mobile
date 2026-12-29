@@ -45,8 +45,8 @@ const stepsOf = (preset: TimerPresetId, minutes: number): readonly TimerStep[] =
  * Les minuteurs d'un jeu, comme `/games/<jeu>/timers` sur le site.
  *
  * L'écran ne demande rien au serveur : le jeu vient de l'adresse, les étapes
- * sont dans le code et les sons sont synthétisés. Il s'ouvre donc sans réseau,
- * même sur un jeu dont la fiche n'a jamais été lue.
+ * sont dans le code et les sons sont synthétisés. Hors ligne, on y arrive par
+ * la fiche du jeu téléchargé, que son export sait afficher.
  */
 export function TimersScreen() {
   const { gameSlug = "" } = useParams();

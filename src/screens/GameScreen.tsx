@@ -32,12 +32,10 @@ import { getDeckCheckAccess, isDeckCheckGame } from "../api/deck-check";
 import { getMyCharacters } from "../api/characters";
 import { CharacterRow } from "./CharactersScreen";
 import { StatusView } from "../components/StatusView";
-import { TimersEntry } from "../components/TimersEntry";
 import { useApi } from "../hooks/useApi";
 import { colorFor, initialOf, tintStyle } from "../lib/game-visuals";
 import { useAuth } from "../store/auth";
 import { isCompanionGame } from "../companion/state";
-import { hasOwnTimers } from "../timers/presets";
 
 interface FeatureLink {
   key: string;
@@ -342,8 +340,6 @@ export function GameScreen() {
       )}
 
       <StatusView loading={loading} error={error} onRetry={reload} />
-      {/* La fiche n'a jamais été lue et le réseau manque : ses minuteurs, eux, sont dans l'app. */}
-      {error && !game && hasOwnTimers(gameSlug) && <TimersEntry gameSlug={gameSlug} />}
 
       {game && about && (
         <section className="card" style={{ marginTop: 16 }}>

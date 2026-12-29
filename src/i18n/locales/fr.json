@@ -799,7 +799,7 @@
   },
   "offline": {
     "title": "Hors ligne",
-    "description": "Téléchargez les règles (FR/EN), les cartes avec leurs prix et les erratas d'un jeu pour les consulter sans connexion.",
+    "description": "Téléchargez la fiche d'un jeu, ses règles (FR/EN), ses cartes avec leurs prix et ses erratas pour les consulter sans connexion.",
     "downloading": "Téléchargement…",
     "upToDate": "{{size}} · à jour le {{date}}",
     "notDownloaded": "Non téléchargé",
@@ -4053,7 +4053,6 @@
       "review": "Relisez vos cartes déjà choisies.",
       "setAside": "Mettez vos cartes de côté et prenez le booster suivant.",
       "deckBuilding": "Lance quand tout le monde est installé."
-    },
-    "entrySub": "Draft Star Wars: Unlimited ou minuteur libre, même sans réseau"
+    }
   }
 }

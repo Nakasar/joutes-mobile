@@ -9,7 +9,6 @@ import type { Game } from "../api/types";
 import { ChevronIcon, PlusIcon, ScanIcon, SwordsIcon } from "../components/icons";
 import { JoinPlaySheet } from "../components/JoinPlaySheet";
 import { StatusView } from "../components/StatusView";
-import { TimersEntry } from "../components/TimersEntry";
 import { useApi } from "../hooks/useApi";
 import { currentLocale } from "../i18n";
 import { useAuth } from "../store/auth";
@@ -279,7 +278,6 @@ export function PlayHubPane() {
             <ChevronIcon size={18} />
           </Link>
         )}
-        <TimersEntry />
       </div>
 
       {joining && (

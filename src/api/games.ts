@@ -1,18 +1,30 @@
 import { api } from "./client";
 import { endpoints } from "./endpoints";
 import type { Game, GameLive, GameSocialPost, GameSummary } from "./types";
+import { getMeta, listMeta } from "../lib/offline-store";
 import { withCache } from "../lib/response-cache";
 
+/** Sans réseau ni liste mémorisée, les jeux téléchargés tiennent lieu de catalogue. */
 export function listGames(): Promise<GameSummary[]> {
-  return withCache("games:list", () =>
-    api.get<GameSummary[]>(endpoints.games.list),
+  return withCache(
+    "games:list",
+    () => api.get<GameSummary[]>(endpoints.games.list),
+    async () => {
+      const games = (await listMeta()).flatMap((meta) => (meta.game ? [meta.game] : []));
+      return games.length > 0 ? games : null;
+    },
   );
 }
 
-export function getGame(idOrSlug: string): Promise<Game> {
-  return withCache(`games:detail:${idOrSlug}`, () =>
-    api.get<Game>(endpoints.games.detail(idOrSlug)),
+/** Sans réseau ni fiche mémorisée, celle de l'export téléchargé (`GET /games/{id}/exports`). */
+export async function getGame(idOrSlug: string): Promise<Game> {
+  const game = await withCache(
+    `games:detail:${idOrSlug}`,
+    () => api.get<Game>(endpoints.games.detail(idOrSlug)),
+    async () => (await getMeta(idOrSlug))?.game ?? null,
   );
+  // La liste porte `_id`, la fiche `id` : les écrans lisent `_id`.
+  return game._id ? game : { ...game, _id: String(game.id ?? "") };
 }
 
 /**

@@ -799,7 +799,7 @@
   },
   "offline": {
     "title": "Offline",
-    "description": "Lade die Regeln (FR/EN), Karten samt Preisen und Errata eines Spiels herunter, um sie ohne Verbindung zu lesen.",
+    "description": "Lade die Seite eines Spiels, seine Regeln (FR/EN), Karten samt Preisen und Errata herunter, um sie ohne Verbindung zu lesen.",
     "downloading": "Wird heruntergeladen…",
     "upToDate": "{{size}} · aktualisiert am {{date}}",
     "notDownloaded": "Nicht heruntergeladen",
@@ -4053,7 +4053,6 @@
       "review": "Seht eure bereits gewählten Karten durch.",
       "setAside": "Legt eure Karten beiseite und nehmt den nächsten Booster.",
       "deckBuilding": "Starte, sobald alle sitzen."
-    },
-    "entrySub": "Star Wars: Unlimited-Draft oder freier Timer, auch ohne Netz"
+    }
   }
 }

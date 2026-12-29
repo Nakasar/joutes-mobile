@@ -799,7 +799,7 @@
   },
   "offline": {
     "title": "Offline",
-    "description": "Download a game's rules (FR/EN), cards with their prices and errata to browse them without a connection.",
+    "description": "Download a game's page, rules (FR/EN), cards with their prices and errata to browse them without a connection.",
     "downloading": "Downloading…",
     "upToDate": "{{size}} · updated on {{date}}",
     "notDownloaded": "Not downloaded",
@@ -4053,7 +4053,6 @@
       "review": "Review the cards you have drafted.",
       "setAside": "Set your cards aside and take the next pack.",
       "deckBuilding": "Start when everyone is seated."
-    },
-    "entrySub": "Star Wars: Unlimited draft or free timer, even offline"
+    }
   }
 }

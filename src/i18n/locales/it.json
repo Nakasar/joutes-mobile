@@ -799,7 +799,7 @@
   },
   "offline": {
     "title": "Offline",
-    "description": "Scarica le regole (FR/EN), le carte con i loro prezzi e gli errata di un gioco per consultarli senza connessione.",
+    "description": "Scarica la scheda di un gioco, le regole (FR/EN), le carte con i loro prezzi e gli errata per consultarli senza connessione.",
     "downloading": "Download in corso…",
     "upToDate": "{{size}} · aggiornato il {{date}}",
     "notDownloaded": "Non scaricato",
@@ -4053,7 +4053,6 @@
       "review": "Rivedete le carte già scelte.",
       "setAside": "Mettete da parte le carte e prendete la busta successiva.",
       "deckBuilding": "Avvia quando tutti sono seduti."
-    },
-    "entrySub": "Draft di Star Wars: Unlimited o timer libero, anche senza rete"
+    }
   }
 }

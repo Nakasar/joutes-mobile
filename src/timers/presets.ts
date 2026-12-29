@@ -90,11 +90,6 @@ export function timersForGame(slug: string | null | undefined): GameTimers {
   return GAME_TIMERS.get(slug ?? "") ?? { presets: ["free"], freeMinutes: [50, 30, 10, 5] };
 }
 
-/** Un jeu dont les minuteurs vont au-delà du minuteur libre. */
-export function hasOwnTimers(slug: string): boolean {
-  return GAME_TIMERS.has(slug);
-}
-
 export const MAX_FREE_MINUTES = 300;
 
 /** Les étapes du minuteur libre : une seule, de la durée choisie. */
