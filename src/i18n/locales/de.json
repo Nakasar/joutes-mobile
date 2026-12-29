@@ -4030,8 +4030,11 @@
     "sound": "Töne",
     "autoAdvance": "Schritte automatisch aneinanderreihen",
     "swuSource": "Zeiten für das Turnierspiel nach den Star Wars: Unlimited-Turnierregeln v1.4 (2.3.2.1).",
+    "draftSource": "Standardzeiten der Magic-Turnierregeln (Anhang B), für andere Spiele anzupassen.",
+    "cardsPerBooster": "Karten zur Auswahl pro Booster",
     "presets": {
       "swuDraft": "Draft",
+      "draft": "Draft",
       "free": "Freier Timer"
     },
     "phases": {

@@ -4030,8 +4030,11 @@
     "sound": "Sounds",
     "autoAdvance": "Chain steps automatically",
     "swuSource": "Competitive play times, Star Wars: Unlimited Tournament Regulations v1.4 (2.3.2.1).",
+    "draftSource": "Default times from the Magic Tournament Rules (Appendix B); adapt them for other games.",
+    "cardsPerBooster": "Cards to pick per pack",
     "presets": {
       "swuDraft": "Draft",
+      "draft": "Draft",
       "free": "Free timer"
     },
     "phases": {

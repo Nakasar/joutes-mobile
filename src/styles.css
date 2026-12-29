@@ -16469,3 +16469,12 @@ a.settings-row:active,
   margin: 10px 0 0;
   font-size: 0.76rem;
 }
+
+.timers-minutes .chip-filter:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.timers-minutes .chip-filter--active:disabled {
+  opacity: 0.8;
+}

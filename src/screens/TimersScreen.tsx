@@ -4,8 +4,19 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BackHeader } from "../components/BackHeader";
 import { SettingsSwitch } from "../components/SettingsList";
+import { StatusView } from "../components/StatusView";
+import { getGame } from "../api/games";
+import { useApi } from "../hooks/useApi";
 import { useWakeLock } from "../hooks/useWakeLock";
-import { freeSteps, MAX_FREE_MINUTES, SWU_DRAFT_STEPS, timersForGame, type TimerPresetId } from "../timers/presets";
+import {
+  DRAFT_BOOSTER_CARDS,
+  freeSteps,
+  MAX_FREE_MINUTES,
+  presetSteps,
+  timersForGame,
+  type GameTimers as GameTimersConfig,
+  type TimerPresetId,
+} from "../timers/presets";
 import {
   advanceTimer,
   formatCountdown,
@@ -25,7 +36,7 @@ import { playStepEnd, playTick, unlockSound } from "../timers/sound";
 const URGENT_MS = 5000;
 
 type Settings = { sound: boolean; autoAdvance: boolean };
-type Saved = { state?: unknown; settings?: Partial<Settings>; minutes?: number };
+type Saved = { state?: unknown; settings?: Partial<Settings>; minutes?: number; cards?: number };
 
 const storageKey = (gameSlug: string, preset: TimerPresetId) => `joutes.timers.${gameSlug}.${preset}`;
 
@@ -38,32 +49,44 @@ function readSaved(key: string): Saved {
   }
 }
 
-const stepsOf = (preset: TimerPresetId, minutes: number): readonly TimerStep[] =>
-  preset === "swuDraft" ? SWU_DRAFT_STEPS : freeSteps(minutes);
-
 /**
  * Les minuteurs d'un jeu, comme `/games/<jeu>/timers` sur le site.
  *
- * L'écran ne demande rien au serveur : le jeu vient de l'adresse, les étapes
- * sont dans le code et les sons sont synthétisés. Hors ligne, on y arrive par
- * la fiche du jeu téléchargé, que son export sait afficher.
+ * Les étapes sont dans le code et les sons sont synthétisés. L'écran n'a besoin
+ * que du type du jeu, pour savoir s'il se drafte : `getGame` le lit hors ligne
+ * dans la fiche mémorisée ou dans l'export téléchargé.
  */
 export function TimersScreen() {
   const { gameSlug = "" } = useParams();
-  // Un jeu à la fois : changer d'adresse relit les minuteurs de l'autre jeu.
-  return <GameTimers key={gameSlug} gameSlug={gameSlug} />;
-}
-
-function GameTimers({ gameSlug }: { gameSlug: string }) {
   const { t } = useTranslation();
-  const config = timersForGame(gameSlug);
-  const [selected, setSelected] = useState<TimerPresetId>(config.presets[0]);
+  const { data: game, loading } = useApi(() => getGame(gameSlug), [gameSlug]);
+  // `useApi` garde la fiche précédente le temps de charger la suivante.
+  const current = game && (game.slug === gameSlug || game._id === gameSlug) ? game : null;
 
   return (
     <div className="screen">
       <BackHeader title={t("timers.title")} />
       <p className="screen-subtitle">{t("timers.description")}</p>
+      {loading && !current ? (
+        <StatusView loading error={null} />
+      ) : (
+        // Sans fiche du tout, il reste ce que le nom du jeu permet : au moins le minuteur libre.
+        <GameTimers
+          key={`${gameSlug}:${current?.type ?? ""}`}
+          gameSlug={gameSlug}
+          config={timersForGame(current?.slug ?? gameSlug, current?.type)}
+        />
+      )}
+    </div>
+  );
+}
 
+function GameTimers({ gameSlug, config }: { gameSlug: string; config: GameTimersConfig }) {
+  const { t } = useTranslation();
+  const [selected, setSelected] = useState<TimerPresetId>(config.presets[0]);
+
+  return (
+    <>
       {config.presets.length > 1 && (
         <div className="segmented timers-presets" role="group" aria-label={t("timers.choose")}>
           {config.presets.map((preset) => (
@@ -83,14 +106,24 @@ function GameTimers({ gameSlug }: { gameSlug: string }) {
       {/* Tous restent montés : changer d'onglet n'arrête ni ne fait taire celui qui tourne. */}
       {config.presets.map((preset) => (
         <div key={preset} hidden={preset !== selected}>
-          <TimerPanel gameSlug={gameSlug} preset={preset} freeMinutes={config.freeMinutes} />
+          <TimerPanel gameSlug={gameSlug} preset={preset} freeMinutes={config.freeMinutes} boosterCards={config.boosterCards} />
         </div>
       ))}
-    </div>
+    </>
   );
 }
 
-function TimerPanel({ gameSlug, preset, freeMinutes }: { gameSlug: string; preset: TimerPresetId; freeMinutes: number[] }) {
+function TimerPanel({
+  gameSlug,
+  preset,
+  freeMinutes,
+  boosterCards,
+}: {
+  gameSlug: string;
+  preset: TimerPresetId;
+  freeMinutes: number[];
+  boosterCards: number;
+}) {
   const { t } = useTranslation();
   const key = storageKey(gameSlug, preset);
 
@@ -103,27 +136,29 @@ function TimerPanel({ gameSlug, preset, freeMinutes }: { gameSlug: string; prese
       autoAdvance: saved.settings?.autoAdvance === true,
     };
     const minutes = freeSteps(typeof saved.minutes === "number" ? saved.minutes : freeMinutes[0])[0].seconds / 60;
-    const steps = stepsOf(preset, minutes);
+    const cards = saved.cards && DRAFT_BOOSTER_CARDS.includes(saved.cards) ? saved.cards : boosterCards;
+    const steps = presetSteps(preset, { minutes, cards });
     const now = Date.now();
     const restored = parseTimerState(steps, saved.state) ?? initialTimer(steps);
-    return { settings, minutes, now, state: advanceTimer(steps, restored, now, settings.autoAdvance) };
+    return { settings, minutes, cards, now, state: advanceTimer(steps, restored, now, settings.autoAdvance) };
   });
 
   const [minutes, setMinutes] = useState(initial.minutes);
+  const [cards, setCards] = useState(initial.cards);
   const [settings, setSettings] = useState(initial.settings);
   const [state, setState] = useState<TimerState>(initial.state);
   const [now, setNow] = useState(initial.now);
   const [fullscreen, setFullscreen] = useState(false);
   const lastTick = useRef("");
-  const steps = useMemo(() => stepsOf(preset, minutes), [preset, minutes]);
+  const steps = useMemo(() => presetSteps(preset, { minutes, cards }), [preset, minutes, cards]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify({ state, settings, minutes }));
+      localStorage.setItem(key, JSON.stringify({ state, settings, minutes, cards }));
     } catch {
       // Stockage indisponible : le minuteur vit le temps de l'écran.
     }
-  }, [key, minutes, settings, state]);
+  }, [cards, key, minutes, settings, state]);
 
   const running = state.endsAt !== null;
 
@@ -162,6 +197,11 @@ function TimerPanel({ gameSlug, preset, freeMinutes }: { gameSlug: string; prese
     const next = freeSteps(value);
     setMinutes(next[0].seconds / 60);
     setState(initialTimer(next));
+  };
+
+  const chooseCards = (value: number) => {
+    setCards(value);
+    setState(initialTimer(presetSteps(preset, { minutes, cards: value })));
   };
 
   const step = steps[state.index];
@@ -313,6 +353,27 @@ function TimerPanel({ gameSlug, preset, freeMinutes }: { gameSlug: string; prese
         </div>
       )}
 
+      {/* Réglage de départ : en cours de draft, il ferait tout recommencer. */}
+      {preset === "draft" && (
+        <div className="timers-minutes" role="group" aria-label={t("timers.cardsPerBooster")}>
+          <span className="field__label">{t("timers.cardsPerBooster")}</span>
+          <div className="chip-set">
+            {DRAFT_BOOSTER_CARDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`chip-filter${value === cards ? " chip-filter--active" : ""}`}
+                aria-pressed={value === cards}
+                disabled={!untouched}
+                onClick={() => chooseCards(value)}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="settings-list timers-settings">
         <SettingsSwitch
           title={t("timers.sound")}
@@ -354,7 +415,7 @@ function TimerPanel({ gameSlug, preset, freeMinutes }: { gameSlug: string; prese
               );
             })}
           </ol>
-          <p className="muted timers-source">{t("timers.swuSource")}</p>
+          <p className="muted timers-source">{t(preset === "swuDraft" ? "timers.swuSource" : "timers.draftSource")}</p>
         </>
       )}
     </>
