@@ -60,6 +60,7 @@ const LairDetailScreen = screen(() => import("./screens/LairDetailScreen"), "Lai
 const LairsScreen = screen(() => import("./screens/LairsScreen"), "LairsScreen");
 const MetaTournamentScreen = screen(() => import("./screens/MetaTournamentScreen"), "MetaTournamentScreen");
 const CompanionScreen = screen(() => import("./screens/CompanionScreen"), "CompanionScreen");
+const TimersScreen = screen(() => import("./screens/TimersScreen"), "TimersScreen");
 const DeleteAccountScreen = screen(() => import("./screens/DeleteAccountScreen"), "DeleteAccountScreen");
 const ProfileEditScreen = screen(() => import("./screens/ProfileEditScreen"), "ProfileEditScreen");
 const MySellListScreen = screen(() => import("./screens/MySellListScreen"), "MySellListScreen");
@@ -215,6 +216,7 @@ function Shell() {
                 <Route path="/games/:gameSlug/social" element={<GameSocialScreen />} />
                 <Route path="/games/:gameSlug/meta" element={<GameMetaScreen />} />
                 <Route path="/games/:gameSlug/companion" element={<CompanionScreen />} />
+                <Route path="/games/:gameSlug/timers" element={<TimersScreen />} />
                 {/* L'ancien suivi de partie est devenu le compagnon : la partie en cours est reprise. */}
                 <Route path="/games/riftbound/tracker" element={<Navigate to="/games/riftbound/companion" replace />} />
                 <Route

@@ -159,7 +159,8 @@
     "meta": "Meta",
     "companion": "Game companion",
     "dailyQuiz": "Daily quiz",
-    "deckCheck": "Photo deck check"
+    "deckCheck": "Photo deck check",
+    "timers": "Timers"
   },
   "events": {
     "title": "Events",
@@ -4003,5 +4004,56 @@
       "failed": "The deletion did not complete. Please try again in a moment.",
       "admin": "This account belongs to the administration team: remove that role first."
     }
+  },
+  "timers": {
+    "title": "Timers",
+    "description": "Put the phone in the middle of the table. Everything works without a network, and the timer picks up where it was if you close the app.",
+    "choose": "Choose a timer",
+    "phasesTitle": "Phases",
+    "pickOf": "Pick {{pick}} of {{picks}}",
+    "cardsInHand_one": "{{count}} card in hand",
+    "cardsInHand_other": "{{count}} cards in hand",
+    "passLeft": "Pass to the left",
+    "passRight": "Pass to the right",
+    "next": "Next: {{step}}",
+    "finished": "Finished.",
+    "start": "Start",
+    "resume": "Resume",
+    "pause": "Pause",
+    "reset": "Restart",
+    "previousStep": "Previous step",
+    "nextStep": "Next step",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "minutes": "Duration (minutes)",
+    "minutesShort": "{{minutes}} min",
+    "sound": "Sounds",
+    "autoAdvance": "Chain steps automatically",
+    "swuSource": "Competitive play times, Star Wars: Unlimited Tournament Regulations v1.4 (2.3.2.1).",
+    "presets": {
+      "swuDraft": "Draft",
+      "free": "Free timer"
+    },
+    "phases": {
+      "leaders": "Leaders",
+      "booster1": "Pack 1",
+      "booster2": "Pack 2",
+      "booster3": "Pack 3",
+      "deckBuilding": "Deck construction",
+      "free": "Free timer"
+    },
+    "steps": {
+      "lastCard": "Last card",
+      "review": "Review",
+      "setAside": "Wrap-up"
+    },
+    "hint": {
+      "ready": "Start when the table is ready.",
+      "openBooster": "Open the pack, then start when the table is ready.",
+      "review": "Review the cards you have drafted.",
+      "setAside": "Set your cards aside and take the next pack.",
+      "deckBuilding": "Start when everyone is seated."
+    },
+    "entrySub": "Star Wars: Unlimited draft or free timer, even offline"
   }
 }

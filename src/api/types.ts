@@ -221,6 +221,8 @@ export interface Game extends GameSummary {
     meta?: boolean;
     /** Fiches de personnage du jeu (jeux de rôle) : « Ma table » et l'entrée Personnages. */
     characters?: boolean;
+    /** Page de minuteurs du jeu (draft par phases, minuteur libre). */
+    timers?: boolean;
     /** Campagnes des groupes de jeu sur ce jeu ; elles se consultent dans le groupe, sur le site. */
     campaigns?: boolean;
     /** Ressources de la librairie pour ce jeu (scénarios, aides de jeu, guides…). */

@@ -8,6 +8,7 @@ import { CachedImage } from "../components/CachedImage";
 import { FollowGameButton } from "../components/FollowGameButton";
 import { SearchIcon } from "../components/icons";
 import { StatusView } from "../components/StatusView";
+import { TimersEntry } from "../components/TimersEntry";
 import { Tabs } from "../components/Tabs";
 import { useApi } from "../hooks/useApi";
 import { useOnline } from "../hooks/useOnline";
@@ -237,6 +238,13 @@ export function GamesScreen() {
             : undefined
         }
       />
+
+      {/* Sans réseau, un jeu non téléchargé ne s'ouvre pas : les minuteurs restent à portée. */}
+      {(!online || error) && (
+        <div style={{ marginBottom: 12 }}>
+          <TimersEntry />
+        </div>
+      )}
 
       <div className="game-grid">
         {filtered.map((game) => (
