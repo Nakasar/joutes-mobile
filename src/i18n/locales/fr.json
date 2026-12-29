@@ -4030,8 +4030,11 @@
     "sound": "Sons",
     "autoAdvance": "Enchaîner les étapes automatiquement",
     "swuSource": "Temps du jeu compétitif, règlement des tournois Star Wars: Unlimited v1.4 (2.3.2.1).",
+    "draftSource": "Temps par défaut du règlement des tournois Magic (annexe B), à adapter aux autres jeux.",
+    "cardsPerBooster": "Cartes à choisir par booster",
     "presets": {
       "swuDraft": "Draft",
+      "draft": "Draft",
       "free": "Minuteur libre"
     },
     "phases": {

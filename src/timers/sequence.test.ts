@@ -13,7 +13,7 @@ import {
   timerPhases,
   type TimerStep,
 } from "./sequence.ts";
-import { freeSteps, SWU_DRAFT_STEPS, timersForGame } from "./presets.ts";
+import { draftSteps, freeSteps, SWU_DRAFT_STEPS, timersForGame } from "./presets.ts";
 
 /** Tests des minuteurs de table. Exécution : `npm run test`. */
 
@@ -113,11 +113,27 @@ describe("draft de Star Wars: Unlimited", () => {
 });
 
 describe("timersForGame", () => {
-  it("donne le draft à SWU et le minuteur libre à tous", () => {
-    assert.deepEqual(timersForGame("swu").presets, ["swuDraft", "free"]);
-    assert.deepEqual(timersForGame("te-deum").presets, ["free"]);
+  it("donne son draft à SWU, le draft générique aux autres TCG et le minuteur libre à tous", () => {
+    assert.deepEqual(timersForGame("swu", "TCG").presets, ["swuDraft", "free"]);
+    assert.deepEqual(timersForGame("te-deum", "RolePlaying").presets, ["free"]);
     assert.deepEqual(timersForGame("constructor").presets, ["free"]);
     assert.deepEqual(timersForGame(null).presets, ["free"]);
+  });
+
+  it("règle le draft générique sur la taille du booster", () => {
+    assert.deepEqual(timersForGame("riftbound", "TCG").presets, ["draft", "free"]);
+    assert.equal(timersForGame("riftbound", "TCG").boosterCards, 13);
+    assert.equal(timersForGame("mtg", "TCG").boosterCards, 14);
+
+    const steps = draftSteps(14);
+    const phases = timerPhases(steps);
+    assert.deepEqual(phases.map((phase) => phase.phase), ["booster1", "booster2", "booster3", "deckBuilding"]);
+    assert.deepEqual(phases.map((phase) => steps[phase.from].pass), ["left", "right", "left", undefined]);
+    // 14 cartes : 245 s de choix, 3 s pour la dernière, puis la révision (60 s, 90 s, aucune).
+    assert.deepEqual(phases.map((phase) => phase.seconds), [308, 338, 248, 1500]);
+    assert.ok(phases.every((phase) => steps[phase.from].hold));
+    assert.equal(draftSteps(13)[0].cards, 13);
+    assert.deepEqual(draftSteps(99), steps);
   });
 
   it("borne la durée libre", () => {
