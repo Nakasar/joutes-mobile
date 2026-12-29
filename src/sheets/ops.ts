@@ -20,9 +20,10 @@ const finite = z.number().finite();
 
 export const sheetOpSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("set"), key, value: z.unknown() }).strict(),
-  z.object({ op: z.literal("part"), key, part: z.enum(["current", "temp", "max"]), value: finite }).strict(),
-  z.object({ op: z.literal("inc"), key, part: z.enum(["current", "temp"]).optional(), by: finite.min(-10_000).max(10_000) }).strict(),
+  z.object({ op: z.literal("part"), key, part: z.enum(["current", "temp", "max", "aggravated"]), value: finite }).strict(),
+  z.object({ op: z.literal("inc"), key, part: z.enum(["current", "temp", "aggravated"]).optional(), by: finite.min(-10_000).max(10_000) }).strict(),
   z.object({ op: z.literal("rank"), key, row: key, value: finite.nullable() }).strict(),
+  z.object({ op: z.literal("note"), key, row: key, value: z.string().max(200).nullable() }).strict(),
   z.object({ op: z.literal("override"), node: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)?$/), value: finite.nullable() }).strict(),
   z.object({ op: z.literal("rest"), rest: key }).strict(),
 ]);
@@ -42,6 +43,14 @@ const MAX_ROWS = 200;
 const clamp = (value: number, min?: number, max?: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
 const str = (value: unknown, max = 500) => (typeof value === "string" ? value.slice(0, max) : undefined);
 const newId = () => Math.random().toString(36).slice(2, 10);
+
+/** Les dégâts aggravés font partie des cases marquées : jamais plus qu'elles, et rien à garder s'il n'y en a pas. */
+function settleDamage(gauge: GaugeValue): GaugeValue {
+  const aggravated = clamp(Math.round(gauge.aggravated ?? 0), 0, Math.max(0, gauge.current));
+  if (aggravated > 0) gauge.aggravated = aggravated;
+  else delete gauge.aggravated;
+  return gauge;
+}
 
 /** Nettoie la valeur entière d'un champ, ou lève `SheetOpError`. */
 export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
@@ -88,7 +97,8 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
       const gauge: GaugeValue = { current: typeof raw.current === "number" && Number.isFinite(raw.current) ? raw.current : 0 };
       if (typeof raw.temp === "number" && Number.isFinite(raw.temp) && raw.temp > 0) gauge.temp = raw.temp;
       if (field.max === undefined && typeof raw.max === "number" && Number.isFinite(raw.max)) gauge.max = Math.max(0, raw.max);
-      return gauge;
+      if (field.aggravated && typeof raw.aggravated === "number" && Number.isFinite(raw.aggravated)) gauge.aggravated = raw.aggravated;
+      return settleDamage(gauge);
     }
     case "table": {
       if (!Array.isArray(value)) throw new SheetOpError(`${field.label} : lignes attendues`);
@@ -101,7 +111,9 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
           if (column.from) continue;
           const cell = raw[column.key];
           if (cell === undefined || cell === null || cell === "") continue;
-          if (column.type === "number") {
+          if (column.type === "dots") {
+            if (typeof cell === "number" && Number.isFinite(cell) && cell > 0) row[column.key] = clamp(Math.round(cell), 0, column.max ?? 5);
+          } else if (column.type === "number") {
             if (typeof cell === "number" && Number.isFinite(cell)) row[column.key] = cell;
           } else if (column.type === "checkbox") {
             if (typeof cell === "boolean") row[column.key] = cell;
@@ -147,7 +159,14 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
       const marked = field.marks && Array.isArray(raw.marked)
         ? [...new Set(raw.marked.filter((rowKey): rowKey is string => typeof rowKey === "string" && allowed.has(rowKey)))]
         : [];
-      return { ranks, ...(extra?.length ? { extra } : {}), ...(marked.length ? { marked } : {}) } satisfies SkillsValue;
+      const notes = field.notes && raw.notes && typeof raw.notes === "object"
+        ? Object.fromEntries(
+            Object.entries(raw.notes as Record<string, unknown>)
+              .map(([rowKey, note]) => [rowKey, str(note, 200)?.trim()] as const)
+              .filter((entry): entry is readonly [string, string] => allowed.has(entry[0]) && Boolean(entry[1])),
+          )
+        : {};
+      return { ranks, ...(extra?.length ? { extra } : {}), ...(marked.length ? { marked } : {}), ...(Object.keys(notes).length ? { notes } : {}) } satisfies SkillsValue;
     }
     case "cards": {
       if (!Array.isArray(value)) throw new SheetOpError(`${field.label} : entrées attendues`);
@@ -196,6 +215,27 @@ export function cleanFieldValue(field: SheetField, value: unknown): SheetValue {
     case "note":
       throw new SheetOpError(`${field.label} : texte du modèle, rien à saisir`);
   }
+}
+
+/**
+ * Encaisser ou soigner sur une jauge à deux sortes de dégâts (Vampire). Un
+ * dégât prend une case libre ; quand il n'y en a plus, il change un dégât
+ * superficiel en aggravé. Soigner n'ôte que la sorte demandée.
+ */
+function takeDamage(gauge: GaugeValue, by: number, aggravated: boolean, max: number): GaugeValue {
+  const amount = Math.round(by);
+  let marked = clamp(gauge.current, 0, max);
+  let crossed = clamp(gauge.aggravated ?? 0, 0, marked);
+  if (amount >= 0) {
+    const placed = Math.min(amount, max - marked);
+    marked += placed;
+    crossed += aggravated ? amount : amount - placed;
+  } else {
+    const healed = Math.min(-amount, aggravated ? crossed : marked - crossed);
+    marked -= healed;
+    if (aggravated) crossed -= healed;
+  }
+  return settleDamage({ ...gauge, current: marked, aggravated: crossed });
 }
 
 export type SheetState = { values: SheetValues; overrides: SheetOverrides };
@@ -258,14 +298,22 @@ export function applySheetOps(
           const first = gauge.max === undefined && gauge.current === 0 && !field.inverted;
           gauge.max = Math.max(0, op.value);
           if (first) gauge.current = gauge.max;
+        } else if (op.part === "aggravated") {
+          if (!field.aggravated) throw new SheetOpError(`« ${field.label} » ne compte pas de dégâts aggravés`);
+          gauge.aggravated = op.value;
         } else gauge[op.part] = op.value;
-        values[op.key] = gauge;
+        values[op.key] = settleDamage(gauge);
         break;
       }
       case "inc": {
         const field = fieldFor(op.key);
         if (field.type === "gauge") {
           const gauge = gaugeOf(field);
+          if (op.part === "aggravated" && !field.aggravated) throw new SheetOpError(`« ${field.label} » ne compte pas de dégâts aggravés`);
+          if (field.aggravated && op.part !== "temp") {
+            values[op.key] = takeDamage(gauge, op.by, op.part === "aggravated", computeSheet(body, values, overrides, extra).gauge(field.key).max ?? Infinity);
+            break;
+          }
           if (op.part === "temp") {
             const temp = Math.max(0, (gauge.temp ?? 0) + op.by);
             if (temp > 0) gauge.temp = temp;
@@ -285,7 +333,7 @@ export function applySheetOps(
           values[op.key] = gauge;
         } else if (field.type === "dots") {
           const { max } = computeSheet(body, values, overrides, extra).dots(field.key);
-          values[op.key] = clamp(Math.round((typeof values[op.key] === "number" ? (values[op.key] as number) : 0) + op.by), 0, max);
+          values[op.key] = clamp(Math.round((typeof values[op.key] === "number" ? (values[op.key] as number) : (field.default ?? 0)) + op.by), 0, max);
         } else if (field.type === "number" || field.type === "track" || field.type === "stat" || field.type === "percent") {
           if (field.type === "number" && field.formula) throw new SheetOpError(`« ${field.label} » est calculé`);
           const computed = computeSheet(body, values, overrides, extra);
@@ -303,6 +351,19 @@ export function applySheetOps(
         if (op.value === null) delete ranks[op.row];
         else ranks[op.row] = clamp(Math.round(op.value), 0, field.mode === "percent" ? 999 : (field.rankMax ?? 10));
         values[op.key] = { ...current, ranks };
+        break;
+      }
+      case "note": {
+        const field = fieldFor(op.key);
+        if (field.type !== "skills" || !field.notes) throw new SheetOpError(`« ${field.label} » ne prend pas de précision`);
+        const current = (values[op.key] as SkillsValue | undefined) ?? { ranks: {} };
+        if (!skillRows(field, current).some((row) => row.key === op.row)) throw new SheetOpError(`Compétence « ${op.row} » introuvable`);
+        const { notes: before, ...rest } = current;
+        const notes = { ...before };
+        const text = op.value?.trim();
+        if (text) notes[op.row] = text;
+        else delete notes[op.row];
+        values[op.key] = { ...rest, ...(Object.keys(notes).length ? { notes } : {}) };
         break;
       }
       case "override": {
@@ -330,7 +391,7 @@ export function applySheetOps(
             else if (reset.to === "empty") gauge.current = field.inverted ? (max ?? 0) : 0;
             else gauge.current = field.inverted ? Math.max(0, gauge.current - reset.to) : Math.min(full, gauge.current + reset.to);
             delete gauge.temp;
-            values[field.key] = gauge;
+            values[field.key] = settleDamage(gauge);
           } else if (field.type === "dots") {
             // Des points « dépensés » : le repos les rend (remet à zéro les cochés).
             const checked = typeof values[field.key] === "number" ? (values[field.key] as number) : 0;

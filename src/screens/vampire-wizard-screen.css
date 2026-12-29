@@ -1,0 +1,43 @@
+/*
+  Ce que `vampire-wizard.css` (copié du site) attend de son hôte : les polices
+  et les couleurs du site, prises dans celles de l'app. Deux niveaux, parce que
+  `--muted` est ici une couleur de texte, et là-bas un fond.
+*/
+.vampire-host {
+  --font-sheet-vampire-title: "Bodoni Moda";
+  --font-sheet-vampire-label: Cabin;
+  --app-muted: var(--muted);
+}
+
+.vampire-host__tokens {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --primary-foreground: var(--primary-fg);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--app-muted);
+}
+
+.vampire-host .vw:not(.vw--simple) {
+  z-index: 200;
+}
+
+.vampire-host__error {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(6.5rem + var(--safe-bottom, 0px));
+  left: 1rem;
+  z-index: 210;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: var(--danger);
+  color: var(--danger-fg);
+  font-weight: 600;
+}
+
+/* Les trois boutons de l'en-tête sur une seule ligne, dans la police plus large de l'app. */
+.vampire-host .vw--simple .vw-btn--small {
+  padding-inline: 0.6rem;
+  font-size: 0.82rem;
+}

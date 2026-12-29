@@ -24,6 +24,8 @@
   --font-sheet-7m-title: "Alegreya Sans SC";
   --font-sheet-alien-title: "Share Tech Mono";
   --font-sheet-alien: Montserrat;
+  --font-sheet-vampire-title: "Bodoni Moda";
+  --font-sheet-vampire-label: Cabin;
   --font-sans: var(--font-body);
   line-height: 1.4;
 }
@@ -1048,4 +1050,73 @@
   color: var(--muted-foreground);
   font: inherit;
   font-size: 0.8em;
+}
+
+/* ---------- Vampire : dégâts, spécialités, Disciplines en blocs ---------- */
+
+.paper-skill-line.has-note .paper-skill-name {
+  flex: 0 1 auto;
+}
+
+.paper-skill-note {
+  flex: 1;
+  min-width: 1rem;
+  min-height: 1.4em;
+  overflow: hidden;
+  border-bottom: 1px dotted var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paper-skill-groups {
+  display: grid;
+  gap: 1rem 2rem;
+}
+
+.paper-table-blocks {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.paper-table-block {
+  min-width: 0;
+  border: 1px solid var(--border);
+}
+
+.paper-table-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0.6rem;
+}
+
+.paper-table-block p {
+  white-space: pre-wrap;
+}
+
+@container paper (min-width: 560px) {
+  .paper-table-blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container paper (min-width: 680px) {
+  .paper-skill-groups,
+  .paper-table-blocks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.paper-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.paper-box-step {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--border);
 }

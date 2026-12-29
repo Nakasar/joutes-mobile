@@ -79,7 +79,55 @@ function AddButton({ field, label }: { field: SheetField; label: string }) {
   );
 }
 
-function GaugeField({ field, computed, editable, onOps, big }: FieldViewProps & { field: FieldOf<"gauge"> }) {
+/**
+ * Jauge de dégâts (Vampire) : une croix par dégât aggravé, une barre par
+ * superficiel. Toucher une case vide marque un superficiel, une barre le change
+ * en aggravé, une croix l'efface.
+ */
+function DamageField({ field, computed, editable, onOps, big, max }: FieldViewProps & { field: FieldOf<"gauge">; max: number }) {
+  const { t } = useTranslation();
+  const tap = useTap();
+  const { current, aggravated = 0 } = computed.gauge(field.key);
+  const pick = (index: number): SheetOp => {
+    if (index < aggravated) return { op: "inc", key: field.key, part: "aggravated", by: -1 };
+    if (index < current) return { op: "part", key: field.key, part: "aggravated", value: aggravated + 1 };
+    return { op: "inc", key: field.key, by: 1 };
+  };
+  return (
+    <div className={`sheet-gauge${big ? " sheet-gauge--big" : ""}`}>
+      <div className="sheet-gauge__head" {...tap(field)}>
+        <span className="sheet-gauge__label">{field.label}</span>
+        <span className="sheet-gauge__value">
+          {Math.max(0, max - current)}
+          <span className="muted"> / {max}</span>
+        </span>
+      </div>
+      <div className="sheet-damage">
+        {Array.from({ length: max }, (_, index) => {
+          const state = index < aggravated ? "aggravated" : index < current ? "superficial" : "healthy";
+          return (
+            <button
+              key={index}
+              type="button"
+              disabled={!editable}
+              aria-label={t(`characters.damage.${state}`, { label: field.label, box: index + 1 })}
+              className={`sheet-damage__box is-${state}`}
+              onClick={() => onOps([pick(index)])}
+            />
+          );
+        })}
+      </div>
+      {editable && <p className="sheet-damage__hint muted">{t("characters.damage.hint")}</p>}
+    </div>
+  );
+}
+
+function GaugeField(props: FieldViewProps & { field: FieldOf<"gauge"> }) {
+  const { max } = props.computed.gauge(props.field.key);
+  return props.field.aggravated && max !== null && max >= 1 && max <= 40 ? <DamageField {...props} max={max} /> : <GaugeBar {...props} />;
+}
+
+function GaugeBar({ field, computed, editable, onOps, big }: FieldViewProps & { field: FieldOf<"gauge"> }) {
   const { t } = useTranslation();
   const tap = useTap();
   const { current, max, temp } = computed.gauge(field.key);
@@ -220,7 +268,7 @@ function Stepper({ label, onStep, children }: { label: string; onStep: (by: numb
 }
 
 /** Une ligne de compétence : rangs, nom, total (réserve ou valeur). */
-function SkillLine({ skills, row, label, result, as = "li" }: { as?: "li" | "div"; skills: FieldOf<"skills">; row: SkillRowValue; label: string; result: SkillResult }) {
+function SkillLine({ skills, row, label, result, note, as = "li" }: { as?: "li" | "div"; note?: string; skills: FieldOf<"skills">; row: SkillRowValue; label: string; result: SkillResult }) {
   const tap = useTap();
   const rankMax = skills.rankMax ?? (skills.mode === "bonus" ? 2 : 5);
   // Une compétence calculée n'a rien à saisir, sauf sa case.
@@ -235,7 +283,10 @@ function SkillLine({ skills, row, label, result, as = "li" }: { as?: "li" | "div
           ))}
         </span>
       )}
-      <span className={`sheet-skills__name${skills.rows.some((item) => item.key === row.key && item.strong) ? " sheet-skills__name--strong" : ""}`}>{label}</span>
+      <span className={`sheet-skills__name${skills.rows.some((item) => item.key === row.key && item.strong) ? " sheet-skills__name--strong" : ""}`}>
+        {label}
+        {note && <span className="sheet-skills__note muted"> {note}</span>}
+      </span>
       {skills.mode === "percent" ? (
         <span className="sheet-skills__total">
           {result.rank} <span className="muted">· {result.half} · {result.fifth}</span>
@@ -419,10 +470,10 @@ function SkillsField({ field, computed, values, editable, onOps }: FieldViewProp
                     disabled={!editable}
                     onChange={() => toggle(row.key)}
                   />
-                  <SkillLine as="div" skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
+                  <SkillLine as="div" skills={field} row={row} label={row.label} note={value.notes?.[row.key]} result={computed.skill(field.key, row.key)} />
                 </li>
               ) : (
-                <SkillLine key={row.key} skills={field} row={row} label={row.label} result={computed.skill(field.key, row.key)} />
+                <SkillLine key={row.key} skills={field} row={row} label={row.label} note={value.notes?.[row.key]} result={computed.skill(field.key, row.key)} />
               ),
             )}
           </ul>
@@ -589,6 +640,7 @@ function TableField({ field, values, computed }: FieldViewProps & { field: Field
                   .map((column) => {
                     const cell = cellOf(row, column);
                     if (cell === undefined || cell === "" || cell === false) return null;
+                    if (column.type === "dots") return "●".repeat(Number(cell) || 0) + "○".repeat(Math.max(0, (column.max ?? 5) - (Number(cell) || 0)));
                     return cell === true ? column.label : `${column.label} ${cell}`;
                   })
                   .filter(Boolean)

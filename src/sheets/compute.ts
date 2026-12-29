@@ -13,10 +13,10 @@ import { templateFields, type SheetField, type TemplateBody } from "./template.t
  * l'affichage. Un modèle corrigé corrige donc toutes ses fiches.
  */
 
-export type GaugeValue = { current: number; temp?: number; max?: number };
+export type GaugeValue = { current: number; temp?: number; max?: number; /** Parmi les cases marquées, celles de dégâts aggravés. */ aggravated?: number };
 export type TableRow = { id: string } & Record<string, string | number | boolean>;
 export type SkillRowValue = { key: string; label: string; stat?: string; base?: number; group?: string };
-export type SkillsValue = { ranks: Record<string, number>; extra?: SkillRowValue[]; /** Lignes cochées (réussites à noter pour l'expérience). */ marked?: string[] };
+export type SkillsValue = { ranks: Record<string, number>; extra?: SkillRowValue[]; /** Lignes cochées (réussites à noter pour l'expérience). */ marked?: string[]; /** Précision libre par ligne (spécialité). */ notes?: Record<string, string> };
 export type CardValue = { id: string; title: string; tags?: string[]; text?: string; active?: boolean };
 export type FileValue = { url: string; name: string };
 /** Une zone de localisation : l'armure portée (texte), sa protection et les blessures. */
@@ -78,7 +78,7 @@ export type ComputedSheet = {
   /** La valeur d'un champ simple, calculée si besoin (nombre à formule, dés). */
   value: (key: string) => FormulaValue;
   stat: (key: string) => { value: number; mod: number | null };
-  gauge: (key: string) => { current: number; max: number | null; temp: number };
+  gauge: (key: string) => { current: number; max: number | null; temp: number; aggravated?: number };
   dots: (key: string) => { checked: number; max: number };
   percent: (key: string) => { value: number; half: number; fifth: number };
   skill: (fieldKey: string, rowKey: string) => SkillResult;
@@ -230,7 +230,7 @@ export function computeSheet(
         return part === "temp" ? asNumber(gauge.temp) : asNumber(gauge.current);
       }
       case "dots":
-        return part === "max" ? dotsMax(field) : asNumber(raw);
+        return part === "max" ? dotsMax(field) : asNumber(raw, field.default ?? 0);
       case "percent": {
         const value = asNumber(raw, field.default ?? 0);
         return part === "half" ? Math.floor(value / 2) : part === "fifth" ? Math.floor(value / 5) : value;
@@ -278,17 +278,19 @@ export function computeSheet(
       if (field?.type !== "gauge") return { current: 0, max: null, temp: 0 };
       const max = gaugeMax(field);
       const raw = values[key];
+      const current = isGauge(raw) ? asNumber(raw.current) : field.inverted ? 0 : (max ?? 0);
       return {
-        current: isGauge(raw) ? asNumber(raw.current) : field.inverted ? 0 : (max ?? 0),
+        current,
         max,
         temp: isGauge(raw) ? asNumber(raw.temp) : 0,
+        ...(field.aggravated ? { aggravated: isGauge(raw) ? Math.max(0, Math.min(current, asNumber(raw.aggravated))) : 0 } : {}),
       };
     },
     dots: (key) => {
       const field = fields.get(key);
       if (field?.type !== "dots") return { checked: 0, max: 0 };
       const max = dotsMax(field);
-      return { checked: Math.min(max, Math.max(0, asNumber(values[key]))), max };
+      return { checked: Math.min(max, Math.max(0, asNumber(values[key], field.default ?? 0))), max };
     },
     percent: (key) => {
       const field = fields.get(key);
@@ -358,6 +360,9 @@ export function defaultValues(body: Pick<TemplateBody, "tabs">): SheetValues {
       case "percent":
         if (field.default !== undefined) values[field.key] = field.default;
         break;
+      case "dots":
+        if (field.default !== undefined) values[field.key] = field.default;
+        break;
       case "track":
         values[field.key] = field.default ?? field.min;
         break;
@@ -391,8 +396,8 @@ export function displayValue(computed: ComputedSheet, field: SheetField, values:
       return mod === null ? String(value) : `${value} (${signed(mod)})`;
     }
     case "gauge": {
-      const { current, max, temp } = computed.gauge(field.key);
-      return `${current}${max !== null ? ` / ${max}` : ""}${temp ? ` (+${temp} temp.)` : ""}`;
+      const { current, max, temp, aggravated } = computed.gauge(field.key);
+      return `${current}${max !== null ? ` / ${max}` : ""}${temp ? ` (+${temp} temp.)` : ""}${aggravated ? ` (dont ${aggravated} aggravé${aggravated > 1 ? "s" : ""})` : ""}`;
     }
     case "dots": {
       const { checked, max } = computed.dots(field.key);

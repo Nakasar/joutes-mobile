@@ -13480,6 +13480,50 @@ a.settings-row:active,
   height: 30px;
 }
 
+.sheet-damage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sheet-damage__box {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--sheet-red);
+}
+
+.sheet-gauge--big .sheet-damage__box {
+  width: 40px;
+  height: 40px;
+}
+
+/* Une barre pour un dégât superficiel, une croix pour un aggravé. */
+.sheet-damage__box:is(.is-superficial, .is-aggravated) {
+  border-color: currentColor;
+  background-image: linear-gradient(to top right, transparent calc(50% - 1.5px), currentColor calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+
+.sheet-damage__box.is-aggravated {
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 1.5px), currentColor calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1.5px), currentColor calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+
+.sheet-damage__hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.sheet-skills__note {
+  font-size: 0.88em;
+  font-style: italic;
+}
+
 .sheet-track__step {
   min-width: 30px;
   height: 30px;

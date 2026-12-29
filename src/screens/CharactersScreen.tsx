@@ -114,6 +114,12 @@ export function CharacterRow({ character }: { character: CharacterSummary }) {
   );
 }
 
+/** Les assistants de création, chacun lié au jeu de son modèle officiel. */
+const WIZARDS = [
+  { templateId: "official:te-deum", path: "/characters/wizard/te-deum", label: "characters.wizard.entry" },
+  { templateId: "official:vampire-5", path: "/characters/wizard/vampire", label: "characters.wizard.vampire.entry" },
+];
+
 function CharactersContent() {
   const { t } = useTranslation();
   const { data, loading, error, reload } = useApi(() => getMyCharacters(), []);
@@ -123,10 +129,12 @@ function CharactersContent() {
   const gameId = params.get("game");
   const [game, setGame] = useState<string | null>(null);
   const [creating, setCreating] = useState(params.get("new") === "1");
-  // L'assistant Te Deum s'offre quand la liste n'est pas celle d'un autre jeu.
+  // Un assistant de création s'offre quand la liste n'est pas celle d'un autre jeu.
   const templates = useApi(() => getSheetTemplates(), []);
-  const teDeumGame = templates.data?.find((template) => template.id === "official:te-deum")?.gameId;
-  const wizard = teDeumGame && (!gameId || gameId === teDeumGame) ? `/characters/wizard/te-deum?game=${teDeumGame}` : null;
+  const wizards = WIZARDS.flatMap(({ templateId, path, label }) => {
+    const game = templates.data?.find((template) => template.id === templateId)?.gameId;
+    return game && (!gameId || gameId === game) ? [{ to: `${path}?game=${game}`, label }] : [];
+  });
   const games = useMemo(() => {
     const seen = new Map<string, string>();
     for (const character of data ?? []) {
@@ -163,11 +171,11 @@ function CharactersContent() {
       <Link to="/campaigns" className="btn btn--outline btn--block" style={{ marginTop: 10 }}>
         {t("campaigns.title")}
       </Link>
-      {wizard && (
-        <Link to={wizard} className="btn btn--outline btn--block" style={{ marginTop: 10 }}>
-          {t("characters.wizard.entry")}
+      {wizards.map((wizard) => (
+        <Link key={wizard.to} to={wizard.to} className="btn btn--outline btn--block" style={{ marginTop: 10 }}>
+          {t(wizard.label)}
         </Link>
-      )}
+      ))}
       {creating && <CreateCharacterSheet onClose={() => setCreating(false)} gameId={gameId} />}
     </>
   );

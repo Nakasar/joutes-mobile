@@ -68,6 +68,7 @@ const CampaignJoinScreen = screen(() => import("./screens/CampaignScreen"), "Cam
 const CampaignScreen = screen(() => import("./screens/CampaignScreen"), "CampaignScreen");
 const CampaignsScreen = screen(() => import("./screens/CampaignsScreen"), "CampaignsScreen");
 const CharactersScreen = screen(() => import("./screens/CharactersScreen"), "CharactersScreen");
+const VampireWizardScreen = screen(() => import("./screens/VampireWizardScreen"), "VampireWizardScreen");
 const TeDeumWizardScreen = screen(() => import("./screens/TeDeumWizardScreen"), "TeDeumWizardScreen");
 const CharacterScreen = screen(() => import("./screens/CharacterScreen"), "CharacterScreen");
 const NewsDetailScreen = screen(() => import("./screens/NewsDetailScreen"), "NewsDetailScreen");
@@ -234,6 +235,7 @@ function Shell() {
                 <Route path="/campaigns" element={<CampaignsScreen />} />
                 <Route path="/campaigns/join/:token" element={<CampaignJoinScreen />} />
                 <Route path="/campaigns/:campaignId" element={<CampaignScreen />} />
+                <Route path="/characters/wizard/vampire" element={<VampireWizardScreen />} />
                 <Route path="/characters/wizard/te-deum" element={<TeDeumWizardScreen />} />
                 <Route path="/characters/:characterId" element={<CharacterScreen />} />
                 <Route
