@@ -14,5 +14,16 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<!--
+	  Cycle de vie par scènes, exigé par le SDK iOS 27 : sans cette clé, une
+	  application compilée avec Xcode 27 est arrêtée dès son lancement. Tauri
+	  fournit le délégué de scène, mais laisse à chaque application le soin de
+	  déclarer la clé. Joutes n'a qu'une fenêtre, y compris sur iPad.
+	-->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
 </dict>
 </plist>

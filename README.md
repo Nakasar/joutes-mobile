@@ -84,7 +84,7 @@ Particularités de l'API constatées (testées contre la production le 2026-07-1
 
 - [Node.js](https://nodejs.org) ≥ 20 et npm
 - [Rust](https://rustup.rs) (stable)
-- Selon la cible : [prérequis Tauri](https://tauri.app/start/prerequisites/) pour Linux/macOS/Windows, Android Studio + NDK pour Android, Xcode pour iOS
+- Selon la cible : [prérequis Tauri](https://tauri.app/start/prerequisites/) pour Linux/macOS/Windows, Android Studio + NDK pour Android, Xcode 27 pour iOS
 
 Planchers des systèmes visés, déclarés dans `src-tauri/tauri.conf.json` :
 
@@ -110,6 +110,7 @@ npm run tauri android dev
 
 # iOS (nécessite Xcode, sur macOS)
 npm run tauri ios init       # une seule fois, génère src-tauri/gen/apple
+bash scripts/patch-ios-plugins.sh   # avant un build de production avec Xcode 27
 npm run tauri ios dev
 ```
 
@@ -128,7 +129,7 @@ npm run tauri ios build        # IPA
 - **`ci.yml`** — sur chaque push/PR : typecheck TypeScript + build du frontend.
 - **`mobile-build.yml`** — sur tag `v*` ou déclenchement manuel :
   - **Android** (Ubuntu) : `tauri android init` puis build **APK + AAB** (arm64). Non signés par défaut ; signés si les secrets sont présents.
-  - **iOS / iPadOS** (macOS) : `tauri ios init` puis build **IPA** signé (export `app-store-connect`) si les secrets Apple sont présents ; sinon build non signé (`CODE_SIGNING_ALLOWED=NO`) pour valider la compilation, empaqueté en `.ipa` d'artefact.
+  - **iOS / iPadOS** (macOS, Xcode 27) : `tauri ios init` puis build **IPA** signé (export `app-store-connect`) si les secrets Apple sont présents ; sinon build non signé (`CODE_SIGNING_ALLOWED=NO`) pour valider la compilation, empaqueté en `.ipa` d'artefact.
   - Sur un tag, les artefacts signés sont attachés à la release GitHub.
 
 Secrets à configurer dans le dépôt pour la signature :
