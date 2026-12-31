@@ -22,7 +22,7 @@ ENVIRONMENT="${APS_ENVIRONMENT:-production}"
 
 # Boucle `while read` et non `mapfile` : ce dernier est un builtin de bash 4,
 # et macOS livre encore bash 3.2 — celui-là même qui exécute ce script, en
-# local comme sur les agents `macos-latest`.
+# local comme sur les agents macOS de GitHub.
 #
 # Le `< <(...)` évite le sous-shell d'un tube, où le compteur ne survivrait pas
 # à la fin de la boucle.

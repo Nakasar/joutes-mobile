@@ -148,7 +148,9 @@ jobs:
 
   ios:
     name: iOS / iPadOS (IPA)
-    runs-on: macos-latest
+    # Apple exige le SDK iOS 27 à partir d'avril 2027, et `macos-latest` livre
+    # encore Xcode 26. L'image `xcode-27` est fournie par GitHub.
+    runs-on: xcode-27
     env:
       # Expose la présence des secrets de signature via un flag `env` ('true'/'false')
       # afin de simplifier les conditions `if:` des steps.
@@ -168,8 +170,17 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          # Écarte le cache des builds faits avec Xcode 26.
+          prefix-key: v0-rust-xcode27
+
+      - name: Show Xcode version
+        run: xcodebuild -version
 
       - run: npm ci
+
+      # `tauri-plugin-notifications` 0.4 ne se lie pas avec Xcode 27.
+      - name: Patch iOS plugins for Xcode 27
+        run: bash scripts/patch-ios-plugins.sh
 
       - name: Configure App Store Connect API key
         if: env.HAS_ASC_API_KEY == 'true'
